@@ -1,0 +1,64 @@
+.lang-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-canvas, #14121c);
+  color: var(--text-primary, #fff);
+}
+
+.lang-gate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  max-width: 90vw;
+  padding: 32px 44px;
+  text-align: center;
+  border: 1px solid var(--accent-primary, #7c5cff);
+  border-radius: 14px;
+  background: var(--bg-elevated, #1d1a28);
+}
+
+.lang-gate-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.lang-gate-card .lang-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.lang-gate-card select {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-primary, #7c5cff);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.lang-gate-card select option {
+  color: #000;
+}
+
+.lang-gate-card button {
+  padding: 8px 32px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-primary, #7c5cff);
+  background: var(--accent-primary, #7c5cff);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-gate-card small {
+  opacity: 0.7;
+}
