@@ -1,4 +1,6 @@
 export const RELEASE_ADDITIONS = [
+ "Choix de la langue (français ou anglais) au premier lancement, modifiable à tout moment dans les Paramètres.",
+ "Menus, barre d’outils, Paramètres et fenêtre À propos disponibles en anglais.",
  "Nouveau bouton Pop/Clic dans la barre d’outils : sélectionnez une portion, choisissez un niveau de nettoyage (de Prudent à Très fort) et réparez les clics et les pops de vinyle, repérés en rouge sur la forme d’onde.",
  "Z-Chorus et Z-Flanger : deux nouveaux effets de modulation, avec onde animée et synchronisation possible sur le BPM détecté.",
  "Z-Denoiser refondu : profil de bruit capturé et mémorisé, atténuation de 0 à 36 dB et oscilloscope en lecture.",
@@ -9,7 +11,7 @@ export const RELEASE_ADDITIONS = [
  "Menu Effets classé par ordre alphabétique, avec une aide « ? » pour chaque effet.",
  "Fenêtre de confirmation à la fermeture : quitter sans sauvegarder, sauvegarder et fermer, ou annuler.",
  "Interface : logo qui tourne à 33 tours par minute, ondes autour du titre réactives à chaque canal, barres de défilement et halos lumineux, faders et potards éclairés.",
- "Numéro de version : v1.8.0."
+ "Numéro de version : v1.9.0."
 ];
 export const RELEASE_FIXES = [
  "Z-Reverbe : l’alerte 0 dBFS est retirée.",

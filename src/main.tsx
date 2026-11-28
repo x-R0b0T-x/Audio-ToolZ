@@ -3,7 +3,8 @@ import {useEffect,useState} from 'react';
 import {FileOpeningOverlay} from './components/FileOpeningOverlay';
 import {CloseGuard} from './components/CloseGuard';
 import {FirstLaunchLanguage,LANG_CHOSEN_EVENT} from './components/FirstLaunchLanguage';
-import {t, useI18n, hasChosenLang} from './i18n';
+import {useI18n, hasChosenLang} from './i18n';
+import {APP_TITLE} from './utils/appVersion';
 import './components/finishingV17.css';
 import {installDescriptions} from './utils/finalUi';
 import {installPreviewLoopGuard} from './utils/previewLoopGuard';
@@ -21,7 +22,7 @@ import './windowClose.css';
 import './textReadability.css';
 import './components/interfaceConsistency.css';
 import './scrollbars.css';
-function BuildTitle(){const {lang}=useI18n();useEffect(()=>{document.title=t('app.title');document.documentElement.lang=lang;},[lang]);return null;}
+function BuildTitle(){const {lang}=useI18n();useEffect(()=>{document.title=APP_TITLE;document.documentElement.lang=lang;},[lang]);return null;}
 function TutorialGate(){const [ready,setReady]=useState(hasChosenLang());useEffect(()=>{const on=()=>setReady(true);window.addEventListener(LANG_CHOSEN_EVENT,on);return()=>window.removeEventListener(LANG_CHOSEN_EVENT,on);},[]);return ready?<Tutorial />:null;}
 const root = document.getElementById('root')!;
 createRoot(root).render(<><App /><BuildTitle /><FirstLaunchLanguage /><FileOpeningOverlay /><CloseGuard /></>);
