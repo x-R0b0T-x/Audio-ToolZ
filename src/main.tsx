@@ -2,6 +2,8 @@ import './utils/mascotIdentity.mjs';
 import {useEffect} from 'react';
 import {FileOpeningOverlay} from './components/FileOpeningOverlay';
 import {CloseGuard} from './components/CloseGuard';
+import {FirstLaunchLanguage} from './components/FirstLaunchLanguage';
+import {t, useI18n} from './i18n';
 import './components/finishingV17.css';
 import {installDescriptions} from './utils/finalUi';
 import {installPreviewLoopGuard} from './utils/previewLoopGuard';
@@ -19,9 +21,9 @@ import './windowClose.css';
 import './textReadability.css';
 import './components/interfaceConsistency.css';
 import './scrollbars.css';
-function BuildTitle(){useEffect(()=>{document.title='Audio ToolZ 1.8';},[]);return null;}
+function BuildTitle(){const {lang}=useI18n();useEffect(()=>{document.title=t('app.title');document.documentElement.lang=lang;},[lang]);return null;}
 const root = document.getElementById('root')!;
-createRoot(root).render(<><App /><BuildTitle /><FileOpeningOverlay /><CloseGuard /></>);
+createRoot(root).render(<><App /><BuildTitle /><FirstLaunchLanguage /><FileOpeningOverlay /><CloseGuard /></>);
 installPreviewLoopGuard();
 installContextMenuGuard();
 installControlGestures(root);
