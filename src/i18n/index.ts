@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { fr } from './fr';
 import { en } from './en';
 import { settingsFr, settingsEn } from './settings';
+import { menuFr, menuEn } from './menu';
 
 export type Lang = 'fr' | 'en';
 export const LANGS: { code: Lang; label: string }[] = [
@@ -11,8 +12,8 @@ export const LANGS: { code: Lang; label: string }[] = [
 
 const STORAGE_KEY = 'audiotoolz.lang';
 const dictionaries: Record<Lang, Record<string, string>> = {
-  fr: { ...fr, ...settingsFr },
-  en: { ...en, ...settingsEn },
+  fr: { ...fr, ...settingsFr, ...menuFr },
+  en: { ...en, ...settingsEn, ...menuEn },
 };
 const listeners = new Set<() => void>();
 

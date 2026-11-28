@@ -1,9 +1,9 @@
 import './utils/mascotIdentity.mjs';
-import {useEffect} from 'react';
+import {useEffect,useState} from 'react';
 import {FileOpeningOverlay} from './components/FileOpeningOverlay';
 import {CloseGuard} from './components/CloseGuard';
-import {FirstLaunchLanguage} from './components/FirstLaunchLanguage';
-import {t, useI18n} from './i18n';
+import {FirstLaunchLanguage,LANG_CHOSEN_EVENT} from './components/FirstLaunchLanguage';
+import {t, useI18n, hasChosenLang} from './i18n';
 import './components/finishingV17.css';
 import {installDescriptions} from './utils/finalUi';
 import {installPreviewLoopGuard} from './utils/previewLoopGuard';
@@ -22,6 +22,7 @@ import './textReadability.css';
 import './components/interfaceConsistency.css';
 import './scrollbars.css';
 function BuildTitle(){const {lang}=useI18n();useEffect(()=>{document.title=t('app.title');document.documentElement.lang=lang;},[lang]);return null;}
+function TutorialGate(){const [ready,setReady]=useState(hasChosenLang());useEffect(()=>{const on=()=>setReady(true);window.addEventListener(LANG_CHOSEN_EVENT,on);return()=>window.removeEventListener(LANG_CHOSEN_EVENT,on);},[]);return ready?<Tutorial />:null;}
 const root = document.getElementById('root')!;
 createRoot(root).render(<><App /><BuildTitle /><FirstLaunchLanguage /><FileOpeningOverlay /><CloseGuard /></>);
 installPreviewLoopGuard();
@@ -35,4 +36,4 @@ installReverseResume();
 const tutorialHost = document.createElement('div');
 tutorialHost.id = 'zonyx-tutorial-root';
 document.body.appendChild(tutorialHost);
-createRoot(tutorialHost).render(<Tutorial />);
+createRoot(tutorialHost).render(<TutorialGate />);

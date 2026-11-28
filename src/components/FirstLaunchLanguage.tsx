@@ -3,6 +3,8 @@ import { hasChosenLang, setLang, useI18n } from '../i18n';
 import { LanguageSelect } from './LanguageSelect';
 import './firstLaunchLanguage.css';
 
+export const LANG_CHOSEN_EVENT = 'audiotoolz:lang-chosen';
+
 export function FirstLaunchLanguage() {
   const { lang, t } = useI18n();
   const [done, setDone] = useState<boolean>(() => hasChosenLang());
@@ -17,6 +19,7 @@ export function FirstLaunchLanguage() {
           onClick={() => {
             setLang(lang);
             setDone(true);
+            window.dispatchEvent(new Event(LANG_CHOSEN_EVENT));
           }}
         >
           {t('lang.continue')}
