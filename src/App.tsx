@@ -19,6 +19,7 @@ import { decodeAudioFallback } from './utils/desktop';
 
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { t, useI18n } from './i18n';
 
 import { detectSilenceCuePoints, splitChannelsByCues } from './audio/autoCueSplit';
 
@@ -125,12 +126,13 @@ function makeDocId(): string {
 
 
 export default function App() {
+  useI18n();
 
   useEffect(() => {
 
     const root = document.getElementById('root');
 
-    document.title = 'Audio ToolZ v1.8';
+    document.title = t('app.title');
 
     return root ? installMenuHover(root) : undefined;
 
@@ -530,7 +532,7 @@ export default function App() {
 
     });
 
-    showToast('Action annulée');
+    showToast(t('toast.undone'));
 
   }, [activeDoc, showToast, updateActiveDoc]);
 
@@ -616,7 +618,7 @@ export default function App() {
 
     });
 
-    showToast('Action rétablie');
+    showToast(t('toast.redone'));
 
   }, [activeDoc, showToast, updateActiveDoc]);
 
@@ -634,7 +636,7 @@ export default function App() {
 
     setClipboard(res.copied);
 
-    commitAudioEdit(res.channels, 'Couper', {
+    commitAudioEdit(res.channels, t('act.cut'), {
 
       startSample: res.cursorSample,
 
@@ -642,7 +644,7 @@ export default function App() {
 
     });
 
-    showToast('Sélection coupée');
+    showToast(t('toast.cut'));
 
   }, [activeDoc, commitAudioEdit, showToast]);
 
@@ -658,7 +660,7 @@ export default function App() {
 
     setClipboard(copyRange(activeDoc.channels, startSample, endSample));
 
-    showToast('Sélection copiée dans le presse-papiers');
+    showToast(t('toast.copied'));
 
   }, [activeDoc, showToast]);
 
@@ -682,9 +684,9 @@ export default function App() {
 
     );
 
-    commitAudioEdit(res.channels, 'Coller', res.selection);
+    commitAudioEdit(res.channels, t('act.paste'), res.selection);
 
-    showToast('Audio collé au curseur');
+    showToast(t('toast.pasted'));
 
   }, [activeDoc, clipboard, commitAudioEdit, showToast]);
 
@@ -706,7 +708,7 @@ export default function App() {
 
     );
 
-    commitAudioEdit(res.channels, 'Mixage au collage', {
+    commitAudioEdit(res.channels, t('act.mixPaste'), {
 
       startSample: activeDoc.selection.startSample,
 
@@ -714,7 +716,7 @@ export default function App() {
 
     });
 
-    showToast('Audio mixé au curseur (crossfade)');
+    showToast(t('toast.mixPasted'));
 
   }, [activeDoc, clipboard, commitAudioEdit, showToast]);
 
@@ -730,9 +732,9 @@ export default function App() {
 
     const next = invertPhase(activeDoc.channels, start, end);
 
-    commitAudioEdit(next, 'Inverser la phase', undefined, true);
+    commitAudioEdit(next, t('act.invertPhase'), undefined, true);
 
-    showToast('Phase inversée');
+    showToast(t('toast.phaseInverted'));
 
   }, [activeDoc, commitAudioEdit, showToast]);
 
@@ -742,7 +744,7 @@ export default function App() {
 
     if (!activeDoc || activeDoc.channels.length < 2) {
 
-      showToast('Une piste stéréo est requise pour inverser les canaux G/D.', true);
+      showToast(t('toast.swapNeedStereo'), true);
 
       return;
 
@@ -750,9 +752,9 @@ export default function App() {
 
     const next = swapStereoChannels(activeDoc.channels);
 
-    commitAudioEdit(next, 'Inverser canaux G/D');
+    commitAudioEdit(next, t('act.swapChannels'));
 
-    showToast('Canaux gauche / droite inversés');
+    showToast(t('toast.swapped'));
 
   }, [activeDoc, commitAudioEdit, showToast]);
 
@@ -768,9 +770,9 @@ export default function App() {
 
     const next = removeDcOffset(activeDoc.channels, start, end);
 
-    commitAudioEdit(next, 'Suppression DC', undefined, true);
+    commitAudioEdit(next, t('act.removeDc'), undefined, true);
 
-    showToast('Décalage DC supprimé');
+    showToast(t('toast.dcRemoved'));
 
   }, [activeDoc, commitAudioEdit, showToast]);
 
@@ -786,9 +788,9 @@ export default function App() {
 
     const next = silenceRange(activeDoc.channels, start, end);
 
-    commitAudioEdit(next, 'Silence', undefined, true);
+    commitAudioEdit(next, t('act.silence'), undefined, true);
 
-    showToast('Zone mise en silence');
+    showToast(t('toast.silenced'));
 
   }, [activeDoc, commitAudioEdit, showToast]);
 
@@ -808,7 +810,7 @@ export default function App() {
 
       next,
 
-      'Rogner',
+      t('act.trim'),
 
       {
 
@@ -824,7 +826,7 @@ export default function App() {
 
     );
 
-    showToast('Extérieurs supprimés : seul votre sample sélectionné a été gardé');
+    showToast(t('toast.trimmed'));
 
   }, [activeDoc, commitAudioEdit, showToast]);
 
@@ -850,9 +852,9 @@ export default function App() {
 
         nextShow
 
-          ? `Grille ${activeDoc.bpmInfo.bpm.toFixed(1)} BPM / kicks affichée`
+          ? t('toast.gridShown', { bpm: activeDoc.bpmInfo.bpm.toFixed(1) })
 
-          : 'Grille BPM / kicks masquée'
+          : t('toast.gridHidden')
 
       );
 
@@ -868,7 +870,7 @@ export default function App() {
 
       showToast(
 
-        'Impossible de détecter un tempo régulier (piste trop courte ou silencieuse).',
+        t('toast.bpmFail'),
 
         true
 
@@ -894,7 +896,7 @@ export default function App() {
 
     showToast(
 
-      `BPM détecté : ${res.bpm.toFixed(1)} BPM (${res.kickSamples.length} kicks repérés)`
+      t('toast.bpmDetected', { bpm: res.bpm.toFixed(1), kicks: res.kickSamples.length })
 
     );
 
@@ -918,7 +920,7 @@ export default function App() {
 
     showToast(
 
-      nextSnap ? 'Aimant sur les kicks activé' : 'Aimant sur les kicks désactivé'
+      nextSnap ? t('toast.snapOn') : t('toast.snapOff')
 
     );
 
@@ -1066,7 +1068,7 @@ export default function App() {
 
       id: makeDocId(),
 
-      name: `Sans_titre_${documents.length + 1}.wav`,
+      name: t('doc.untitled', { n: documents.length + 1 }),
 
       sampleRate,
 
@@ -1092,7 +1094,7 @@ export default function App() {
 
     setActiveDocId(doc.id);
 
-    showToast(`Document vierge créé (${doc.name})`);
+    showToast(t('toast.emptyCreated', { name: doc.name }));
 
   }, [documents.length, showToast]);
 
@@ -1106,7 +1108,7 @@ export default function App() {
 
         showToast(
 
-          'Ouvrez d’abord un fichier audio ou un mix avant d’importer un .cue.',
+          t('toast.cueNeedFile'),
 
           true
 
@@ -1126,7 +1128,7 @@ export default function App() {
 
         if (parsed.tracks.length === 0) {
 
-          showToast('Aucune piste valide trouvée dans ce fichier .cue.', true);
+          showToast(t('toast.cueInvalid'), true);
 
           return;
 
@@ -1142,13 +1144,13 @@ export default function App() {
 
         showToast(
 
-          `${parsed.tracks.length} titre(s) importé(s) depuis ${file.name}`
+          t('toast.cueImported', { count: parsed.tracks.length, file: file.name })
 
         );
 
       } catch {
 
-        showToast(`Impossible de lire le fichier .cue « ${file.name} ».`, true);
+        showToast(t('toast.cueReadFail', { file: file.name }), true);
 
       }
 
@@ -1184,7 +1186,7 @@ export default function App() {
 
     downloadTextFile(`${baseName}.cue`, cueContent);
 
-    showToast(`Fichier .cue extrait : ${baseName}.cue`);
+    showToast(t('toast.cueExported', { name: baseName }));
 
   }, [activeDoc, showToast]);
 
@@ -1198,7 +1200,7 @@ export default function App() {
 
     if (cues.length === 0) {
 
-      showToast('Aucun repère détecté sur cette piste.', true);
+      showToast(t('toast.autoCueNone'), true);
 
       return;
 
@@ -1212,7 +1214,7 @@ export default function App() {
 
     }));
 
-    showToast(`${cues.length} repère(s) Auto-Cue détecté(s)`);
+    showToast(t('toast.autoCueFound', { count: cues.length }));
 
   }, [activeDoc, showToast, updateActiveDoc]);
 
@@ -1222,7 +1224,7 @@ export default function App() {
 
     if (!activeDoc || !activeDoc.cueTracks || activeDoc.cueTracks.length === 0) {
 
-      showToast('Aucun repère .cue disponible pour découper.', true);
+      showToast(t('toast.splitNoCue'), true);
 
       return;
 
@@ -1244,7 +1246,7 @@ export default function App() {
 
     if (segments.length === 0) {
 
-      showToast('Aucun segment valide à exporter.', true);
+      showToast(t('toast.splitNoSegment'), true);
 
       return;
 
@@ -1274,7 +1276,7 @@ export default function App() {
 
     }
 
-    showToast(`${segments.length} segment(s) WAV découpé(s)`);
+    showToast(t('toast.splitDone', { count: segments.length }));
 
   }, [activeDoc, showToast]);
 
@@ -1340,7 +1342,7 @@ export default function App() {
 
       showToast(
 
-        `Mix créé (${result.cueTracks.length} pistes) : ${safeName}`
+        t('toast.mixCreated', { count: result.cueTracks.length, name: safeName })
 
       );
 
@@ -1372,7 +1374,7 @@ export default function App() {
 
             const detail = fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
 
-            throw new Error(`Piste audio non importée : ${detail}`);
+            throw new Error(t('toast.audioNotImported', { detail }));
 
           }
 
@@ -1418,7 +1420,7 @@ export default function App() {
 
         setActiveDocId(doc.id);
 
-        showToast(`Fichier ouvert : ${file.name}`);
+        showToast(t('toast.fileOpened', { name: file.name }));
 
         try {
 
@@ -1434,7 +1436,7 @@ export default function App() {
 
         showToast(
 
-          `Impossible de décoder « ${file.name} ». Formats supportés : WAV, MP3, FLAC, OGG.`,
+          t('toast.decodeFail', { name: file.name }),
 
           true
 
@@ -1464,7 +1466,7 @@ export default function App() {
 
     } catch {
 
-      showToast('Fichier recent introuvable, deplace ou inaccessible.', true);
+      showToast(t('toast.recentMissing'), true);
 
     }
 
@@ -1486,7 +1488,7 @@ export default function App() {
 
         }
 
-      } catch { showToast('Impossible de lire le fichier choisi.', true); }
+      } catch { showToast(t('toast.openFail'), true); }
 
       return;
 
@@ -1528,7 +1530,7 @@ export default function App() {
 
             {
 
-              description: 'Fichiers audio (WAV, MP3, FLAC, OGG)',
+              description: t('filePicker.audio'),
 
               accept: {
 
@@ -1924,7 +1926,7 @@ export default function App() {
 
         setActiveDocId(doc.id);
 
-        showToast('Enregistrement terminé et ouvert dans un onglet');
+        showToast(t('toast.recordDone'));
 
       }
 
@@ -1972,7 +1974,7 @@ export default function App() {
 
         setIsRecording(true);
 
-        showToast('Enregistrement microphone en cours...');
+        showToast(t('toast.recordStart'));
 
       } catch (err) {
 
@@ -1982,7 +1984,7 @@ export default function App() {
 
             ? err.message
 
-            : "Accès au microphone refusé ou indisponible.",
+            : t('toast.micDenied'),
 
           true
 
@@ -2856,7 +2858,7 @@ export default function App() {
 
               setNoiseProfile(profile);
 
-              showToast('Profil de bruit capturé');
+              showToast(t('toast.noiseCaptured'));
 
             }}
 
@@ -2962,7 +2964,7 @@ export default function App() {
 
               }
 
-              showToast(`Effet appliqué : ${label}`);
+              showToast(t('toast.effectApplied', { label }));
 
             }}
 
@@ -3020,7 +3022,7 @@ export default function App() {
 
           updateActiveDoc((doc) => ({ ...doc, dirty: false }));
 
-          showToast(`Fichier exporté (${fmt.toUpperCase()}) : ${fileName}`);
+          showToast(t('toast.exported', { fmt: fmt.toUpperCase(), name: fileName }));
 
         }}
 
