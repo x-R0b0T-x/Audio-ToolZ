@@ -16,11 +16,22 @@
   justify-content: center;
   gap: 18px;
   max-width: 90vw;
+  max-height: 95vh;
   padding: 32px 44px;
   text-align: center;
   border: 1px solid var(--accent-primary, #7c5cff);
   border-radius: 14px;
   background: var(--bg-elevated, #1d1a28);
+}
+
+.lang-gate-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(280px, 70vw);
+  max-height: 38vh;
+  object-fit: contain;
+  user-select: none;
 }
 
 .lang-gate-card h2 {
