@@ -7,6 +7,7 @@ import {restartAfterLoop} from './peakTrail';
 import {loopSelection} from './finalUiMath.mjs';
 import {dragFrame} from './waveformNavigation.mjs';
 import {createKickMagnet,kickTargets} from './kickMagnet.mjs';
+import {refinedBpmInfo} from './refinedBpm';
 type Edge='resize-start'|'resize-end'|'cursor';
 interface Options{
  onRestartPlayback?:(sample:number)=>void;isLooping?:boolean;
@@ -25,7 +26,7 @@ export function useWaveformInteractions(options:Options){
   let raf=0,lastTime=0;
   const snap=(sample:number,width:number,length:number,alt:boolean)=>{
    const doc=latest.current.doc;
-   return doc?magnet.snap(sample,kickTargets(doc.bpmInfo),width,length,doc.channels[0]?.length??0,Boolean(doc.snapToBeats&&doc.showBeatGrid&&doc.bpmInfo),alt):sample;
+   return doc?magnet.snap(sample,kickTargets(refinedBpmInfo(doc)),width,length,doc.channels[0]?.length??0,Boolean(doc.snapToBeats&&doc.showBeatGrid&&doc.bpmInfo),alt):sample;
   };
   const move=(delta:number)=>{
    const doc=latest.current.doc;if(!drag||!doc)return;
