@@ -22,6 +22,17 @@
   border: 1px solid var(--accent-primary, #7c5cff);
   border-radius: 14px;
   background: var(--bg-elevated, #1d1a28);
+  box-shadow: 0 0 6px rgba(57, 255, 20, 0.7), 0 0 18px rgba(57, 255, 20, 0.4), 0 0 40px rgba(57, 255, 20, 0.2);
+}
+
+.lang-gate-welcome {
+  margin: 0;
+  color: #39ff14;
+  font-size: clamp(34px, 7vw, 52px);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.45);
 }
 
 .lang-gate-img {
@@ -60,6 +71,14 @@
   outline-offset: 2px;
 }
 
-.lang-gate-card small {
-  opacity: 0.7;
+.lang-gate-notes {
+  display: grid;
+  gap: 4px;
+}
+
+.lang-gate-notes p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.85;
 }
