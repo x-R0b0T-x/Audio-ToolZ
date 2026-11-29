@@ -34,40 +34,30 @@
   user-select: none;
 }
 
-.lang-gate-card h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.lang-gate-card .lang-select {
-  display: inline-flex;
+.lang-gate-buttons {
+  display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-}
-
-.lang-gate-card select {
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--accent-primary, #7c5cff);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.lang-gate-card select option {
-  color: #000;
+  gap: 14px;
 }
 
 .lang-gate-card button {
-  padding: 8px 32px;
+  min-width: 130px;
+  padding: 10px 28px;
   border-radius: 8px;
   border: 1px solid var(--accent-primary, #7c5cff);
   background: var(--accent-primary, #7c5cff);
   color: #fff;
   font-weight: 600;
   cursor: pointer;
+}
+
+.lang-gate-card button:hover,
+.lang-gate-card button:focus-visible {
+  filter: brightness(1.15);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .lang-gate-card small {
