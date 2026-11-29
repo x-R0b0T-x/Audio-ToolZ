@@ -12,6 +12,7 @@ import {installContextMenuGuard} from './utils/contextMenuGuard';
 import {installWelcomeLogo} from './utils/welcomeLogo';
 import {installScrollbarGlow} from './utils/scrollbarGlow';
 import {installReverseResume} from './utils/reverseResume';
+import {initTheme} from './utils/theme';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import {Tutorial} from './components/Tutorial';
@@ -22,9 +23,11 @@ import './windowClose.css';
 import './textReadability.css';
 import './components/interfaceConsistency.css';
 import './scrollbars.css';
+import './components/matrixTheme.css';
 function BuildTitle(){const {lang}=useI18n();useEffect(()=>{document.title=APP_TITLE;document.documentElement.lang=lang;},[lang]);return null;}
 function TutorialGate(){const [ready,setReady]=useState(hasChosenLang());useEffect(()=>{const on=()=>setReady(true);window.addEventListener(LANG_CHOSEN_EVENT,on);return()=>window.removeEventListener(LANG_CHOSEN_EVENT,on);},[]);return ready?<Tutorial />:null;}
 const root = document.getElementById('root')!;
+initTheme();
 createRoot(root).render(<><App /><BuildTitle /><FirstLaunchLanguage /><FileOpeningOverlay /><CloseGuard /></>);
 installPreviewLoopGuard();
 installContextMenuGuard();

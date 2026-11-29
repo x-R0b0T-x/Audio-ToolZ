@@ -1,0 +1,44 @@
+html:root[data-theme="matrix"] {
+  --canvas: #000;
+  --canvas-wave: #000;
+  --ink: #c8ffd4;
+  --border-line: #0b3d17;
+  --bg-canvas: #000;
+  --bg-surface: #030d06;
+  --bg-elevated: #06180b;
+  --bg-hover: #0b2a14;
+  --bg-input: #010502;
+  --bg-panel: #030d06;
+  --border-subtle: #0b3d17;
+  --border-strong: #0f7a2a;
+  --text-primary: #c8ffd4;
+  --text-secondary: #7fe89a;
+  --text-muted: #47a85f;
+  --accent-primary: #0a7a25;
+  --accent-primary-hover: #0f9a31;
+  --accent-secondary: #00ff41;
+  --accent-soft: rgba(0, 255, 65, 0.16);
+  --violet: #00c83a;
+  --violet-strong: #0a7a25;
+  --violet-hover: #12b543;
+  --violet-icon: #00d640;
+  --violet-knob: #0a3d17;
+  --violet-knob-dark: #041a0a;
+  --violet-rgb: 0, 200, 58;
+  --green: #00ff41;
+  --green-rgb: 0, 255, 65;
+  --wave-bg: #000;
+  --wave-grid: rgba(0, 255, 65, 0.14);
+  --wave-left: #00ff41;
+  --wave-right: #7dffa0;
+  --wave-selection: rgba(0, 255, 65, 0.14);
+  --wave-selection-border: #7dffa0;
+  --playhead: #eaffef;
+  --icon-stroke: #00d640;
+  --zonyx-purple: #00d640;
+  --zonyx-button-bg: #0a7a25;
+}
+
+html[data-theme="matrix"] body {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, monospace;
+}

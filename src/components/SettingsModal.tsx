@@ -4,6 +4,7 @@ import {audioEngine,type AudioInputDevice,type AudioOutputDevice} from '../audio
 import type {RecordingPreferences} from '../utils/uiStateStorage';
 import {t,useI18n} from '../i18n';
 import {LanguageSelect} from './LanguageSelect';
+import {ThemeSelect} from './ThemeSelect';
 import './interfaceConsistency.css';
 interface SettingsModalProps{open:boolean;selectedInputDeviceId:string;selectedOutputDeviceId:string;recordingSettings:RecordingPreferences;onSelectInputDevice:(id:string)=>void;onSelectOutputDevice:(id:string)=>void;onChangeRecordingSettings:(patch:Partial<RecordingPreferences>)=>void;onClose:()=>void;}
 export const SettingsModal:React.FC<SettingsModalProps>=p=>{
@@ -22,7 +23,7 @@ export const SettingsModal:React.FC<SettingsModalProps>=p=>{
  return <div role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" className="zonyx-settings fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"><div className="zonyx-settings-panel">
   <header><Settings className="zonyx-settings-icon"/><h2 id="settings-modal-title">{t('settings.title')}</h2><button type="button" className="zonyx-settings-close" aria-label={t('settings.close')} onClick={p.onClose}><X/></button></header>
   <main>
-   <section><h3>{t('settings.interface')}</h3><LanguageSelect/></section>
+   <section><h3>{t('settings.interface')}</h3><LanguageSelect/><ThemeSelect/></section>
    <section><h3><Mic className="zonyx-settings-icon"/>{t('settings.inputTitle')}</h3><div className="zonyx-settings-actions"><button type="button" disabled={loading} onClick={()=>void request()}><ShieldCheck/>{t('settings.detect')}</button><button type="button" disabled={loading} aria-label={t('settings.refreshAria')} title={t('settings.refreshTitle')} onClick={()=>void refreshDevices()}><RefreshCw className={loading?'animate-spin':''}/></button></div>
     {statusMessage&&<p role="status">{statusMessage}</p>}
     <label htmlFor="settings-audio-input-select">{t('settings.activeInput')}</label>
