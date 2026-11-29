@@ -16,16 +16,29 @@ import {ClickModal} from './ClickModal';
 import {FadeEditor} from './FadeEditor';
 import {FADE_PRESETS,defaultFade,applyFadeShape} from '../audio/fadeCurve.mjs';
 import {targetRange} from '../audio/effectsModel.mjs';
+import {useEffectPower,isEffectPowerOn,registerEffectSource,clearEffectSource} from '../utils/effectPower';
 import './delayPanel.css';
 import './faderThumbHover';
 let lastNoiseProfile:NoiseProfile|null=null;
 interface Props{effect:EffectModalId;document:AudioDocument|null;noiseProfile?:NoiseProfile|null;onCaptureNoiseProfile?:(p:NoiseProfile)=>void;isPreviewPlaying:boolean;onStartPreview:(c:Float32Array[],r:number,g?:number,b?:PreviewBand[])=>void;onStopPreview:()=>void;onApply:(c:Float32Array[],label:string,s?:{startSample:number;endSample:number})=>void;onClose:()=>void;}
-export const EffectModal:React.FC<Props>=p=>!p.effect||!p.document?null:p.effect==='reverb'?<ReverbModal key={p.document.id} document={p.document} onStopPreview={p.onStopPreview} onApply={p.onApply} onClose={p.onClose}/>:p.effect==='speed-pitch'?<PitcherModal key={p.document.id} document={p.document} onStopPreview={p.onStopPreview} onClose={p.onClose} onApply={p.onApply}/>:<LiveEffectSession key={`${p.document.id}:${p.effect}`} {...p} effect={p.effect} document={p.document}/>;
+export const EffectModal:React.FC<Props>=p=>{
+ const doc=p.document;
+ useEffect(()=>{if(!doc||!p.effect)return;registerEffectSource(doc.channels,doc.sampleRate);return clearEffectSource;},[doc?.channels,doc?.sampleRate,p.effect]);
+ return !p.effect||!p.document?null:p.effect==='reverb'?<ReverbModal key={p.document.id} document={p.document} onStopPreview={p.onStopPreview} onApply={p.onApply} onClose={p.onClose}/>:p.effect==='speed-pitch'?<PitcherModal key={p.document.id} document={p.document} onStopPreview={p.onStopPreview} onClose={p.onClose} onApply={p.onApply}/>:<LiveEffectSession key={`${p.document.id}:${p.effect}`} {...p} effect={p.effect} document={p.document}/>;
+};
 function LiveEffectSession(p:Props&{effect:Exclude<EffectModalId,null>;document:AudioDocument}){
  const latest=useRef(p);latest.current=p;
  const relay=useMemo(()=>createPreviewRelay(()=>audioEngine.isPlaying,(...args:Parameters<Props['onStartPreview']>)=>latest.current.onStartPreview(...args)),[]);
  useEffect(()=>{const timer=window.setInterval(relay.poll,80);return()=>{window.clearInterval(timer);relay.clear();};},[relay]);
- const props={...p,onStartPreview:relay.submit};
+ const power=useEffectPower(),lastArgs=useRef<Parameters<Props['onStartPreview']>|null>(null),mounted=useRef(false);
+ const submit=useMemo(()=>{
+  const neutral=():Parameters<Props['onStartPreview']>=>{const d=latest.current.document,r=targetRange(d.selection,d.channels[0]?.length??0);return [d.channels.map(ch=>ch.subarray(r.start,r.end)),d.sampleRate];};
+  const send=(...args:Parameters<Props['onStartPreview']>)=>{lastArgs.current=args;if(isEffectPowerOn())relay.submit(...args);else relay.submit(...neutral());};
+  (send as typeof send&{neutral:typeof neutral}).neutral=neutral;
+  return send as typeof send&{neutral:typeof neutral};
+ },[relay]);
+ useEffect(()=>{if(!mounted.current){mounted.current=true;return;}if(power.on){if(lastArgs.current)relay.submit(...lastArgs.current);}else relay.submit(...submit.neutral());},[power.on,relay,submit]);
+ const props={...p,onStartPreview:submit};
  return p.effect==='eq'||p.effect==='filter'||p.effect==='compressor'?<AdvancedEffects {...props} effect={p.effect}/>:p.effect==='chorus'||p.effect==='flanger'?<ModulationModal {...props} effect={p.effect}/>:p.effect==='declick'?<ClickModal document={p.document} onStartPreview={props.onStartPreview} onApply={p.onApply} onClose={p.onClose}/>:p.effect==='noise-reduction'?<DenoiserModal document={p.document} profile={p.noiseProfile??lastNoiseProfile} onProfile={profile=>{lastNoiseProfile=profile;p.onCaptureNoiseProfile?.(profile);}} onStartPreview={props.onStartPreview} onApply={p.onApply} onClose={p.onClose}/>:<Legacy {...props}/>;
 }
 function Legacy(p:Props&{effect:Exclude<EffectModalId,null>;document:AudioDocument}){
