@@ -8,8 +8,9 @@ test('loop click retains current end or starts a pending new region',()=>{assert
 test('stopped preview guard precedes audio replacement and fallback playback',()=>{const app=readFileSync('src/App.tsx','utf8'),start=app.indexOf('onStartPreview='),body=app.slice(start,start+2400),guard=body.indexOf('if(!audioEngine.isPlaying){setIsPreviewPlaying(false);return;}');assert.ok(start>=0&&guard>=0);assert.ok(guard<body.indexOf('audioEngine.replacePreviewAudio'));assert.ok(guard<body.indexOf('audioEngine.play('));});
 test('About links are precisely allowed by the native opener',()=>{const info=readFileSync('src/components/InfoModal.tsx','utf8'),rust=readFileSync('src-tauri/src/main.rs','utf8');for(const url of ['https://github.com/x-R0b0T-x/Audio-ToolZ','https://www.paypal.com/ncp/payment/GAUJE54VM28T8']){assert.ok(info.includes(url));assert.ok(rust.includes('target != \"'+url+'\"'));}});
 test('changelog main heading has the exact requested caption and an explicit green override',()=>{
- const info=readFileSync('src/components/InfoModal.tsx','utf8'),css=readFileSync('src/components/headerParticles.css','utf8'),base=readFileSync('src/textReadability.css','utf8');
- assert.ok(info.includes('id="about-changelog-title" className="text-sm font-bold">Changements depuis la version 1.7</h3>'));
+ const info=readFileSync('src/components/InfoModal.tsx','utf8'),css=readFileSync('src/components/headerParticles.css','utf8'),base=readFileSync('src/textReadability.css','utf8'),about=readFileSync('src/i18n/about.ts','utf8');
+ assert.ok(info.includes('id="about-changelog-title" className="text-sm font-bold">{T.since}</h3>'));
+ assert.match(about,/since: 'Changements depuis la version \d+\.\d+'/);
  assert.ok(css.includes('#root .zonyx-about-dialog #about-changelog-title{color:#39ff14!important}'));
  assert.ok(base.includes('font-weight:700!important'));
 });
