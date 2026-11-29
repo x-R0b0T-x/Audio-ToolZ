@@ -2,7 +2,7 @@ name: Audio ToolZ - Windows validation
 on:
   push:
     branches: [main, 1.8-dev, 2.0-dev, 2.0-dev-improvements]
-    paths: ['src/**','src-tauri/**','public/**','package.json','package-lock.json','vite.config.ts','tsconfig.json','index.html','.github/cleanup.py','.github/workflows/validate.yml','.github/release/package_v17.py','.github/maintenance/verify_pitcher_runtime.mjs']
+    paths: ['src/**','src-tauri/**','public/**','package.json','package-lock.json','vite.config.ts','tsconfig.json','index.html','.github/cleanup.py','.github/workflows/validate.yml','.github/release/package_v17.py','.github/release/make_icon.py','.github/maintenance/verify_pitcher_runtime.mjs']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -33,6 +33,13 @@ jobs:
       - name: Remove only reviewed obsolete files without remaining references
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: python .github/cleanup.py
+      - name: Generate application icon from logo.png
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          if ($LASTEXITCODE -ne 0) { throw 'Pillow installation failed' }
+          python .github/release/make_icon.py
+          if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed' }
       - name: Install locked application dependencies and validation tools
         shell: pwsh
         run: |
