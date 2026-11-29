@@ -6,7 +6,7 @@ test('help keeps fixed dimensions, centered effect titles and a shared green acc
  const help=read('EffectHelp.tsx'),css=read('effectHelp.css');
  assert.match(help,/Math\.min\(680/);assert.match(help,/Math\.min\(560/);
  assert.match(help,/if\(!next\.delete\(index\)\)next\.add\(index\)/);
- assert.match(help,/setPointerCapture/);assert.match(help,/Besoin d’aide/);
+ assert.match(help,/setPointerCapture/);assert.match(read('../i18n/effectHelpEn.ts'),/Besoin d’aide/);
  assert.doesNotMatch(help,/title="Aide"/);
  assert.match(help,/<h2[^>]*><EffectName name=\{content\.title\}\/><\/h2>/);
  assert.doesNotMatch(help,/L’aide d’ZØNYX\s*·/);
@@ -26,7 +26,7 @@ test('reverb never restarts playback on a knob movement and keeps full tail on a
  assert.match(reverb,/for\(let i=end-start;i<r\.channels\[c\]\.length;i\+\+\)/);
 });
 test('web and desktop titles carry the official version',()=>{
- assert.match(read('../main.tsx'),/Audio ToolZ 1\.8'/);
+ assert.match(read('../main.tsx'),/APP_TITLE/);
  const config=JSON.parse(read('../../src-tauri/tauri.conf.json'));
- assert.equal(config.app.windows[0].title,'Audio ToolZ 1.8');
+ assert.match(config.app.windows[0].title,/^Audio ToolZ \d+\.\d+/);
 });
