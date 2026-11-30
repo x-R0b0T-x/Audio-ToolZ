@@ -1,5 +1,42 @@
 # Journal des modifications
 
+## 2.0
+
+Cette version regroupe les changements depuis la 1.9. Le numéro technique reste 1.9.0 dans `package.json` et `tauri.conf.json` ; la version affichée est 2.0.
+
+### Nouveautés et changements
+
+#### Langue
+
+- Écran de choix de la langue au premier lancement : deux boutons, English et Français, sous l'illustration. WELCOME s'affiche en vert, la phrase d'accueil apparaît en anglais puis en français, avec un halo vert autour de la fenêtre.
+- Didacticiel, vérification de la configuration (étape 2) et fiches d'aide des effets traduits en anglais.
+
+#### Apparence
+
+- Thème Matrix (noir et vert phosphore) à choisir dans les Paramètres, mémorisé entre les lancements. Boutons noirs et verts, textes blancs et potards verts. Les faders, les bandes et les points de l'égaliseur gardent leurs couleurs d'origine.
+- Forme d'onde : dégradés violet et vert avec plus de nuances, lignes de temps à 10 % et repères de kicks verts.
+- Fenêtre de contrôle : la forme d'onde colorée (position 3) est plus précise et plus rapide.
+- Fenêtres d'effet : un interrupteur vert ou rouge désactive l'effet et grise la fenêtre.
+- Le logo rond (`src/medias/logo.png`) devient l'icône de l'exécutable et du dossier.
+- Version 2.0 affichée dans le titre de la fenêtre, dans À propos, dans le journal et dans le nom du ZIP (`Audio ToolZ v2.0.zip`).
+
+#### Distribution
+
+- Le dossier livré contient uniquement `Audio ToolZ.exe` et `Desktop.ini`.
+
+### Corrections
+
+- Icône de l'exécutable et du dossier : le carré avec un rond dedans est remplacé par le logo rond transparent, construit uniquement à partir de `src/medias/logo.png`.
+- Forme d'onde : attaques des kicks recalées.
+- Textes : tirets longs retirés du titre de la page, des noms de presets, de l'infobulle Volume, du panoramique de Z-Delay et de l'affichage de la fréquence de l'égaliseur.
+
+### Interne
+
+- Scan des tirets longs ajouté à la validation Windows.
+- La validation publie l'icône réellement extraite de l'exécutable (artefact `Audio.ToolZ.exe.icon.preview`).
+- `cargo test` sans `--locked`, car `Cargo.lock` était resté en 1.8.0 alors que le paquet est en 1.9.0.
+- Tests adaptés aux textes déplacés dans `src/i18n`.
+
 ## 1.8
 
 La version 1.8 ajoute trois nouveaux effets (Z-Chorus, Z-Flanger, Z-Denoiser refondu) et l'outil Pop/Clic pour nettoyer les disques vinyles. Tous les effets se règlent désormais en temps réel pendant la lecture, et l'interface gagne en lumière et en précision de réglage.
@@ -77,7 +114,7 @@ La version 1.8 ajoute trois nouveaux effets (Z-Chorus, Z-Flanger, Z-Denoiser ref
 - Aides des effets : rubriques inutiles retirées et couleurs harmonisées.
 - Libellés Curseur et Sélection de l'écran de chargement en vert.
 
-## 1.6 — Une grosse mise à jour
+## 1.6 : Une grosse mise à jour
 
 La v1.6 marque une évolution importante d’Audio ToolZ : une chaîne de traitement enrichie, un égaliseur paramétrique à sept bandes, une interface retravaillée et un didacticiel accompagné par ZØNYX, la mascotte.
 
