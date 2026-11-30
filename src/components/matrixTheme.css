@@ -37,7 +37,6 @@ html:root[data-theme="matrix"] {
   --icon-stroke: #00d640;
   --zonyx-purple: #00d640;
   --zonyx-button-bg: #000;
-  --zonyx-control-color: #00ff41;
 }
 
 html[data-theme="matrix"] body {
@@ -134,26 +133,15 @@ html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(select,textare
   color: #fff !important;
 }
 
-/* Potards : cercle, couleur de commande et reperes en vert. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-parameter,.zonyx-knob,.zonyx-gain) {
+/* Potards : cercle et reperes en vert. Les faders et les bandes de l'egaliseur gardent leurs couleurs d'origine. */
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-parameter,.zonyx-knob) {
   --zonyx-knob-ink: #00ff41;
-  --zonyx-control-color: #00ff41;
 }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-parameter>button[role=slider],.zonyx-knob [role=slider])>svg>circle {
   stroke: #00ff41 !important;
 }
-
-/* Egaliseur : chaque bande garde son identite, en nuances de vert. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(1), html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-eq-point[data-eq-band="0"] { --zonyx-control-color: #00ff41; --zonyx-point-color: #00ff41; }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(2), html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-eq-point[data-eq-band="1"] { --zonyx-control-color: #39ff14; --zonyx-point-color: #39ff14; }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(3), html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-eq-point[data-eq-band="2"] { --zonyx-control-color: #7dffa0; --zonyx-point-color: #7dffa0; }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(4), html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-eq-point[data-eq-band="3"] { --zonyx-control-color: #00d640; --zonyx-point-color: #00d640; }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(5), html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-eq-point[data-eq-band="4"] { --zonyx-control-color: #9dff7a; --zonyx-point-color: #9dff7a; }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(6), html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-eq-point[data-eq-band="5"] { --zonyx-control-color: #00e0a0; --zonyx-point-color: #00e0a0; }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(7), html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-eq-point[data-eq-band="6"] { --zonyx-control-color: #c8ffd4; --zonyx-point-color: #c8ffd4; }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) button.zonyx-eq-point {
   background: #000 !important;
-  border-color: var(--zonyx-point-color, #00ff41) !important;
 }
 
 /* Reverbe. */
