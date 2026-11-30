@@ -29,7 +29,7 @@ export const PRESET_STORAGE_KEY = 'audio_toolz_presets_v15';
 export const DEFAULT_STUDIO_PRESETS: AudioEffectPreset[] = [
   {
     id: 'studio-autogain-voice',
-    name: 'Auto Gain — Voix & Podcast',
+    name: 'Auto Gain : Voix & Podcast',
     category: 'compressor',
     description: 'Compression douce (3.2:1) avec normalisation automatique à -1.0 dBFS.',
     builtin: true,
@@ -50,7 +50,7 @@ export const DEFAULT_STUDIO_PRESETS: AudioEffectPreset[] = [
   },
   {
     id: 'studio-autogain-fast',
-    name: 'Auto Gain — Mise à niveau rapide',
+    name: 'Auto Gain : Mise à niveau rapide',
     category: 'compressor',
     description: 'Contrôle dynamique rapide pour homogénéiser un mix hétérogène.',
     builtin: true,
@@ -70,7 +70,7 @@ export const DEFAULT_STUDIO_PRESETS: AudioEffectPreset[] = [
   },
   {
     id: 'studio-eq-vocal-clarity',
-    name: 'EQ — Clarté vocale + Coupe-bas 80 Hz',
+    name: 'EQ : Clarté vocale + Coupe-bas 80 Hz',
     category: 'eq',
     description: 'Supprime le grondement sous 80 Hz et éclaire le médium/aigu.',
     builtin: true,
@@ -88,7 +88,7 @@ export const DEFAULT_STUDIO_PRESETS: AudioEffectPreset[] = [
   },
   {
     id: 'studio-filter-hum-50hz',
-    name: 'Filtre — Coupe-ronflette 50 Hz',
+    name: 'Filtre : Coupe-ronflette 50 Hz',
     category: 'filter',
     description: 'Filtre coupe-bande (Notch) ciblé sur le secteur 50 Hz.',
     builtin: true,
@@ -96,7 +96,7 @@ export const DEFAULT_STUDIO_PRESETS: AudioEffectPreset[] = [
   },
   {
     id: 'studio-nr-soft',
-    name: 'Réduction de bruit — Souffle léger',
+    name: 'Réduction de bruit : Souffle léger',
     category: 'noise-reduction',
     description: 'Atténuation spectrale modérée (-14 dB) préservant les transitoires.',
     builtin: true,
@@ -109,7 +109,7 @@ export const DEFAULT_STUDIO_PRESETS: AudioEffectPreset[] = [
   },
   {
     id: 'studio-echo-slapback',
-    name: 'Écho — Slapback Studio (120 ms)',
+    name: 'Écho : Slapback Studio (120 ms)',
     category: 'echo',
     description: 'Écho court avec feedback modéré pour voix ou guitare.',
     builtin: true,
