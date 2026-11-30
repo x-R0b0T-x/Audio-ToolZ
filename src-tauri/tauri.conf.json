@@ -33,7 +33,7 @@
       "nsis"
     ],
     "icon": [
-      "../src/medias/logo.ico",
+      "icons/icon.ico",
       "../src/medias/logo.png"
     ]
   }
