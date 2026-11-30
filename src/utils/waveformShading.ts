@@ -2,6 +2,7 @@ export interface Rgb { r: number; g: number; b: number }
 
 export interface ShadeTable {
   steps: number;
+  bands: string[][];
   edge: string[];
   mid: string[];
   center: string[];
@@ -59,9 +60,9 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => ({
 const css = ({ r, g, b }: Rgb) => `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
 
 /**
- * 0 = tracé uni (zoom fort, mode échantillon par échantillon)
- * 1 = dégradé complet (vue large).
- * Le dégradé s'estompe progressivement quand on zoome.
+ * 0 = trace uni (zoom fort, mode echantillon par echantillon)
+ * 1 = degrade complet (vue large).
+ * Le degrade s'estompe progressivement quand on zoome.
  */
 export function zoomBlend(viewLen: number, plotW: number, flatBelow = 2, fullAbove = 16): number {
   const spp = viewLen / Math.max(1, plotW);
@@ -69,35 +70,45 @@ export function zoomBlend(viewLen: number, plotW: number, flatBelow = 2, fullAbo
   return t * t * (3 - 2 * t);
 }
 
+// Cinq bandes concentriques : du bord (sombre) vers le centre (clair).
+const BAND_LIFT = [0, 0.035, 0.07, 0.11, 0.16];
+const BAND_SPAN = [1, 0.8, 0.6, 0.4, 0.2];
+
 /**
- * Table de couleurs indexee par l'amplitude du pic (0..1).
- * Plus l'amplitude est forte, plus la couleur est saturee et profonde.
- * Le centre de la piste est legerement plus clair que les bords.
+ * Table de couleurs indexee par l'amplitude du pic (0..1), 64 niveaux.
+ * Faible amplitude : teinte plus froide, sombre et peu saturee.
+ * Forte amplitude : teinte plus chaude, claire, tirant vers le blanc sur les pics les plus hauts.
+ * Chaque barre est faite de cinq bandes, du bord sombre au centre lumineux.
  */
-export function makeShadeTable(baseColor: string, blend: number, steps = 48): ShadeTable {
+export function makeShadeTable(baseColor: string, blend: number, steps = 64): ShadeTable {
   const base = parseColor(baseColor);
   const [h, s, l] = rgbToHsl(base);
   const t = clamp(blend, 0, 1);
-  const edge: string[] = [];
-  const mid: string[] = [];
-  const center: string[] = [];
+  const warmDir = h >= 60 && h <= 190 ? -1 : 1;
+  const bands: string[][] = BAND_LIFT.map(() => []);
   for (let i = 0; i < steps; i++) {
     const a = steps > 1 ? i / (steps - 1) : 1;
-    const strength = Math.pow(a, 0.7);
-    const sat = clamp(s * (0.6 + 0.5 * strength), 0, 1);
-    const edgeL = clamp(l * (0.82 + 0.18 * (1 - strength)), 0, 1);
-    const eRgb = hslToRgb(h, sat, edgeL);
-    const mRgb = hslToRgb(h, sat, clamp(edgeL + 0.05, 0, 0.94));
-    const cRgb = hslToRgb(h, sat, clamp(edgeL + 0.11, 0, 0.94));
-    edge.push(css(mix(base, eRgb, t)));
-    mid.push(css(mix(base, mRgb, t)));
-    center.push(css(mix(base, cRgb, t)));
+    const u = (a - 0.4) / 0.6;
+    const shift = u < 0 ? u * 28 : u * 48;
+    const hue = (h + warmDir * shift + 360) % 360;
+    const sat = clamp(s * (0.55 + 0.55 * Math.pow(a, 0.6)), 0, 1);
+    const baseL = clamp(l * (0.66 + 0.34 * Math.pow(a, 0.55)), 0.12, 0.9);
+    const whiten = clamp((a - 0.72) / 0.28, 0, 1);
+    BAND_LIFT.forEach((lift, k) => {
+      const f = k / (BAND_LIFT.length - 1);
+      const rgb = hslToRgb(
+        hue,
+        clamp(sat * (1 - 0.25 * whiten * f), 0, 1),
+        clamp(baseL + lift + 0.1 * whiten * f, 0, 0.95)
+      );
+      bands[k].push(css(mix(base, rgb, t)));
+    });
   }
-  return { steps, edge, mid, center };
+  return { steps, bands, edge: bands[0], mid: bands[2], center: bands[4] };
 }
 
 /**
- * Dessine une barre de forme d'onde en trois bandes (bord, milieu, centre).
+ * Dessine une barre de forme d'onde en cinq bandes concentriques.
  * yTop / yBot : extremites du pic ; laneMid : axe central de la piste ; amp : amplitude du pic (0..1).
  */
 export function drawShadedBar(
@@ -113,17 +124,16 @@ export function drawShadedBar(
   const top = Math.min(yTop, yBot);
   const bot = Math.max(yTop, yBot, top + 1);
   const idx = Math.round(clamp(amp, 0, 1) * (table.steps - 1));
-  ctx.fillStyle = table.edge[idx];
+  ctx.fillStyle = table.bands[0][idx];
   ctx.fillRect(x, top, width, bot - top);
   const half = Math.max(laneMid - top, bot - laneMid, 0.5);
-  const band = (h: number, color: string) => {
+  for (let k = 1; k < table.bands.length; k++) {
+    const h = half * BAND_SPAN[k];
     const y0 = Math.max(top, laneMid - h);
     const y1 = Math.min(bot, laneMid + h);
     if (y1 > y0) {
-      ctx.fillStyle = color;
+      ctx.fillStyle = table.bands[k][idx];
       ctx.fillRect(x, y0, width, y1 - y0);
     }
-  };
-  band(half * 0.68, table.mid[idx]);
-  band(half * 0.34, table.center[idx]);
+  }
 }

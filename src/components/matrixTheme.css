@@ -1,7 +1,7 @@
 html:root[data-theme="matrix"] {
   --canvas: #000;
   --canvas-wave: #000;
-  --ink: #c8ffd4;
+  --ink: #fff;
   --border-line: #0b3d17;
   --bg-canvas: #000;
   --bg-surface: #030d06;
@@ -11,11 +11,11 @@ html:root[data-theme="matrix"] {
   --bg-panel: #030d06;
   --border-subtle: #0b3d17;
   --border-strong: #0f7a2a;
-  --text-primary: #c8ffd4;
-  --text-secondary: #7fe89a;
-  --text-muted: #47a85f;
-  --accent-primary: #0a7a25;
-  --accent-primary-hover: #0f9a31;
+  --text-primary: #fff;
+  --text-secondary: #fff;
+  --text-muted: #fff;
+  --accent-primary: #000;
+  --accent-primary-hover: #052b10;
   --accent-secondary: #00ff41;
   --accent-soft: rgba(0, 255, 65, 0.16);
   --violet: #00c83a;
@@ -36,9 +36,61 @@ html:root[data-theme="matrix"] {
   --playhead: #eaffef;
   --icon-stroke: #00d640;
   --zonyx-purple: #00d640;
-  --zonyx-button-bg: #0a7a25;
+  --zonyx-button-bg: #000;
 }
 
 html[data-theme="matrix"] body {
   font-family: "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Boutons : fond noir, contour vert, texte blanc. */
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) button:not(:is(.zonyx-toolbar-action,.zonyx-menu-trigger,.zonyx-doc-tab-btn,.zonyx-resize-grip,.zonyx-power,.zonyx-eq-point,.zonyx-settings-close,[role=slider],[role=menuitem])) {
+  background: #000 !important;
+  background-image: none !important;
+  border-color: #00a82d !important;
+  color: #fff !important;
+}
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) button:not(:is(.zonyx-toolbar-action,.zonyx-menu-trigger,.zonyx-doc-tab-btn,.zonyx-resize-grip,.zonyx-power,.zonyx-eq-point,.zonyx-settings-close,[role=slider],[role=menuitem])):not(:disabled):is(:hover,:focus-visible) {
+  background: #052b10 !important;
+  border-color: #00ff41 !important;
+}
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) button:is([aria-pressed="true"],[aria-checked="true"]):not(.zonyx-power) {
+  background: #06330f !important;
+  border-color: #00ff41 !important;
+  box-shadow: inset 0 0 0 1px #00ff41 !important;
+}
+
+/* Listes et champs. */
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) :is(select,textarea,input:not([type=range]):not([type=checkbox]):not([type=radio])) {
+  background: #000 !important;
+  border-color: #00a82d !important;
+  color: #fff !important;
+}
+
+/* Halos violets des fenetres d'effet : remplaces par du vert. */
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) .zonyx-advanced>header>h2 {
+  filter: drop-shadow(0 0 5px rgba(0, 255, 65, 0.8)) drop-shadow(0 0 8px rgba(0, 255, 65, 0.45)) !important;
+}
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) .zonyx-advanced>header>h2::before {
+  background: conic-gradient(from 0deg, rgba(0, 200, 58, 0.25) 0deg 25deg, #00ff41 55deg 120deg, rgba(0, 255, 65, 0.25) 150deg 200deg, #0a7a25 235deg 300deg, rgba(0, 200, 58, 0.25) 330deg 360deg) !important;
+}
+@keyframes zonyx-halo-turn-matrix {
+  0%, 100% { box-shadow: -4px 0 9px 1px #00ff4180, 4px 0 9px 1px #00ff4166; }
+  25% { box-shadow: 0 -4px 9px 1px #00ff4180, 0 4px 9px 1px #00ff4166; }
+  50% { box-shadow: 4px 0 9px 1px #00ff4180, -4px 0 9px 1px #00ff4166; }
+  75% { box-shadow: 0 4px 9px 1px #00ff4180, 0 -4px 9px 1px #00ff4166; }
+}
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) :is(.zonyx-halo-btn,.zonyx-advanced>footer>button,[aria-labelledby="export-modal-title"] footer button):not(:disabled):is(:hover,:focus-visible)::before,
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) .zonyx-halo-always::before {
+  animation-name: zonyx-halo-turn-matrix !important;
+}
+
+/* Autres details restes violets. */
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) .zonyx-rv-exact {
+  background: #0b3d17 !important;
+  border-color: #00ff41 !important;
+}
+html[data-theme="matrix"] :is(#root,#zonyx-tutorial-root):not(#mx1):not(#mx2):not(#mx3) .zonyx-delay-mode-position:last-child .zonyx-delay-mode-contact {
+  border-color: #0f7a2a !important;
+  background: #06180b !important;
 }
