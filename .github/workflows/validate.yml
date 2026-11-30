@@ -2,7 +2,7 @@ name: Audio ToolZ - Windows validation
 on:
   push:
     branches: [main, 1.8-dev, 2.0-dev, 2.0-dev-improvements]
-    paths: ['src/**','src-tauri/**','public/**','package.json','package-lock.json','vite.config.ts','tsconfig.json','index.html','.github/cleanup.py','.github/workflows/validate.yml','.github/release/package_v17.py','.github/release/make_icon.py','.github/maintenance/verify_pitcher_runtime.mjs','.github/maintenance/check_dashes.mjs']
+    paths: ['src/**','src-tauri/**','public/**','package.json','package-lock.json','vite.config.ts','tsconfig.json','index.html','.github/cleanup.py','.github/workflows/validate.yml','.github/release/package_v17.py','.github/release/inspect_icon.py','.github/maintenance/verify_pitcher_runtime.mjs','.github/maintenance/check_dashes.mjs']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -33,19 +33,13 @@ jobs:
       - name: Remove only reviewed obsolete files without remaining references
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: python .github/cleanup.py
-      - name: Generate application icon from logo.png
+      - name: Check the logo files used as application icon
         shell: pwsh
         run: |
           python -m pip install --disable-pip-version-check pillow
           if ($LASTEXITCODE -ne 0) { throw 'Pillow installation failed' }
-          python .github/release/make_icon.py
-          if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed' }
-      - name: Upload application icon preview
-        uses: actions/upload-artifact@v4
-        with:
-          name: Audio.ToolZ.icon.preview
-          path: public/icon.png
-          if-no-files-found: warn
+          python .github/release/inspect_icon.py
+          if ($LASTEXITCODE -ne 0) { throw 'Logo check failed' }
       - name: Install locked application dependencies and validation tools
         shell: pwsh
         run: |
@@ -79,6 +73,23 @@ jobs:
         run: cargo test --manifest-path src-tauri/Cargo.toml -- --nocapture
       - name: Windows executable build
         run: npx tauri build --no-bundle
+      - name: Extract the icon Windows shows for the executable
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $exe = Get-ChildItem src-tauri/target/release -Filter *.exe | Where-Object { $_.BaseName.ToLower().Replace('-','').Replace('_','').Replace(' ','').Contains('audiotoolz') } | Select-Object -First 1
+          if (-not $exe) { throw 'Executable not found' }
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exe.FullName)
+          $bmp = $icon.ToBitmap()
+          $bmp.Save('exe-icon-preview.png', [System.Drawing.Imaging.ImageFormat]::Png)
+          Write-Host ('Executable icon size: ' + $bmp.Width + 'x' + $bmp.Height)
+          Write-Host ('Executable icon corner alpha: ' + $bmp.GetPixel(0,0).A + ' ' + $bmp.GetPixel($bmp.Width-1,0).A + ' ' + $bmp.GetPixel(0,$bmp.Height-1).A + ' ' + $bmp.GetPixel($bmp.Width-1,$bmp.Height-1).A)
+      - name: Upload the icon extracted from the executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Audio.ToolZ.exe.icon.preview
+          path: exe-icon-preview.png
+          if-no-files-found: warn
       - name: Verify ZIP packaging and Windows Shell extraction
         run: python .github/release/package_v17.py
       - name: Upload rebuilt validation ZIP without publishing a release
