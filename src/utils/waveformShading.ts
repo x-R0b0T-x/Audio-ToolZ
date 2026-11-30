@@ -6,6 +6,7 @@ export interface ShadeTable {
   edge: string[];
   mid: string[];
   center: string[];
+  strips?: HTMLCanvasElement[];
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -70,45 +71,83 @@ export function zoomBlend(viewLen: number, plotW: number, flatBelow = 2, fullAbo
   return t * t * (3 - 2 * t);
 }
 
-// Cinq bandes concentriques : du bord (sombre) vers le centre (clair).
-const BAND_LIFT = [0, 0.035, 0.07, 0.11, 0.16];
+/**
+ * Couleur d'un point d'une barre.
+ * a : amplitude du pic (0..1) ; f : 0 sur le bord exterieur, 1 au centre.
+ * Le bord est nettement plus sombre, le centre nettement plus clair, et plus le pic est haut plus le centre tire vers le blanc.
+ */
+function levelColor(a: number, f: number, h: number, s: number, l: number, warmDir: number): Rgb {
+  const u = (a - 0.4) / 0.6;
+  const shift = u < 0 ? u * 28 : u * 48;
+  const hue = (h + warmDir * (shift + 6 * f) + 360) % 360;
+  const sat = clamp(s * (0.55 + 0.55 * Math.pow(a, 0.6)) * (1 - 0.3 * Math.pow(f, 2.2)), 0, 1);
+  const baseL = clamp(l * (0.66 + 0.34 * Math.pow(a, 0.55)), 0.12, 0.9);
+  const whiten = clamp((a - 0.72) / 0.28, 0, 1);
+  const edgeL = clamp(baseL * 0.42, 0.05, 0.5);
+  const centerL = clamp(baseL + 0.22 + 0.12 * whiten, 0.3, 0.95);
+  return hslToRgb(hue, sat, edgeL + (centerL - edgeL) * Math.pow(f, 1.1));
+}
+
+const STRIP_HEIGHT = 64;
+const BAND_COUNT = 5;
 const BAND_SPAN = [1, 0.8, 0.6, 0.4, 0.2];
+const tableCache = new Map<string, ShadeTable>();
 
 /**
- * Table de couleurs indexee par l'amplitude du pic (0..1), 64 niveaux.
- * Faible amplitude : teinte plus froide, sombre et peu saturee.
- * Forte amplitude : teinte plus chaude, claire, tirant vers le blanc sur les pics les plus hauts.
- * Chaque barre est faite de cinq bandes, du bord sombre au centre lumineux.
+ * Table de couleurs indexee par l'amplitude du pic (0..1), 64 niveaux. Les tables sont mises en cache.
+ * Chaque niveau est une bande verticale de 1 x 64 pixels (bord sombre, centre clair) etiree sur la hauteur de chaque barre.
  */
 export function makeShadeTable(baseColor: string, blend: number, steps = 64): ShadeTable {
+  const t = Math.round(clamp(blend, 0, 1) * 16) / 16;
+  const key = `${baseColor}|${t}|${steps}`;
+  const cached = tableCache.get(key);
+  if (cached) return cached;
   const base = parseColor(baseColor);
   const [h, s, l] = rgbToHsl(base);
-  const t = clamp(blend, 0, 1);
   const warmDir = h >= 60 && h <= 190 ? -1 : 1;
-  const bands: string[][] = BAND_LIFT.map(() => []);
+  const bands: string[][] = Array.from({ length: BAND_COUNT }, () => []);
+  const strips: HTMLCanvasElement[] = [];
+  const canStrip = typeof document !== 'undefined';
   for (let i = 0; i < steps; i++) {
     const a = steps > 1 ? i / (steps - 1) : 1;
-    const u = (a - 0.4) / 0.6;
-    const shift = u < 0 ? u * 28 : u * 48;
-    const hue = (h + warmDir * shift + 360) % 360;
-    const sat = clamp(s * (0.55 + 0.55 * Math.pow(a, 0.6)), 0, 1);
-    const baseL = clamp(l * (0.66 + 0.34 * Math.pow(a, 0.55)), 0.12, 0.9);
-    const whiten = clamp((a - 0.72) / 0.28, 0, 1);
-    BAND_LIFT.forEach((lift, k) => {
-      const f = k / (BAND_LIFT.length - 1);
-      const rgb = hslToRgb(
-        hue,
-        clamp(sat * (1 - 0.25 * whiten * f), 0, 1),
-        clamp(baseL + lift + 0.1 * whiten * f, 0, 0.95)
-      );
-      bands[k].push(css(mix(base, rgb, t)));
-    });
+    for (let k = 0; k < BAND_COUNT; k++) {
+      bands[k].push(css(mix(base, levelColor(a, k / (BAND_COUNT - 1), h, s, l, warmDir), t)));
+    }
+    if (canStrip) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = STRIP_HEIGHT;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const image = ctx.createImageData(1, STRIP_HEIGHT);
+        for (let r = 0; r < STRIP_HEIGHT; r++) {
+          const f = 1 - Math.abs((r + 0.5) / (STRIP_HEIGHT / 2) - 1);
+          const c = mix(base, levelColor(a, f, h, s, l, warmDir), t);
+          image.data[r * 4] = Math.round(c.r);
+          image.data[r * 4 + 1] = Math.round(c.g);
+          image.data[r * 4 + 2] = Math.round(c.b);
+          image.data[r * 4 + 3] = 255;
+        }
+        ctx.putImageData(image, 0, 0);
+      }
+      strips.push(canvas);
+    }
   }
-  return { steps, bands, edge: bands[0], mid: bands[2], center: bands[4] };
+  const table: ShadeTable = {
+    steps,
+    bands,
+    edge: bands[0],
+    mid: bands[2],
+    center: bands[BAND_COUNT - 1],
+    strips: canStrip ? strips : undefined,
+  };
+  if (tableCache.size > 24) tableCache.clear();
+  tableCache.set(key, table);
+  return table;
 }
 
 /**
- * Dessine une barre de forme d'onde en cinq bandes concentriques.
+ * Dessine une barre de forme d'onde.
  * yTop / yBot : extremites du pic ; laneMid : axe central de la piste ; amp : amplitude du pic (0..1).
  */
 export function drawShadedBar(
@@ -124,6 +163,11 @@ export function drawShadedBar(
   const top = Math.min(yTop, yBot);
   const bot = Math.max(yTop, yBot, top + 1);
   const idx = Math.round(clamp(amp, 0, 1) * (table.steps - 1));
+  const strip = table.strips?.[idx];
+  if (strip) {
+    ctx.drawImage(strip, 0, 0, 1, STRIP_HEIGHT, x, top, width, bot - top);
+    return;
+  }
   ctx.fillStyle = table.bands[0][idx];
   ctx.fillRect(x, top, width, bot - top);
   const half = Math.max(laneMid - top, bot - laneMid, 0.5);

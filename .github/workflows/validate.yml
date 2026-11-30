@@ -40,6 +40,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Pillow installation failed' }
           python .github/release/make_icon.py
           if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed' }
+      - name: Upload application icon preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: Audio.ToolZ.icon.preview
+          path: public/icon.png
+          if-no-files-found: warn
       - name: Install locked application dependencies and validation tools
         shell: pwsh
         run: |
