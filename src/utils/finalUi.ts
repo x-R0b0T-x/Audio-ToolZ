@@ -85,7 +85,7 @@ export function installDescriptions(root:HTMLElement){
   if(!(event.target instanceof Element)||current?.contains(event.target))return;
   const node=event.target.closest<HTMLElement>('[title]');if(!node||!root.contains(node))return;
   hide();current=node;title=node.getAttribute('title');described=node.getAttribute('aria-describedby');node.removeAttribute('title');
-  tip.textContent=title==='Volume'?'Volume — Régler le niveau sonore de la sélection ou du morceau.':title;
+  tip.textContent=title==='Volume'?'Volume : régler le niveau sonore de la sélection ou du morceau.':title;
   timer=window.setTimeout(()=>{if(current!==node)return;document.body.appendChild(tip);node.setAttribute('aria-describedby',[described,tip.id].filter(Boolean).join(' '));const r=node.getBoundingClientRect(),box=tip.getBoundingClientRect();tip.style.left=`${Math.max(8,Math.min(innerWidth-box.width-8,r.left+r.width/2-box.width/2))}px`;tip.style.top=`${r.bottom+box.height+12<innerHeight?r.bottom+8:Math.max(8,r.top-box.height-8)}px`;},300);
  };
  const out=(event:PointerEvent)=>{if(current&&(!(event.relatedTarget instanceof Node)||!current.contains(event.relatedTarget)))hide();};
