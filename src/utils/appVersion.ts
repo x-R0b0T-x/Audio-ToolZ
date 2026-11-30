@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.9';
+export const APP_VERSION = '2.0';
 export const APP_TITLE = `Audio ToolZ ${APP_VERSION}`;
 export function keepVersionTitle(): () => void {
   const set = () => { if (document.title !== APP_TITLE) document.title = APP_TITLE; };

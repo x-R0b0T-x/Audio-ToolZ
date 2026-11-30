@@ -2,7 +2,7 @@ name: Audio ToolZ - Windows validation
 on:
   push:
     branches: [main, 1.8-dev, 2.0-dev, 2.0-dev-improvements]
-    paths: ['src/**','src-tauri/**','public/**','package.json','package-lock.json','vite.config.ts','tsconfig.json','index.html','.github/cleanup.py','.github/workflows/validate.yml','.github/release/package_v17.py','.github/release/make_icon.py','.github/maintenance/verify_pitcher_runtime.mjs']
+    paths: ['src/**','src-tauri/**','public/**','package.json','package-lock.json','vite.config.ts','tsconfig.json','index.html','.github/cleanup.py','.github/workflows/validate.yml','.github/release/package_v17.py','.github/release/make_icon.py','.github/maintenance/verify_pitcher_runtime.mjs','.github/maintenance/check_dashes.mjs']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -55,6 +55,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Validation tool installation failed' }
       - name: Source audit
         run: node src/utils/reviewAudit.mjs
+      - name: Scan for the long dash character
+        continue-on-error: true
+        run: node .github/maintenance/check_dashes.mjs
       - name: All Node regression tests
         shell: pwsh
         run: |

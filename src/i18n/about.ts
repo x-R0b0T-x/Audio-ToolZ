@@ -38,7 +38,8 @@ export const RELEASE_ADDITIONS_EN = [
   'Effects menu sorted alphabetically, with a “?” help button for each effect.',
   'Confirmation window on close: quit without saving, save and close, or cancel.',
   'Interface: logo spinning at 33 rpm, waves around the title reacting to each channel, scrollbars and light halos, illuminated faders and knobs.',
-  'Version number: v1.9.0.',
+  'Matrix theme, black and green, selectable in Settings.',
+  'Version number: v2.0.',
 ];
 
 export const RELEASE_FIXES_EN = [
@@ -50,4 +51,5 @@ export const RELEASE_FIXES_EN = [
   'Playback: Play works again after reverse playback.',
   'Faster configuration check, and the tutorial music stays discreet during playback.',
   'Two-channel coloured spectrogram.',
+  'Control window: the colored waveform (position 3) shows peaks more precisely.',
 ];

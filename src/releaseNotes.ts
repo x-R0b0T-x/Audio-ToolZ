@@ -11,7 +11,8 @@ export const RELEASE_ADDITIONS = [
  "Menu Effets classé par ordre alphabétique, avec une aide « ? » pour chaque effet.",
  "Fenêtre de confirmation à la fermeture : quitter sans sauvegarder, sauvegarder et fermer, ou annuler.",
  "Interface : logo qui tourne à 33 tours par minute, ondes autour du titre réactives à chaque canal, barres de défilement et halos lumineux, faders et potards éclairés.",
- "Numéro de version : v1.9.0."
+ "Thème Matrix, noir et vert, à choisir dans les Paramètres.",
+ "Numéro de version : v2.0."
 ];
 export const RELEASE_FIXES = [
  "Z-Reverbe : l’alerte 0 dBFS est retirée.",
@@ -21,5 +22,6 @@ export const RELEASE_FIXES = [
  "Z-Delay : détection du BPM allégée sur les longs fichiers.",
  "Lecture : Play fonctionne de nouveau après une lecture arrière.",
  "Vérification de la configuration plus rapide et musique du didacticiel discrète pendant la lecture.",
- "Spectrogramme coloré à deux canaux."
+ "Spectrogramme coloré à deux canaux.",
+ "Fenêtre de contrôle : la forme d’onde colorée (position 3) montre mieux les pics."
 ];
