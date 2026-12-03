@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="src/medias/logo.png" alt="Audio ToolZ v2.0 Round Logo" width="132" />
+  <img src="src/medias/ZØNYXRobot..png" alt="ZØNYX, the Audio ToolZ Mascot" width="210" />
   <h1>Audio ToolZ v2.0</h1>
   <p><strong>The Ultimate Free, Ultra-Light, 60 FPS Pro Audio Studio for Sampling, Mixing, Effects &amp; Mastering on Windows.</strong></p>
   <p><em>No bloated Electron runtime. Zero installers. 100% offline. ~9.1 MB single portable executable powered by Tauri v2, Rust, C++/WASM &amp; Real-Time AudioWorklets.</em></p>
@@ -16,7 +16,7 @@
 
   <p>
     <img alt="Windows 64-bit" src="https://img.shields.io/badge/Platform-Windows_64--bit-0078D4?style=flat-square&logo=windows&logoColor=white">
-    <img alt="Portable Under 10 MB" src="https://img.shields.io/badge/Portable_EXE-9.12_MB_(Zero_Installer)-39FF14?style=flat-square&labelColor=14101C">
+    <img alt="Portable Under 10 MB" src="https://img.shields.io/badge/Portable_EXE-9.13_MB_(Zero_Installer)-39FF14?style=flat-square&labelColor=14101C">
     <img alt="Zero Electron" src="https://img.shields.io/badge/Runtime-Zero_Electron-FF2A55?style=flat-square&labelColor=14101C">
     <img alt="Tauri v2" src="https://img.shields.io/badge/Built_With-Tauri_v2-FFC131?style=flat-square&logo=tauri&logoColor=white&labelColor=14101C">
     <img alt="Rust Backend" src="https://img.shields.io/badge/Core-Rust-DEA584?style=flat-square&logo=rust&logoColor=white&labelColor=14101C">
@@ -32,8 +32,8 @@
   <p>
     <a href="#why-audio-toolz-v20">Why Audio ToolZ</a> &bull;
     <a href="#interface-themes--gpu-60-fps-fluidity">Interface &amp; Themes</a> &bull;
-    <a href="#all-14-studio-effects--mastering-processors">14 Studio Effects</a> &bull;
-    <a href="#complete-workflow-tools">Workflow Tools</a> &bull;
+    <a href="#all-13-studio-effects--mastering-processors">13 Studio Effects</a> &bull;
+    <a href="#complete-workflow-tools">Workflow &amp; Pop/Click</a> &bull;
     <a href="#supported-audio-formats">Audio Formats</a> &bull;
     <a href="#architecture--under-10-mb-portable-distribution">Architecture &amp; Download</a> &bull;
     <a href="#roadmap--community">Roadmap</a>
@@ -48,20 +48,20 @@
 
 Most free audio editors either look stuck in 1998, take 200+ MB via bloated **Electron** bundles, or force you to open a heavy DAW just to trim a sample and audition an EQ. **Audio ToolZ changes the game:**
 
-- **All-in-One Studio Powerhouse**: Sample editing, surgical waveform slicing, **14 pro-grade real-time effects**, mastering limiters, multiband stereo imaging, batch folder processing, `.cue` mix assembly, Auto-Cue silence splitting, and live recording.
+- **All-in-One Studio Powerhouse**: Sample editing, surgical waveform slicing, **13 pro-grade real-time effects**, Pop/Click vinyl repair, mastering limiters, multiband stereo imaging, batch folder processing, `.cue` mix assembly, Auto-Cue silence splitting, and live recording.
 - **Instant Beat-Locked Workflow**: Automatic **BPM & kick transient detection** snaps your left/right loop handles right onto the beat, and tempo-aware effects sync automatically.
 - **Zero-Latency Real-Time AudioWorklet Engine (~2.6 ms)**: Adjust EQ bands, transient attack, stereo width, compression, chorus, flanger, and harmonic sheen **live during playback** with zero stutters, dropouts, or computing wait bars.
 - **Dead-Simple to Learn & Use**: Designed from day one for instant clarity. Hover any knob, click **?** inside any effect window for **ZØNYX**'s built-in interactive studio guide, or switch seamlessly between **English** and **Français** anytime.
 - **Silky 60 FPS + Optional WebGL2 GPU Bloom**: Hardware-accelerated luminous glows, offscreen waveform caching, and fluid spectrum/scope rendering that stay smooth on any screen without stealing CPU cycles from your audio thread.
-- **Zero Electron, Tiny Native Footprint**: Powered by **Tauri v2**, **Rust**, **C++ / WASM DSP (Signalsmith Stretch & Symphonia)**, and modern web tech. Portable **9.12 MB** executable (**6.73 MB** ZIP archive), 100% offline, zero telemetry, non-destructive editing with unlimited Undo/Redo.
+- **Zero Electron, Tiny Native Footprint**: Powered by **Tauri v2**, **Rust**, **C++ / WASM DSP (Signalsmith Stretch & Symphonia)**, and modern web tech. Portable **9.13 MB** executable (**6.74 MB** ZIP archive), 100% offline, zero telemetry, non-destructive editing with unlimited Undo/Redo.
 
 | Feature | Audio ToolZ v2.0 | Typical Free Editors | Electron Audio Apps |
 | :--- | :--- | :--- | :--- |
-| **Executable / Bundle Size** | **9.12 MB EXE (6.73 MB ZIP)** | 40 - 90 MB installer | 140 - 300+ MB |
+| **Executable / Bundle Size** | **9.13 MB EXE (6.74 MB ZIP)** | 40 - 90 MB installer | 140 - 300+ MB |
 | **Runtime** | **Tauri v2 + Rust + WebView2** | Legacy desktop toolkit | Heavy bundled Chromium |
 | **Effect Auditioning** | **Real-time AudioWorklets (~2.6 ms)** | Offline render / laggy preview | Variable JS thread stalls |
 | **UI Framerate & GPU** | **60+ FPS + WebGL2 GPU Bloom toggle** | Static 2000s UI | High RAM & GPU overhead |
-| **Built-In Mastering & FX** | **14 Studio FX + Color Vectorscope/Meters** | Basic destructive filters | Plugin dependencies |
+| **Built-In Mastering & FX** | **13 Studio FX + Pop/Click + Color Vectorscope/Meters** | Basic destructive filters | Plugin dependencies |
 | **Looping & Beat Snapping** | **Built-in BPM + Kick Magnet + L/R Mouse** | Manual sample hunting | External tools needed |
 | **Installation** | **Pure Portable Folder (Zero Registry)** | System-wide setup | Heavy background updater |
 
@@ -89,9 +89,9 @@ Most free audio editors either look stuck in 1998, take 200+ MB via bloated **El
 
 ---
 
-## All 14 Studio Effects & Mastering Processors
+## All 13 Studio Effects & Mastering Processors
 
-Open any processor from the **Effects** menu (or **Pop/Click** on the toolbar). Every window starts in **neutral zero position**, features a **live bypass switch** for instant A/B comparison, a **?** guide button, and lets you dial in your sound **live while your loop plays** before clicking **Apply**.
+Open any processor directly from the **Effects** menu. Every window starts in **neutral zero position**, features a **live bypass switch** for instant A/B comparison, a **?** guide button, and lets you dial in your sound **live while your loop plays** before clicking **Apply**.
 
 ---
 
@@ -238,20 +238,18 @@ Sample a slice of room hiss, hum, or vinyl noise floor and cleanly subtract up t
 
 ---
 
-### 14. Pop/Click
+## Complete Workflow Tools
+
+Beyond editing and mastering effects, Audio ToolZ packs full mix-prep, restoration, and automation utilities straight out of the box:
+
+### Pop/Click Restoration (Quick Toolbar)
 
 <p align="center">
   <img src="prez/16-pop-click.webp" alt="Pop/Click Surgical Vinyl and Transient Repair" width="640" />
 </p>
 
 **Pop/Click &mdash; Surgical Vinyl &amp; Glitch Repair**:
-Highlight any damaged slice (`0.1 s` to `60 s`) and repair clicks, crackles, and digital pops automatically with 5 smart presets (**Careful** to **Ultra Strong**) plus fine **Tolerance** and **Max Defect Width** sliders that highlight every repaired click marker right on your waveform.
-
----
-
-## Complete Workflow Tools
-
-Beyond editing and mastering effects, Audio ToolZ packs full mix-prep and automation utilities straight out of the box:
+Accessible directly from the quick toolbar whenever an audio slice (`0.1 s` to `60 s`) is selected, **Pop/Click** detects and repairs clicks, crackles, and digital pops automatically with 5 smart presets (**Gentle** to **Very strong**) plus fine **Tolerance** and **Maximum size** knobs that highlight every repaired click marker directly on your waveform.
 
 - **Precision Editing &amp; Time Reverse**: Cut, Copy, Paste at cursor, Crossfade Mix Paste, Silence, Trim (`Ctrl+T`), **Edit &rarr; Reverse** (time-reverse selected audio cleanly with full `Ctrl+Z` / `Ctrl+Y` history), Invert Phase, Swap L/R Channels, Remove DC Offset, and Multi-Tab Workspace.
 - **BPM &amp; Kick Magnet**: Automatic tempo analysis + visual beat/kick markers + magnetic selection snapping to cut dead-on 1, 2, or 4-bar loops.
@@ -288,10 +286,10 @@ Beyond editing and mastering effects, Audio ToolZ packs full mix-prep and automa
 
 ### How to Install &amp; Run (Portable Zero-Install Release)
 
-1. Download **`Audio ToolZ v2.0.zip`** (**6.73 MB**) from the [GitHub Releases](https://github.com/x-R0b0T-x/Audio-ToolZ/releases/latest) page.
+1. Download **`Audio ToolZ v2.0.zip`** (**6.74 MB**) from the [GitHub Releases](https://github.com/x-R0b0T-x/Audio-ToolZ/releases/latest) page.
 2. Right-click &rarr; **Extract All...** anywhere (Desktop, SSD, or USB thumb drive).
 3. Inside the extracted **`Audio ToolZ`** folder you get **only two files**:
-   - **`Audio ToolZ.exe`** (**9.12 MB** standalone portable executable with the round cutout icon)
+   - **`Audio ToolZ.exe`** (**9.13 MB** standalone portable executable with the round cutout icon)
    - **`Desktop.ini`** (hidden, read-only &amp; system file so Windows displays the round Audio ToolZ icon directly on the folder)
 4. Double-click **`Audio ToolZ.exe`** and start producing immediately &mdash; **zero installer, zero registry writes, 100% offline!**
 
@@ -318,7 +316,7 @@ python .github/release/package_v17.py
 
 ## Roadmap &amp; Community
 
-- [x] **v2.0 Windows Portable (`x64`)**: 14 studio effects, real-time AudioWorklet engine, WebGL2 GPU Bloom, 60 FPS waveforms, Studio Dark &amp; Matrix themes, English &amp; French localization, under-10 MB portable executable.
+- [x] **v2.0 Windows Portable (`x64`)**: 13 studio effects + Pop/Click restoration, real-time AudioWorklet engine, WebGL2 GPU Bloom, 60 FPS waveforms, Studio Dark &amp; Matrix themes, English &amp; French localization, under-10 MB portable executable.
 - [ ] **Linux &amp; macOS Native Ports**: Cross-platform Tauri v2 builds (`AppImage` / `.deb` / `.dmg` Universal) planned next so producers on Linux and Mac get the same under-10 MB pro workflow!
 
 <div align="center">
