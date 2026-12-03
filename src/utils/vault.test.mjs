@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { decodeVaultBytes } from './vault.ts';
+import { decodeVaultBytes, resolveVaultBuffer } from './vault.ts';
 
 function encodeWithKey(bytes, salt = 0x12345678) {
   const out = new Uint8Array(4 + bytes.length);
@@ -28,6 +28,22 @@ test('vault round-trip restores original payload cleanly', () => {
   assert.notEqual(String.fromCharCode(...scrambled.slice(4, 8)), 'RIFF');
   const decoded = decodeVaultBytes(scrambled.buffer);
   assert.deepEqual(Array.from(decoded), Array.from(sample));
+});
+
+test('resolveVaultBuffer decodes inlined data URLs cleanly without fetch', async () => {
+  const sample = new Uint8Array([82, 73, 70, 70, 9, 8, 7, 6, 87, 69, 66, 80]);
+  const scrambled = encodeWithKey(sample);
+  const b64 = Buffer.from(scrambled).toString('base64');
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = () => {
+    throw new Error('fetch must not be called for data URLs');
+  };
+  try {
+    const outBuf = await resolveVaultBuffer(`data:application/octet-stream;base64,${b64}`);
+    assert.deepEqual(Array.from(new Uint8Array(outBuf)), Array.from(sample));
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });
 
 test('all vault entries on disk are extensionless and scrambled with valid headers after decode', () => {

@@ -42,6 +42,20 @@ export default defineConfig(({ command }) => ({
     },
   }],
   resolve: { alias: { '@': path.resolve(__dirname, '.') } },
+  build: {
+    rollupOptions: {
+      output: {
+        assetFileNames(assetInfo) {
+          const name = assetInfo.names?.[0] ?? assetInfo.name ?? '';
+          const ext = path.extname(name);
+          if (!ext) {
+            return 'assets/[name]-[hash].bin';
+          }
+          return 'assets/[name]-[hash][extname]';
+        },
+      },
+    },
+  },
   server: {
     hmr: process.env.DISABLE_HMR !== 'true',
     watch: process.env.DISABLE_HMR === 'true' ? null : {},

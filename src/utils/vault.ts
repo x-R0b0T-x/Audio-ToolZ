@@ -25,6 +25,17 @@ export function decodeVaultBytes(buffer: ArrayBuffer): Uint8Array<ArrayBuffer> {
 }
 
 export async function resolveVaultBuffer(rawUrl: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+  if (rawUrl.startsWith('data:')) {
+    const comma = rawUrl.indexOf(',');
+    if (comma < 0) throw new Error('Vault asset unavailable');
+    const binary = atob(rawUrl.slice(comma + 1));
+    const raw = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      raw[i] = binary.charCodeAt(i);
+    }
+    const bytes = decodeVaultBytes(raw.buffer);
+    return bytes.buffer;
+  }
   const response = await fetch(rawUrl, signal ? { signal } : undefined);
   if (!response.ok) throw new Error('Vault asset unavailable');
   const bytes = decodeVaultBytes(await response.arrayBuffer());
