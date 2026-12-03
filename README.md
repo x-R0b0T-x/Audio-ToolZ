@@ -72,12 +72,12 @@ Most free audio editors either look stuck in 1998, take 200+ MB via bloated **El
 <p align="center">
   <img src="prez/01-main-interface.webp" alt="Audio ToolZ v2.0 Main Studio Dark Interface in English" width="920" />
 </p>
-<p align="center"><em><strong>Studio Dark Theme (Default)</strong> &mdash; Dual-channel violet/green waveform, BPM &amp; kick grid, loop selection, and floating Control deck with 1px-accurate Colored Waveform.</em></p>
+<p align="center"><em><strong>Studio Dark Theme (Default)</strong>: Dual-channel violet/green waveform, BPM &amp; kick grid, loop selection, and floating Control deck with 1px-accurate Colored Waveform.</em></p>
 
 <p align="center">
   <img src="prez/02-matrix-theme.webp" alt="Audio ToolZ v2.0 Matrix Theme in English" width="920" />
 </p>
-<p align="center"><em><strong>Matrix Theme</strong> &mdash; Pure black &amp; phosphor-green studio cockpit, selectable anytime in Settings and saved across launches.</em></p>
+<p align="center"><em><strong>Matrix Theme</strong>: Pure black &amp; phosphor-green studio cockpit, selectable anytime in Settings and saved across launches.</em></p>
 
 - **Intuitive 3-Gesture Mouse Workflow**:
   - **Hold Left Mouse Button**: Create and drag the loop start bar anywhere along the waveform.
@@ -101,7 +101,7 @@ Open any processor directly from the **Effects** menu. Every window starts in **
   <img src="prez/03-z-equalizer.webp" alt="Z-Equalizer 7-Band Parametric EQ" width="800" />
 </p>
 
-**Z-Equalizer &mdash; 7-Band Parametric Equalizer with Colored Live Spectrum**:
+**Z-Equalizer - 7-Band Parametric Equalizer with Colored Live Spectrum**:
 Sculpts tonal balance across 7 precision bands (`Low Shelf`, `Peaking`, `High Shelf`, `Low/High Pass`, adjustable `Q` & slope) over a full colored musical frequency analyzer. Hovering or dragging any vertical fader illuminates its numbered curve handle simultaneously for effortless mixing, loop carving, and final mastering polish.
 
 ---
@@ -112,7 +112,7 @@ Sculpts tonal balance across 7 precision bands (`Low Shelf`, `Peaking`, `High Sh
   <img src="prez/04-z-limit-comp.webp" alt="Z-Limit/Comp Dual Compressor and Brickwall Limiter" width="800" />
 </p>
 
-**Z-Limit/Comp &mdash; Real-Time Studio Compressor &amp; Brickwall Limiter**:
+**Z-Limit/Comp - Real-Time Studio Compressor &amp; Brickwall Limiter**:
 Switch between **COMP** (punchy drum & vocal glue with ratio, knee, attack, release, and threshold) and **LIMIT** (transparent loudness maximizing down to ceiling target). Real-time envelope & gain-reduction waveforms let you push masters hot without blind clipping.
 
 ---
@@ -123,7 +123,7 @@ Switch between **COMP** (punchy drum & vocal glue with ratio, knee, attack, rele
   <img src="prez/05-z-transient.webp" alt="Z-Transient Real-Time Bipolar Transient Shaper" width="800" />
 </p>
 
-**Z-Transient &mdash; High-Precision Bipolar Transient Shaper**:
+**Z-Transient - High-Precision Bipolar Transient Shaper**:
 Independently boost or soften drum **Attack**, **Pump**, and **Sustain** with **Speed**, **Soft Clip**, **Mix**, and **Output** controls. A 60 FPS scrolling bipolar oscilloscope overlays shaped green output, carved violet transient attenuation, and a dynamic white gain-shaping curve at full sample clarity.
 
 ---
@@ -134,7 +134,7 @@ Independently boost or soften drum **Attack**, **Pump**, and **Sustain** with **
   <img src="prez/06-z-reviver.webp" alt="Z-Reviver Harmonic Enhancer and Presence Exciter" width="800" />
 </p>
 
-**Z-Reviver &mdash; Analog Body, Harmonic Warmth &amp; Air Exciter (with 4x HQ Oversampling)**:
+**Z-Reviver - Analog Body, Harmonic Warmth &amp; Air Exciter (with 4x HQ Oversampling)**:
 Breathes immediate depth, chest, and crisp high-frequency sheen into flat recordings or dull mixes using **Input** drive, **Shape** contour, dynamic **Life** brilliance, parallel **Mix**, **Output**, and zero-aliasing **4x HQ** oversampling with a glowing green output wave and violet shimmer halo.
 
 ---
@@ -145,7 +145,7 @@ Breathes immediate depth, chest, and crisp high-frequency sheen into flat record
   <img src="prez/07-z-deesser.webp" alt="Z-Deesser Multiband Vocal Sibilance Controller" width="800" />
 </p>
 
-**Z-Deesser &mdash; Surgical Multiband Sibilance &amp; Harshness Tamer**:
+**Z-Deesser - Surgical Multiband Sibilance &amp; Harshness Tamer**:
 Targets piercing `S`, `T`, and harsh hi-hat frequencies without dulling your vocal brightness. Includes a glowing triangular focus spectrum, **Normal / Filter / Diff** audition modes to solo the exact suppressed harshness, and an ultra-fast gain-reduction meter.
 
 ---
@@ -156,7 +156,7 @@ Targets piercing `S`, `T`, and harsh hi-hat frequencies without dulling your voc
   <img src="prez/08-z-stereo.webp" alt="Z-Stereo 4-Band M/S Imager and Polar Vectorscope" width="800" />
 </p>
 
-**Z-Stereo &mdash; 4-Band Linkwitz-Riley Mid/Side Stereo Imager**:
+**Z-Stereo - 4-Band Linkwitz-Riley Mid/Side Stereo Imager**:
 Keep sub-bass mono-tight while expanding highs into an enveloping soundstage. Drag the 3 full-height vertical crossover columns directly on the M/S spectrum (`Lows`, `Mids`, `High-Mids`, `Highs`), engage **Stereoize Modes I &amp; II** for mono-safe width, and monitor phase safety with the live **Polar Vectorscope** and **Correlation History**.
 
 ---
@@ -167,7 +167,7 @@ Keep sub-bass mono-tight while expanding highs into an enveloping soundstage. Dr
   <img src="prez/09-z-reverb.webp" alt="Z-Reverb Acoustic Space Processor" width="800" />
 </p>
 
-**Z-Reverb &mdash; Algorithmic Studio Room &amp; Hall Reverb**:
+**Z-Reverb - Algorithmic Studio Room &amp; Hall Reverb**:
 Build small vocal booths or vast cinematic halls with tempo-syncable **Pre-delay**, **Size**, **Modulation**, **Diffusion**, **Decay**, **High Damping**, **Low Cut**, separate **Direct / Early / Reverb** mix faders, and dynamic **Panoramic / Stereo / Mono** width control inside a live 3D particle room visualizer.
 
 ---
@@ -178,7 +178,7 @@ Build small vocal booths or vast cinematic halls with tempo-syncable **Pre-delay
   <img src="prez/10-z-delay.webp" alt="Z-Delay Tempo-Synced Echo with Ping-Pong Bloom" width="740" />
 </p>
 
-**Z-Delay &mdash; Tempo-Locked Mono, Stereo &amp; Ping-Pong Echo**:
+**Z-Delay - Tempo-Locked Mono, Stereo &amp; Ping-Pong Echo**:
 Generates rhythmic echoes locked to musical note divisions (`1/64` to `1/1` dotted/triplets) from your detected BPM, with adjustable repeats, wet mix, and starting stereo panorama illustrated as luminous **L / R** Bloom bounce points across a crisp beat grid.
 
 ---
@@ -189,7 +189,7 @@ Generates rhythmic echoes locked to musical note divisions (`1/64` to `1/1` dott
   <img src="prez/11-z-chorus.webp" alt="Z-Chorus Multi-Voice Stereo Modulator" width="800" />
 </p>
 
-**Z-Chorus &mdash; Rich Multi-Voice Stereo Chorus**:
+**Z-Chorus - Rich Multi-Voice Stereo Chorus**:
 Thickens guitars, synths, pads, and backing vocals with up to 4 phase-offset modulated voices, BPM-syncable LFO rate, stereo spread, delay offset, and real-time multi-voice wave animation.
 
 ---
@@ -200,7 +200,7 @@ Thickens guitars, synths, pads, and backing vocals with up to 4 phase-offset mod
   <img src="prez/12-z-flanger.webp" alt="Z-Flanger Jet and Through-Zero Comb Modulator" width="800" />
 </p>
 
-**Z-Flanger &mdash; Studio Sweeping &amp; Through-Zero Flanger**:
+**Z-Flanger - Studio Sweeping &amp; Through-Zero Flanger**:
 Delivers classic swirling comb-filter jet sweeps or subtle metallic sheen with **-95% to +95% feedback**, **Through-0** phase-cancellation mode, stereo width control, and glowing real-time LFO telemetry.
 
 ---
@@ -211,7 +211,7 @@ Delivers classic swirling comb-filter jet sweeps or subtle metallic sheen with *
   <img src="prez/13-z-fades.webp" alt="Z-Fades Interactive Multi-Point Fade In and Out Editor" width="640" />
 </p>
 
-**Z-Fades &mdash; Multi-Point Fade In / Fade Out Curve Sculptor**:
+**Z-Fades - Multi-Point Fade In / Fade Out Curve Sculptor**:
 Design silky transitions with **Linear**, **Exponential**, and **S-Curve** presets or drop and round custom control points directly over the modulated musical waveform while watching the luminous white playhead sweep across your fade.
 
 ---
@@ -222,8 +222,8 @@ Design silky transitions with **Linear**, **Exponential**, and **S-Curve** prese
   <img src="prez/14-z-pitcher.webp" alt="Z-Pitcher Independent Speed and Pitch Shifter" width="640" />
 </p>
 
-**Z-Pitcher &mdash; Independent C++ / WASM Time-Stretch &amp; Pitch Shifter**:
-Powered by **Signalsmith Stretch**, shift musical pitch from **-12 to +12 semitones** and playback speed from **0.5x to 2.0x** independently with zero metallic artifacts &mdash; ideal for matching vocal/sample tempos or creating deep bass &amp; octave drops.
+**Z-Pitcher - Independent C++ / WASM Time-Stretch &amp; Pitch Shifter**:
+Powered by **Signalsmith Stretch**, shift musical pitch from **-12 to +12 semitones** and playback speed from **0.5x to 2.0x** independently with zero metallic artifacts, ideal for matching vocal/sample tempos or creating deep bass &amp; octave drops.
 
 ---
 
@@ -233,7 +233,7 @@ Powered by **Signalsmith Stretch**, shift musical pitch from **-12 to +12 semito
   <img src="prez/15-z-denoiser.webp" alt="Z-Denoiser Spectral Noise Reduction" width="640" />
 </p>
 
-**Z-Denoiser &mdash; Capture-Guided Spectral Noise Reduction**:
+**Z-Denoiser - Capture-Guided Spectral Noise Reduction**:
 Sample a slice of room hiss, hum, or vinyl noise floor and cleanly subtract up to **36 dB** of background noise while preserving vocal and instrument clarity, monitored on a real-time green spectral contour scope.
 
 ---
@@ -282,7 +282,7 @@ Beyond editing and mastering effects, Audio ToolZ packs full mix-prep and automa
 3. Inside the extracted **`Audio ToolZ`** folder you get **only two files**:
    - **`Audio ToolZ.exe`** (**9.13 MB** standalone portable executable with the round cutout icon)
    - **`Desktop.ini`** (hidden, read-only &amp; system file so Windows displays the round Audio ToolZ icon directly on the folder)
-4. Double-click **`Audio ToolZ.exe`** and start producing immediately &mdash; **zero installer, zero registry writes, 100% offline!**
+4. Double-click **`Audio ToolZ.exe`** and start producing immediately: **zero installer, zero registry writes, 100% offline!**
 
 ---
 
