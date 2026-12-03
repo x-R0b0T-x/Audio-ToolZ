@@ -17,6 +17,7 @@ import {
 } from '../audio/cueSheet';
 import { formatTimecode } from '../audio/dsp';
 import { audioEngine } from '../audio/engine';
+import { useI18n } from '../i18n';
 import type { AudioDocument, CueTrackEntry } from '../audio/types';
 
 export interface StagedJoinTrack {
@@ -63,6 +64,8 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
   onClose,
   onJoinComplete,
 }) => {
+  const { lang } = useI18n();
+  const en = lang === 'en';
   const [tracks, setTracks] = useState<StagedJoinTrack[]>([]);
   const [mixTitle, setMixTitle] = useState('Mix_AudioToolZ');
   const [mixPerformer, setMixPerformer] = useState('Audio ToolZ');
@@ -93,7 +96,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
       );
       cueTracks.push({
         trackNumber: i + 1,
-        title: tr.title.trim() || `Piste ${String(i + 1).padStart(2, '0')}`,
+        title: tr.title.trim() || `${en ? 'Track' : 'Piste'} ${String(i + 1).padStart(2, '0')}`,
         performer: tr.performer.trim() || undefined,
         startSample: cursor,
       });
@@ -107,7 +110,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
       cueTracks,
       durationsSec,
     };
-  }, [tracks]);
+  }, [tracks, en]);
 
   const cuePreviewText = useMemo(() => {
     if (tracks.length === 0) return '';
@@ -144,7 +147,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
       setTracks((prev) => [...prev, ...added]);
     } catch {
       setErrorMsg(
-        'Impossible de décoder un des fichiers audio. Formats supportés : WAV, MP3, FLAC, OGG.'
+        en ? 'Unable to decode one of the audio files. Supported formats: WAV, MP3, FLAC, OGG.' : 'Impossible de décoder un des fichiers audio. Formats supportés : WAV, MP3, FLAC, OGG.'
       );
     } finally {
       setIsDecoding(false);
@@ -247,19 +250,19 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                 className="text-sm font-display font-semibold"
                 style={{ color: 'var(--text-primary)' }}
               >
-                Joindre des fichiers &amp; Générer un .cue
+                {en ? 'Join files & generate a .cue' : 'Joindre des fichiers & Générer un .cue'}
               </h2>
               <p
                 className="text-xs mt-0.5"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                Assemblez plusieurs pistes en un seul mix et extrayez la cue sheet pour afficher les titres.
+                {en ? 'Assemble several tracks into a single mix and extract the cue sheet to display the titles.' : 'Assemblez plusieurs pistes en un seul mix et extrayez la cue sheet pour afficher les titres.'}
               </p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Fermer"
+            aria-label={en ? 'Close' : 'Fermer'}
             onClick={onClose}
             className="p-1.5 rounded-md hover:bg-[var(--bg-hover)] cursor-pointer"
             style={{ color: 'var(--text-secondary)' }}
@@ -291,7 +294,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                 className="block text-xs font-medium mb-1"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                Titre du mix
+                {en ? 'Mix title' : 'Titre du mix'}
               </label>
               <input
                 id="join-mix-title"
@@ -312,7 +315,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                 className="block text-xs font-medium mb-1"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                Artiste / DJ (optionnel)
+                {en ? 'Artist / DJ (optional)' : 'Artiste / DJ (optionnel)'}
               </label>
               <input
                 id="join-mix-performer"
@@ -333,7 +336,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                 className="block text-xs font-medium mb-1"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                Référence audio .cue
+                {en ? '.cue audio reference' : 'Référence audio .cue'}
               </label>
               <select
                 id="join-cue-ext"
@@ -370,7 +373,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
               ) : (
                 <FolderPlus className="w-3.5 h-3.5" />
               )}
-              Ajouter des fichiers audio...
+              {en ? 'Add audio files...' : 'Ajouter des fichiers audio...'}
             </button>
 
             {openDocuments.length > 0 && (
@@ -385,7 +388,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                 }}
               >
                 <FilePlus2 className="w-3.5 h-3.5" />
-                Importer les onglets ouverts ({openDocuments.length})
+                {en ? `Import open tabs (${openDocuments.length})` : `Importer les onglets ouverts (${openDocuments.length})`}
               </button>
             )}
 
@@ -401,7 +404,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                 }}
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Vider la liste
+                {en ? 'Clear list' : 'Vider la liste'}
               </button>
             )}
           </div>
@@ -419,7 +422,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                 className="py-8 px-4 text-center text-xs"
                 style={{ color: 'var(--text-muted)' }}
               >
-                Aucune piste ajoutée. Ajoutez au moins 2 fichiers audio (ou déposez-les ici) pour créer votre mix et son fichier .cue.
+                {en ? 'No tracks added. Add at least 2 audio files (or drop them here) to create your mix and its .cue file.' : 'Aucune piste ajoutée. Ajoutez au moins 2 fichiers audio (ou déposez-les ici) pour créer votre mix et son fichier .cue.'}
               </div>
             ) : (
               <div className="divide-y divide-[var(--border-subtle)] max-h-60 overflow-y-auto">
@@ -445,8 +448,8 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                       <div className="flex-1 min-w-[160px] grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         <input
                           type="text"
-                          aria-label={`Titre de la piste ${idx + 1}`}
-                          placeholder="Titre du morceau"
+                          aria-label={en ? `Title of track ${idx + 1}` : `Titre de la piste ${idx + 1}`}
+                          placeholder={en ? 'Track title' : 'Titre du morceau'}
                           value={tr.title}
                           onChange={(e) => {
                             const val = e.target.value;
@@ -465,8 +468,8 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                         />
                         <input
                           type="text"
-                          aria-label={`Artiste de la piste ${idx + 1}`}
-                          placeholder="Artiste (optionnel)"
+                          aria-label={en ? `Artist of track ${idx + 1}` : `Artiste de la piste ${idx + 1}`}
+                          placeholder={en ? 'Artist (optional)' : 'Artiste (optionnel)'}
                           value={tr.performer}
                           onChange={(e) => {
                             const val = e.target.value;
@@ -500,7 +503,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
-                          aria-label={`Monter la piste ${idx + 1}`}
+                          aria-label={en ? `Move track ${idx + 1} up` : `Monter la piste ${idx + 1}`}
                           disabled={idx === 0}
                           onClick={() => moveTrack(idx, -1)}
                           className="p-1 rounded border cursor-pointer disabled:opacity-30"
@@ -514,7 +517,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                         </button>
                         <button
                           type="button"
-                          aria-label={`Descendre la piste ${idx + 1}`}
+                          aria-label={en ? `Move track ${idx + 1} down` : `Descendre la piste ${idx + 1}`}
                           disabled={idx === tracks.length - 1}
                           onClick={() => moveTrack(idx, 1)}
                           className="p-1 rounded border cursor-pointer disabled:opacity-30"
@@ -528,7 +531,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                         </button>
                         <button
                           type="button"
-                          aria-label={`Supprimer la piste ${idx + 1}`}
+                          aria-label={en ? `Delete track ${idx + 1}` : `Supprimer la piste ${idx + 1}`}
                           onClick={() => removeTrack(tr.id)}
                           className="p-1 rounded border cursor-pointer hover:text-rose-400"
                           style={{
@@ -552,13 +555,13 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
                 <span style={{ color: 'var(--text-secondary)' }}>
-                  Aperçu du fichier .cue généré
+                  {en ? 'Preview of the generated .cue file' : 'Aperçu du fichier .cue généré'}
                 </span>
                 <span
                   className="font-mono-tabular"
                   style={{ color: 'var(--text-muted)' }}
                 >
-                  Durée totale :{' '}
+                  {en ? 'Total duration' : 'Durée totale'}:{' '}
                   {formatTimecode(
                     timelineInfo.totalSamples / timelineInfo.sampleRate
                   )}
@@ -602,7 +605,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
             }}
           >
             <Download className="w-3.5 h-3.5" />
-            Extraire le fichier .cue
+            {en ? 'Extract .cue file' : 'Extraire le fichier .cue'}
           </button>
 
           <div className="flex items-center gap-2">
@@ -616,7 +619,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                 color: 'var(--text-secondary)',
               }}
             >
-              Annuler
+              {en ? 'Cancel' : 'Annuler'}
             </button>
             <button
               type="button"
@@ -628,7 +631,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
                 color: '#ffffff',
               }}
             >
-              Joindre et ouvrir ({tracks.length})
+              {en ? `Join and open (${tracks.length})` : `Joindre et ouvrir (${tracks.length})`}
             </button>
           </div>
         </div>

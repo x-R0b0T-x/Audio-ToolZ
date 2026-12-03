@@ -1,0 +1,346 @@
+/* Badge GPU en haut a droite (a cote du bouton "?"), toujours cliquable pour activer/desactiver quand une bonne carte est detectee. */
+#root#root button.zonyx-gpu-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--text-muted) !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+  --icon-stroke: var(--text-muted);
+  --icon-highlight: var(--text-secondary);
+  --icon-accent: var(--text-muted);
+  --icon-fill: rgba(255, 255, 255, 0.06);
+  box-shadow: none !important;
+  text-shadow: none;
+}
+
+#root#root button.zonyx-gpu-badge svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--text-muted) !important;
+  filter: none !important;
+}
+
+#root#root button.zonyx-gpu-badge:not(.is-active):is(:hover, :focus-visible) {
+  border-color: #39ff1488 !important;
+  color: #b9ffa6 !important;
+  --icon-stroke: #39ff14;
+  --icon-highlight: #b9ffa6;
+  --icon-accent: #39ff14;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.32) !important;
+}
+
+#root#root button.zonyx-gpu-badge.is-active {
+  border: 1px solid #39ff14 !important;
+  background: rgba(57, 255, 20, 0.12) !important;
+  color: #39ff14 !important;
+  --icon-stroke: #39ff14;
+  --icon-highlight: #b9ffa6;
+  --icon-accent: #39ff14;
+  --icon-fill: rgba(57, 255, 20, 0.22);
+  box-shadow:
+    inset 0 0 6px rgba(57, 255, 20, 0.38),
+    0 0 10px rgba(57, 255, 20, 0.78),
+    0 0 18px rgba(57, 255, 20, 0.35) !important;
+  text-shadow: 0 0 6px rgba(57, 255, 20, 0.85);
+}
+
+#root#root button.zonyx-gpu-badge.is-active svg {
+  color: #39ff14 !important;
+  filter: drop-shadow(0 0 4px rgba(57, 255, 20, 0.9)) !important;
+}
+
+#root#root button.zonyx-gpu-badge.is-active:is(:hover, :focus-visible) {
+  background: rgba(57, 255, 20, 0.18) !important;
+  box-shadow:
+    inset 0 0 8px rgba(57, 255, 20, 0.48),
+    0 0 14px rgba(57, 255, 20, 0.92),
+    0 0 26px rgba(57, 255, 20, 0.45) !important;
+}
+
+/* Panneau GPU / Bloom dans le didacticiel (page 3). */
+.zonyx-gpu-panel {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #b34dff88;
+  border-radius: 10px;
+  background: #171021;
+  box-shadow: 0 0 12px #b34dff28;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zonyx-gpu-panel[data-gpu-capable="true"] {
+  border-color: #39ff1499;
+  box-shadow: 0 0 14px rgba(57, 255, 20, 0.18);
+}
+
+.zonyx-gpu-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.zonyx-gpu-panel-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid #39ff1488;
+  background: rgba(57, 255, 20, 0.08);
+  color: #39ff14;
+  --icon-stroke: #39ff14;
+  --icon-highlight: #e2ffd9;
+  --icon-accent: #39ff14;
+  --icon-fill: rgba(57, 255, 20, 0.16);
+}
+
+.zonyx-gpu-panel-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.zonyx-gpu-panel-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zonyx-gpu-panel-meta strong {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #39ff14 !important;
+}
+
+.zonyx-gpu-panel-name {
+  margin: 0 !important;
+  font-size: 14px !important;
+  font-weight: 700;
+  color: #ffffff !important;
+  overflow-wrap: anywhere;
+}
+
+.zonyx-gpu-panel-vram {
+  font-size: 11px;
+  color: #cfc8dc;
+}
+
+.zonyx-gpu-panel-status {
+  margin: 0 !important;
+  font-size: 13px !important;
+  font-weight: 600;
+}
+
+.zonyx-gpu-panel-status.is-capable {
+  color: #39ff14 !important;
+}
+
+.zonyx-gpu-panel-status.is-incompatible {
+  color: #ff6b7c !important;
+}
+
+.zonyx-gpu-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.zonyx-tuto .zonyx-gpu-toggle-btn,
+.zonyx-tuto .zonyx-gpu-recheck-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 7px;
+  border: 1px solid #b34dff;
+  background: #2a1a3d;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  --icon-stroke: currentColor;
+  --icon-highlight: currentColor;
+  --icon-accent: currentColor;
+  --icon-fill: rgba(255, 255, 255, 0.1);
+}
+
+.zonyx-tuto .zonyx-gpu-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.zonyx-tuto .zonyx-gpu-toggle-btn.is-active {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.16);
+  color: #39ff14;
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.6), inset 0 0 8px rgba(57, 255, 20, 0.25);
+}
+
+.zonyx-tuto .zonyx-gpu-recheck-btn {
+  background: #191320;
+  font-weight: 500;
+}
+
+.zonyx-tuto .zonyx-gpu-toggle-btn:not(:disabled):is(:hover,:focus-visible),
+.zonyx-tuto .zonyx-gpu-recheck-btn:not(:disabled):is(:hover,:focus-visible) {
+  border-color: #39ff14;
+  box-shadow: inset 0 0 8px rgba(57, 255, 20, 0.28), 0 0 10px rgba(57, 255, 20, 0.78), 0 0 20px rgba(57, 255, 20, 0.35);
+  outline: none;
+}
+
+.zonyx-tuto .zonyx-gpu-toggle-btn:disabled,
+.zonyx-tuto .zonyx-gpu-recheck-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.zonyx-gpu-panel-hint {
+  margin: 0 !important;
+  font-size: 12px !important;
+  color: #d6cff0 !important;
+}
+
+/* Effets de Bloom GPU actifs sur toute l'interface : coeur lumineux net et eclat intense. */
+html[data-gpu-bloom="on"] :is([data-testid="header-brand-title"],#zonyx-tuto-title) {
+  filter:
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.7))
+    drop-shadow(0 0 8px rgba(57, 255, 20, 1))
+    drop-shadow(0 0 18px rgba(179, 77, 255, 0.95)) !important;
+}
+
+html[data-gpu-bloom="on"] .zonyx-tuto {
+  border-color: #39ff14 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(57, 255, 20, 0.3),
+    0 0 12px 1px rgba(34, 197, 14, 0.72),
+    0 0 26px 3px rgba(22, 163, 12, 0.5),
+    0 0 44px 5px rgba(14, 120, 10, 0.34),
+    0 20px 60px #000a !important;
+}
+
+html[data-gpu-bloom="on"] .zonyx-tuto-art img {
+  filter:
+    drop-shadow(0 0 4px rgba(255, 255, 255, 0.45))
+    drop-shadow(0 0 10px rgba(57, 255, 20, 0.95))
+    drop-shadow(0 0 22px rgba(179, 77, 255, 0.85)) !important;
+}
+
+html[data-gpu-bloom="on"] [role="dialog"].fixed.inset-0 > div,
+html[data-gpu-bloom="on"] [role="dialog"].fixed:not(.inset-0),
+html[data-gpu-bloom="on"] .zonyx-advanced,
+html[data-gpu-bloom="on"] .zonyx-help-dialog.zonyx-help-dialog,
+html[data-gpu-bloom="on"] .zonyx-close-guard-panel {
+  border-color: #39ff14 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(57, 255, 20, 0.3),
+    0 0 12px 1px rgba(34, 197, 14, 0.72),
+    0 0 26px 3px rgba(22, 163, 12, 0.5),
+    0 0 44px 5px rgba(14, 120, 10, 0.34),
+    0 24px 48px -12px rgba(0, 0, 0, 0.85) !important;
+}
+
+html[data-gpu-bloom="on"] #root .zonyx-advanced > header > h2 {
+  filter:
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.65))
+    drop-shadow(0 0 8px rgba(57, 255, 20, 1))
+    drop-shadow(0 0 16px rgba(179, 77, 255, 0.92)) !important;
+}
+
+html[data-gpu-bloom="on"] #root button.zonyx-toolbar-action:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) svg,
+html[data-gpu-bloom="on"] #root button.zonyx-toolbar-action[aria-pressed="true"]:not(:disabled) svg {
+  filter:
+    drop-shadow(0 0 2px #ffffff)
+    drop-shadow(0 0 6px rgba(57, 255, 20, 1))
+    drop-shadow(0 0 12px rgba(57, 255, 20, 0.85)) !important;
+}
+
+html[data-gpu-bloom="on"] #root#root [data-testid="snap-kicks-toggle"][aria-pressed="true"] {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--zonyx-kick-color, #ffffff) !important;
+  text-shadow:
+    0 0 calc(4px + 12px * var(--zonyx-kick-pulse, 0)) var(--zonyx-kick-glow, rgba(255, 255, 255, 0.4)),
+    0 0 calc(9px + 22px * var(--zonyx-kick-pulse, 0)) var(--zonyx-kick-glow, rgba(255, 255, 255, 0.25)) !important;
+}
+
+html[data-gpu-bloom="on"] #root button.zonyx-gpu-badge.is-active {
+  box-shadow:
+    inset 0 0 7px rgba(255, 255, 255, 0.55),
+    0 0 4px #ffffffcc,
+    0 0 12px rgba(57, 255, 20, 1),
+    0 0 22px rgba(57, 255, 20, 0.65) !important;
+}
+
+html[data-gpu-bloom="on"] #root#root#root#root :is(.zonyx-parameter,.zonyx-knob):is(:hover,:focus-within,:active,.is-adjusting) [role=slider]:not([aria-disabled=true])>svg>line[data-zonyx-tick=neighbor] {
+  stroke: #d4ffc7 !important;
+  stroke-width: 2.6 !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 2.5px #ffffff) drop-shadow(0 0 7px #39ff14) drop-shadow(0 0 15px #39ff14dd) drop-shadow(0 0 24px #39ff1499) !important;
+}
+
+html[data-gpu-bloom="on"] #root#root#root#root :is(.zonyx-parameter,.zonyx-knob):is(:hover,:focus-within,:active,.is-adjusting) [role=slider]:not([aria-disabled=true])>svg>line[data-zonyx-tick=selected] {
+  stroke: #ffffff !important;
+  stroke-width: 3.4 !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 8px #39ff14) drop-shadow(0 0 16px #39ff14) drop-shadow(0 0 28px #39ff14) drop-shadow(0 0 42px #39ff14dd) !important;
+}
+
+html[data-gpu-bloom="on"] #root#root#root#root .zonyx-advanced button.zonyx-eq-point:is(:hover,:active,:focus-visible,[data-dragging=true],[data-band-lit=true]) {
+  box-shadow:
+    0 0 5px #ffffff,
+    0 0 14px var(--zonyx-point-color),
+    0 0 28px var(--zonyx-point-color),
+    0 0 46px var(--zonyx-point-color) !important;
+}
+
+html[data-theme="matrix"] .zonyx-gpu-panel {
+  background: #000 !important;
+  border-color: #00ff41 !important;
+}
+
+html[data-theme="matrix"] .zonyx-gpu-panel-icon {
+  background: #030d06 !important;
+  border-color: #00ff41 !important;
+  color: #00ff41 !important;
+}
+
+html[data-theme="matrix"][data-gpu-bloom="on"] :is([data-testid="header-brand-title"],#zonyx-tuto-title) {
+  filter:
+    drop-shadow(0 0 10px rgba(0, 255, 65, 0.95))
+    drop-shadow(0 0 24px rgba(0, 255, 65, 0.72))
+    drop-shadow(0 0 40px rgba(0, 255, 65, 0.4)) !important;
+}
+
+html[data-theme="matrix"][data-gpu-bloom="on"] .zonyx-tuto {
+  box-shadow:
+    0 0 14px rgba(0, 255, 65, 0.8),
+    0 0 38px rgba(0, 255, 65, 0.45),
+    0 20px 60px #000a !important;
+}
+
+canvas.zonyx-scope-bloom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}

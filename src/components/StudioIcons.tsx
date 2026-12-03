@@ -36,6 +36,36 @@ export const IconOpen: React.FC<IconProps> = ({ className }) => (
   </svg>
 );
 
+export const IconSave: React.FC<IconProps> = ({ className }) => (
+  <svg {...baseSvgProps} className={className}>
+    <path
+      d="M5 4H16.2L19.5 7.3V19C19.5 19.8 18.8 20.5 18 20.5H6C5.2 20.5 4.5 19.8 4.5 19V5.5C4.5 4.7 5 4 5 4Z"
+      fill="var(--icon-fill)"
+      stroke="var(--icon-stroke)"
+      strokeWidth={1.7}
+    />
+    <path
+      d="M8 4V9H15.5V4"
+      stroke="var(--icon-stroke)"
+      strokeWidth={1.5}
+    />
+    <rect
+      x="7.5"
+      y="13"
+      width="9"
+      height="7.5"
+      rx="0.8"
+      stroke="var(--icon-highlight)"
+      strokeWidth={1.7}
+    />
+    <path
+      d="M13.5 5.8V7.6"
+      stroke="var(--icon-highlight)"
+      strokeWidth={1.7}
+    />
+  </svg>
+);
+
 export const IconNew: React.FC<IconProps> = ({ className }) => (
   <svg {...baseSvgProps} className={className}>
     <path
@@ -467,6 +497,35 @@ export const IconHelp: React.FC<IconProps> = ({ className }) => (
       strokeWidth={1.8}
     />
     <circle cx="12" cy="16.5" r="0.9" fill="var(--icon-highlight)" />
+  </svg>
+);
+
+export const IconGpu: React.FC<IconProps> = ({ className }) => (
+  <svg {...baseSvgProps} className={className}>
+    <rect
+      x="3.5"
+      y="6.5"
+      width="17"
+      height="10"
+      rx="2"
+      fill="var(--icon-fill)"
+      stroke="var(--icon-stroke)"
+      strokeWidth={1.7}
+    />
+    <circle
+      cx="9"
+      cy="11.5"
+      r="2.4"
+      fill="none"
+      stroke="var(--icon-highlight)"
+      strokeWidth={1.6}
+    />
+    <circle cx="9" cy="11.5" r="0.7" fill="var(--icon-accent)" />
+    <path
+      d="M14 9.5H17.5M14 12H17.5M14 14.5H16.5M6.5 16.5V19M9.5 16.5V19M12.5 16.5V19"
+      stroke="var(--icon-accent)"
+      strokeWidth={1.5}
+    />
   </svg>
 );
 

@@ -1,0 +1,204 @@
+/* Discreet bottom-left Sonic-style idle ZØNYX leaning on the left wall and tapping his foot */
+
+.zonyx-sonic-stage {
+  position: fixed;
+  left: 0;
+  bottom: -6px;
+  z-index: 38;
+  width: 120px;
+  height: 120px;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+  transform: translate3d(-112px, 0, 0);
+}
+
+/* Walk in so centered walk body lands at exact X of wall-leaning body (-16px) */
+.zonyx-sonic-stage.is-entering {
+  animation: zonyx-sonic-walk-in 0.95s cubic-bezier(0.22, 0.72, 0.34, 1) forwards;
+}
+
+/* Flush at x = 0 so ZØNYX's right palm presses flat against the left edge of the screen */
+.zonyx-sonic-stage.is-waiting {
+  transform: translate3d(0px, 0, 0);
+}
+
+/* Instant turnaround and brisk walk off to the left */
+.zonyx-sonic-stage.is-leaving {
+  animation: zonyx-sonic-walk-out 0.74s cubic-bezier(0.42, 0.08, 0.85, 0.45) forwards;
+}
+
+.zonyx-sonic-sprite {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 94%;
+  transition: transform 70ms ease-out;
+  filter: drop-shadow(0 0 8px rgba(179, 77, 255, 0.34))
+    drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+}
+
+.zonyx-sonic-stage.is-entering.is-step-lift .zonyx-sonic-sprite {
+  transform: translate3d(0, -3px, 0);
+}
+
+.zonyx-sonic-stage.is-leaving .zonyx-sonic-sprite {
+  transform: scaleX(-1);
+}
+
+.zonyx-sonic-stage.is-leaving.is-step-lift .zonyx-sonic-sprite {
+  transform: scaleX(-1) translate3d(0, -3px, 0);
+}
+
+/* Two-layer static body + ankle-pivoted tapping foot rig (0% body movement!) */
+.zonyx-sonic-wall-rig {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 8px rgba(179, 77, 255, 0.34))
+    drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+}
+
+.zonyx-sonic-wall-body,
+.zonyx-sonic-wall-foot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.zonyx-sonic-wall-foot {
+  will-change: transform;
+  animation: zonyx-sonic-foot-tap 0.56s cubic-bezier(0.38, 0.02, 0.62, 1) infinite;
+}
+
+/* Crisp impatient Sonic-style foot tap: lifts smoothly, snaps down sharply on the beat */
+@keyframes zonyx-sonic-foot-tap {
+  0%,
+  12% {
+    transform: rotate(0deg);
+  }
+  52% {
+    transform: rotate(-24deg);
+  }
+  78% {
+    transform: rotate(-22deg);
+  }
+  92% {
+    transform: rotate(1deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Comic speech bubble cycling through ZØNYX's idle monologue */
+.zonyx-sonic-bubble {
+  position: absolute;
+  left: 12px;
+  top: -12px;
+  z-index: 5;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 24px));
+  transform: translateY(-92%) scale(0.84);
+  transform-origin: 36px 100%;
+  padding: 10px 15px;
+  border-radius: 12px;
+  border: 2px solid #39ff14;
+  background: #000000;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.38;
+  text-align: center;
+  white-space: pre-line;
+  opacity: 0;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.72),
+    0 0 14px rgba(57, 255, 20, 0.45);
+  transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.2, 1.24, 0.35, 1);
+}
+
+.zonyx-sonic-bubble::after {
+  content: '';
+  position: absolute;
+  left: 34px;
+  bottom: -6px;
+  width: 11px;
+  height: 11px;
+  background: #000000;
+  border-right: 2px solid #39ff14;
+  border-bottom: 2px solid #39ff14;
+  transform: rotate(45deg);
+}
+
+.zonyx-sonic-bubble.is-visible {
+  opacity: 1;
+  transform: translateY(-100%) scale(1);
+}
+
+/* Grounded soft contact shadow under boots */
+.zonyx-sonic-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  z-index: 1;
+  width: 56px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(57, 255, 20, 0.16) 55%,
+    transparent 75%
+  );
+  transform: translateX(-50%);
+}
+
+/* Aligned directly underneath wall-lean ZØNYX's boots */
+.zonyx-sonic-shadow.is-wall {
+  left: 44px;
+  width: 52px;
+}
+
+@keyframes zonyx-sonic-walk-in {
+  0% {
+    transform: translate3d(-112px, 0, 0);
+  }
+  100% {
+    transform: translate3d(-16px, 0, 0);
+  }
+}
+
+@keyframes zonyx-sonic-walk-out {
+  0% {
+    transform: translate3d(-16px, 0, 0);
+  }
+  100% {
+    transform: translate3d(-116px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zonyx-sonic-stage.is-entering {
+    animation: none;
+    transform: translate3d(0px, 0, 0);
+  }
+  .zonyx-sonic-stage.is-leaving {
+    animation: none;
+    transform: translate3d(-116px, 0, 0);
+  }
+  .zonyx-sonic-wall-foot {
+    animation: none;
+  }
+  .zonyx-sonic-sprite,
+  .zonyx-sonic-bubble {
+    transition: none;
+  }
+}

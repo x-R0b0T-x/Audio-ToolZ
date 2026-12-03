@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {RefObject} from 'react';
 import type {AudioDocument} from '../audio/types';
+import {getLang} from '../i18n';
 import {overviewPan,overviewZoom} from './workspaceMath.mjs';
 import {setLoopActive} from './loopState.mjs';
 export {overviewRange,kickPulseAt} from './workspaceMath.mjs';
@@ -66,7 +67,7 @@ export function useOverviewNavigation(options:Options){
   const suppress=(e:Event)=>{e.preventDefault();e.stopImmediatePropagation();};
   const leave=()=>{if(!drag)canvas.style.cursor='default';};
   const oldTouch=canvas.style.touchAction;canvas.style.touchAction='none';
-  canvas.title='Glisser avec le bouton gauche pour naviguer dans le morceau ; molette vers le haut pour zoomer, vers le bas pour dézoomer.';
+  canvas.title=getLang()==='en'?'Drag with left button to navigate the track; wheel up to zoom in, down to zoom out.':'Glisser avec le bouton gauche pour naviguer dans le morceau ; molette vers le haut pour zoomer, vers le bas pour dézoomer.';
   canvas.addEventListener('pointerdown',down,true);canvas.addEventListener('pointermove',move,true);canvas.addEventListener('pointerup',up,true);
   canvas.addEventListener('pointercancel',stop,true);canvas.addEventListener('lostpointercapture',stop,true);canvas.addEventListener('pointerleave',leave);
   canvas.addEventListener('wheel',wheel,{passive:false,capture:true});

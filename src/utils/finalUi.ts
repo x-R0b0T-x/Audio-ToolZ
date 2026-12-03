@@ -3,6 +3,7 @@ import type {AudioDocument} from '../audio/types';
 import {audioEngine} from '../audio/engine';
 import {kickPulseAt,smoothPulse} from './workspaceMath.mjs';
 import {robotBeatPulse} from './finalUiMath.mjs';
+import {getLang} from '../i18n';
 import {installSpaceTransport} from './spaceTransport.mjs';
 type RobotTempo={bpm:number;origin:number;rate:number};
 let headerTempo:RobotTempo|null=null;
@@ -21,7 +22,13 @@ export function useBeatSync(doc:AudioDocument|null){
   let worker:Worker|null=null,attempted=false,disposed=false,tempoError='';
   const stopDetection=()=>{worker?.terminate();worker=null;};
   const resetImage=()=>{image?.style.removeProperty('animation');image?.style.removeProperty('transform');};
-  const resetSnap=()=>{snap?.style.removeProperty('box-shadow');};
+  const resetSnap=()=>{
+   if(!snap)return;
+   snap.style.removeProperty('--zonyx-kick-pulse');
+   snap.style.removeProperty('--zonyx-kick-color');
+   snap.style.removeProperty('--zonyx-kick-glow');
+   snap.style.removeProperty('box-shadow');
+  };
   const detectRobotTempo=()=>{
    if(!doc||!doc.channels[0]?.length||worker||attempted||robotTempo)return;
    attempted=true;tempoError='';
@@ -32,12 +39,12 @@ export function useBeatSync(doc:AudioDocument|null){
      const value=event.data.bpm,origin=event.data.origin;
      if(typeof value==='number'&&Number.isFinite(value)&&value>0&&typeof origin==='number'&&Number.isFinite(origin)){
       robotTempo={bpm:value,origin,rate};headerTempo=robotTempo;robotTempoCache.set(doc.channels,robotTempo);
-     }else tempoError=event.data.error??'Tempo non détecté : synchronisation indisponible.';
+     }else tempoError=event.data.error??(getLang()==='en'?'Tempo not detected: sync unavailable.':'Tempo non détecté : synchronisation indisponible.');
      stopDetection();
     };
-    current.onerror=()=>{if(disposed||worker!==current)return;tempoError='Échec de la détection du tempo.';stopDetection();};
+    current.onerror=()=>{if(disposed||worker!==current)return;tempoError=getLang()==='en'?'Tempo detection failed.':'Échec de la détection du tempo.';stopDetection();};
     current.postMessage({channels:doc.channels,sampleRate:rate});
-   }catch{tempoError='Détection du tempo indisponible.';stopDetection();}
+   }catch{tempoError=getLang()==='en'?'Tempo detection unavailable.':'Détection du tempo indisponible.';stopDetection();}
   };
   const tick=(now:number)=>{
    const elapsed=last?(now-last)/1000:1/60;last=now;
@@ -62,11 +69,44 @@ export function useBeatSync(doc:AudioDocument|null){
    if(image){
     image.style.animation='none';image.style.transform=`scale(${1+.70*robotPulse})`;
     image.setAttribute('data-tempo-status',worker?'detecting':robotTempo?'ready':tempoError?'unavailable':'idle');
-    image.setAttribute('aria-description',worker?'Détection automatique du tempo en cours.':robotTempo?`Pulsation synchronisée à ${robotTempo.bpm.toFixed(1)} BPM.`:tempoError||'Aucun tempo disponible.');
+    image.setAttribute('aria-description',worker?(getLang()==='en'?'Automatic tempo detection in progress.':'Détection automatique du tempo en cours.'):robotTempo?(getLang()==='en'?`Pulse synced to ${robotTempo.bpm.toFixed(1)} BPM.`:`Pulsation synchronisée à ${robotTempo.bpm.toFixed(1)} BPM.`):tempoError||(getLang()==='en'?'No tempo available.':'Aucun tempo disponible.'));
    }
    const rebound=level*(1+.28*Math.sin((1-level)*Math.PI*3));
    if(snap&&snap.getAttribute('aria-pressed')==='true'){
-    snap.style.setProperty('box-shadow',`inset 0 0 0 1px #39ff1466,0 0 ${2+18*rebound}px rgba(57,255,20,${.2+.65*Math.min(1,rebound)}),0 0 ${4+26*rebound}px rgba(57,255,20,${.1+.5*Math.min(1,rebound)})`,'important');
+    let stretch=rebound,r=255,g=255,b=255,glowAlpha=0.22;
+    if(playing&&!reduced.matches){
+     const spec=audioEngine.readSpectrumSnapshot();
+     let bassPeak=0,midHighPeak=0,midHighSum=0;
+     for(let k=2;k<=6&&k<spec.length;k++)if(spec[k]>bassPeak)bassPeak=spec[k];
+     const midEnd=Math.min(spec.length,72);
+     for(let k=7;k<midEnd;k++){const v=spec[k];midHighSum+=v;if(v>midHighPeak)midHighPeak=v;}
+     const kickScore=Math.max(desired*1.15,level*0.95);
+     const bassScore=Math.max(0,(bassPeak/255-0.34)*1.55);
+     const midAvg=midEnd>7?midHighSum/((midEnd-7)*255):0;
+     const melodyScore=Math.max(0,((midHighPeak/255)*0.68+midAvg*0.52-0.22)*1.65);
+     const energy=Math.min(1.35,Math.max(rebound,kickScore,bassScore*0.95,melodyScore*0.85));
+     stretch=energy;
+     if(energy>0.12){
+      let target:[number,number,number]=[255,255,255];
+      if(kickScore>=bassScore*0.92&&kickScore>=melodyScore*0.88&&kickScore>0.18){
+       target=[204,88,255]; // Kick: violet
+      }else if(bassScore>=melodyScore*0.85&&bassScore>0.16){
+       target=[255,82,188]; // Basse: rose
+      }else if(melodyScore>0.12){
+       const mix=0.5+0.5*Math.sin(now*0.022);
+       target=[Math.round(57+(241-57)*mix),Math.round(255+(250-255)*mix),Math.round(20+(140-20)*mix)]; // Chant / instruments: vert <-> jaune
+      }
+      const blend=Math.min(1,0.45+energy*0.55);
+      r=Math.round(255+(target[0]-255)*blend);
+      g=Math.round(255+(target[1]-255)*blend);
+      b=Math.round(255+(target[2]-255)*blend);
+      glowAlpha=Math.min(0.95,0.35+energy*0.55);
+     }
+    }
+    snap.style.setProperty('--zonyx-kick-pulse',Math.max(0,Math.min(1.35,stretch)).toFixed(3));
+    snap.style.setProperty('--zonyx-kick-color',`rgb(${r}, ${g}, ${b})`);
+    snap.style.setProperty('--zonyx-kick-glow',`rgba(${r}, ${g}, ${b}, ${glowAlpha.toFixed(2)})`);
+    snap.style.setProperty('box-shadow','none','important');
    }else resetSnap();
    frame=requestAnimationFrame(tick);
   };
@@ -85,7 +125,7 @@ export function installDescriptions(root:HTMLElement){
   if(!(event.target instanceof Element)||current?.contains(event.target))return;
   const node=event.target.closest<HTMLElement>('[title]');if(!node||!root.contains(node))return;
   hide();current=node;title=node.getAttribute('title');described=node.getAttribute('aria-describedby');node.removeAttribute('title');
-  tip.textContent=title==='Volume'?'Volume : régler le niveau sonore de la sélection ou du morceau.':title;
+  tip.textContent=title==='Volume'?(getLang()==='en'?'Volume: adjust the sound level of the selection or the track.':'Volume : régler le niveau sonore de la sélection ou du morceau.'):title;
   timer=window.setTimeout(()=>{if(current!==node)return;document.body.appendChild(tip);node.setAttribute('aria-describedby',[described,tip.id].filter(Boolean).join(' '));const r=node.getBoundingClientRect(),box=tip.getBoundingClientRect();tip.style.left=`${Math.max(8,Math.min(innerWidth-box.width-8,r.left+r.width/2-box.width/2))}px`;tip.style.top=`${r.bottom+box.height+12<innerHeight?r.bottom+8:Math.max(8,r.top-box.height-8)}px`;},300);
  };
  const out=(event:PointerEvent)=>{if(current&&(!(event.relatedTarget instanceof Node)||!current.contains(event.relatedTarget)))hide();};

@@ -1,0 +1,281 @@
+/* Z-Reviver : Enhancer dynamique & excitateur harmonique avec cadre d'éclaircissement audio */
+.zonyx-advanced.zonyx-reviver {
+  width: min(896px, calc(100vw - 32px));
+  height: min(595px, calc(100vh - 32px));
+  background: linear-gradient(180deg, #1a1126 0%, #140d1e 100%);
+}
+
+.zonyx-reviver > header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 8px 12px;
+  background: #1b1228;
+}
+
+.zonyx-reviver > header > h2 {
+  grid-column: 2;
+  justify-self: center;
+  margin: 0;
+  padding: 3px 16px 4px;
+  border-radius: 11px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  background: linear-gradient(#1b1228, #1b1228) padding-box,
+    linear-gradient(90deg, #b34dff 0%, #39ff14 52%, #b34dff 100%) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 0 12px rgba(179, 77, 255, 0.45), 0 0 14px rgba(57, 255, 20, 0.35);
+}
+
+.zonyx-reviver > header > .zonyx-effect-header-actions {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.zonyx-reviver > main {
+  padding: 10px 14px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.zonyx-rev-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.zonyx-rev-topbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.zonyx-rev-hud {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.zonyx-rev-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 2px 7px;
+  min-height: 25px;
+  width: 112px;
+  border-radius: 6px;
+  border: 1px solid #43325c;
+  background: #120b1d;
+  color: #fff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.zonyx-rev-badge-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zonyx-rev-badge-val {
+  min-width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.zonyx-rev-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.zonyx-rev-scope-box {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 170px;
+  border: 1px solid #43325c;
+  border-radius: 6px;
+  background: #090711;
+  overflow: hidden;
+}
+
+.zonyx-rev-scope-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.zonyx-rev-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.94fr) 108px;
+  gap: 9px;
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.zonyx-rev-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #43325c;
+  border-radius: 6px;
+  background: #120b1d;
+  min-width: 0;
+}
+
+#root#root .zonyx-rev-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #39ff14 !important;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.zonyx-rev-knobs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  flex: 1;
+}
+
+.zonyx-rev-knob-slot {
+  --zonyx-control-color: #39ff14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.zonyx-rev-knob-slot.is-violet {
+  --zonyx-control-color: #b34dff;
+}
+
+.zonyx-reviver .zonyx-parameter.compact {
+  gap: 7px;
+}
+
+.zonyx-reviver .zonyx-parameter.compact > span:first-child {
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f6f0ff;
+  margin-bottom: 5px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.zonyx-reviver .zonyx-parameter.compact > button {
+  width: 50px;
+  height: 50px;
+}
+
+.zonyx-reviver .zonyx-parameter.compact .zonyx-value-entry {
+  min-width: 0;
+  min-height: 20px;
+  margin-top: 1px;
+}
+
+.zonyx-reviver .zonyx-parameter.compact .zonyx-value-entry output {
+  min-width: 0;
+  padding: 1px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+}
+
+.zonyx-rev-os-card {
+  align-items: center;
+  padding: 8px 10px;
+}
+
+.zonyx-rev-os-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.zonyx-rev-os-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 82px;
+  height: 36px;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid #594474 !important;
+  background: #191124 !important;
+  color: #fff !important;
+  font-size: 12.5px !important;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.zonyx-rev-os-btn:hover,
+.zonyx-rev-os-btn:focus-visible {
+  border-color: #39ff14 !important;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.55);
+  outline: none;
+}
+
+.zonyx-rev-os-btn[aria-pressed='true'] {
+  border-color: #ff2b4a !important;
+  background: rgba(255, 43, 74, 0.2) !important;
+  box-shadow: inset 0 0 8px rgba(255, 43, 74, 0.35), 0 0 12px rgba(255, 43, 74, 0.55);
+}
+
+.zonyx-rev-os-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #54456b;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.zonyx-rev-os-btn[aria-pressed='true'] .zonyx-rev-os-led {
+  background: #ff2b4a;
+  box-shadow: 0 0 8px #ff2b4a;
+}
+
+.zonyx-rev-os-hint {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #dfd4f5;
+  text-align: center;
+}
+
+@media (max-width: 750px) {
+  .zonyx-rev-deck {
+    grid-template-columns: 1fr;
+  }
+}

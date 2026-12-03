@@ -2,9 +2,8 @@
 #root#root .zonyx-advanced>header>h2{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;margin:0;min-width:0;font-weight:700!important;white-space:nowrap!important;text-align:center}
 #root#root .zonyx-advanced>header>.zonyx-effect-header-actions{grid-column:3;grid-row:1;justify-self:end}
 #root#root .zonyx-delay-mode-position>span:last-child{color:#fff!important;font-weight:700;text-decoration:none!important}
-#root#root .zonyx-delay-mode-position:nth-child(-n+3)[aria-checked=true]>span:last-child{color:#39ff14!important}
-#root#root .zonyx-delay-mode-position:last-child[aria-checked=true]{border-color:transparent;background:transparent;box-shadow:none!important}
-#root#root .zonyx-delay-mode-position:last-child .zonyx-delay-mode-contact{border-color:#9368c8;background:#34394b;box-shadow:none}
+#root#root .zonyx-delay-mode-position[aria-checked=true]>span:last-child{color:#39ff14!important;text-shadow:0 0 7px rgba(57,255,20,.65)}
+#root#root .zonyx-delay-mode-position[aria-checked=true]{border-color:transparent!important;background:transparent!important;box-shadow:none!important}
 #root#root .zonyx-control-group[aria-label=Compression]{padding-top:0;margin-top:0}
 .zonyx-help-dialog .zonyx-help-topic .zonyx-help-link{font-weight:700!important;text-decoration:none!important;border-bottom:0}
 .zonyx-help-dialog .zonyx-help-link::before{content:'→';display:inline-block;margin-right:.5em;color:var(--zonyx-help-green,#39ff14)}

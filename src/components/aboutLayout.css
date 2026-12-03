@@ -1,23 +1,26 @@
-@property --zonyx-halo-angle{syntax:'<angle>';inherits:false;initial-value:0deg}
-#root .zonyx-about-dialog .zonyx-about-body{overflow-x:hidden;overflow-y:auto}
-#root .zonyx-about-dialog .zonyx-about-changes{flex:1 0 140px;min-height:140px}
-#root .zonyx-about-dialog .zonyx-about-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(150px,1fr);gap:16px;align-items:center;width:100%;min-height:0;box-sizing:border-box;padding:var(--zonyx-room,24px) 12px var(--zonyx-room,24px) 40px}
-#root .zonyx-about-dialog .zonyx-about-hero .zonyx-about-robot{--zonyx-art-size:var(--zonyx-fit-size,150px);position:relative;z-index:0;align-self:stretch;width:100%;min-width:0;height:auto;min-height:96px;overflow:visible}
+#root .zonyx-about-dialog .zonyx-about-body{padding:12px 16px 14px;gap:10px;overflow-x:hidden;overflow-y:auto}
+#root .zonyx-about-dialog .zonyx-about-brand{gap:6px}
+#root .zonyx-about-dialog .zonyx-about-changes{flex:1 0 180px;min-height:180px}
+#root .zonyx-about-dialog .zonyx-about-hero{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;min-height:0;box-sizing:border-box;padding:2px 0 0}
+#root .zonyx-about-dialog .zonyx-about-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:112px;overflow:visible}
+#root .zonyx-about-dialog .zonyx-about-hero .zonyx-about-robot{--zonyx-art-size:var(--zonyx-fit-size,112px);position:relative;z-index:1;width:100%;min-width:0;height:100%;min-height:96px;overflow:visible}
 #root .zonyx-about-dialog .zonyx-about-hero .zonyx-about-robot>img{position:absolute;left:calc(50% + var(--zonyx-dx,0px));top:calc(50% + var(--zonyx-dy,0px));width:var(--zonyx-art-size);height:var(--zonyx-art-size);max-width:none;margin:calc(var(--zonyx-art-size)/-2) 0 0 calc(var(--zonyx-art-size)/-2);object-fit:contain;transform-origin:var(--zonyx-ox,50%) var(--zonyx-oy,50%);will-change:transform;pointer-events:none}
-#root .zonyx-about-dialog .zonyx-about-actions{position:relative;z-index:1;min-width:150px;padding:10px 4px;gap:16px}
-#root .zonyx-about-dialog .zonyx-about-actions>a{position:relative;isolation:isolate;overflow:visible;background:#191320;border-color:#b34dffcc;filter:none}
-#root .zonyx-about-dialog .zonyx-about-actions>a::before{content:'';position:absolute;inset:-2px;padding:2px;border-radius:inherit;pointer-events:none;z-index:-1;box-shadow:none;background:conic-gradient(from var(--zonyx-halo-angle),#39ff14 0deg 60deg,rgba(57,255,20,0) 100deg 180deg,#b34dff 180deg 240deg,rgba(179,77,255,0) 280deg 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;filter:drop-shadow(0 0 2px rgba(57,255,20,.75));animation:zonyx-about-ring 1.6s linear infinite}
-@keyframes zonyx-about-ring{to{--zonyx-halo-angle:360deg}}
-#root .zonyx-about-dialog .zonyx-about-actions>a:hover,#root .zonyx-about-dialog .zonyx-about-actions>a:focus-visible{border-color:#39ff14;box-shadow:inset 0 0 0 1px #39ff14bf;outline:none}
+#root .zonyx-about-dialog .zonyx-about-actions{position:relative;z-index:2;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;width:100%;min-width:0;padding:2px 0 0}
+#root .zonyx-about-dialog .zonyx-about-actions>a.zonyx-about-community{box-sizing:border-box;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 118px;width:118px;min-width:118px;max-width:118px;height:32px;min-height:32px;max-height:32px;padding:0 10px;white-space:nowrap;font-size:13px;font-weight:500;color:#fff!important;background:#191320!important;border:1px solid #645277;border-radius:7px;outline:none;text-decoration:none;box-shadow:none;filter:none;transition:border-color 160ms ease,box-shadow 160ms ease,background-color 160ms ease}
+#root .zonyx-about-dialog .zonyx-about-actions>a.zonyx-about-community::before{content:none}
+#root .zonyx-about-dialog .zonyx-about-actions>a.zonyx-about-community svg{width:15px;height:15px;flex:none}
+#root .zonyx-about-dialog .zonyx-about-actions>a.zonyx-about-community:hover,#root .zonyx-about-dialog .zonyx-about-actions>a.zonyx-about-community:focus-visible{background:#1f2824!important;border-color:#39ff14;color:#fff!important;outline:none;box-shadow:inset 0 0 8px rgba(57,255,20,.34),0 0 12px rgba(57,255,20,.92),0 0 24px rgba(57,255,20,.48)!important}
 .zonyx-about-resize{color:#39ff14;opacity:.8;transition:opacity 140ms ease,filter 140ms ease}
 .zonyx-about-resize::before{content:'';position:absolute;inset:0;background:currentColor;clip-path:polygon(100% 0,100% 100%,0 100%);pointer-events:none}
-#root .zonyx-about-resize{color:#39ff14;opacity:1;filter:drop-shadow(0 0 3px #39ff14) drop-shadow(0 0 6px #39ff1499)}
+#root#root .zonyx-about-resize{color:#39ff14!important;opacity:1;filter:drop-shadow(0 0 3px #39ff14) drop-shadow(0 0 6px #39ff1499)}
 #root .zonyx-about-resize:hover{filter:drop-shadow(0 0 5px #39ff14) drop-shadow(0 0 9px #39ff14)}
 #root .zonyx-about-resize:active,#root .zonyx-about-resize[data-resizing='true']{filter:drop-shadow(0 0 7px #39ff14) drop-shadow(0 0 12px #39ff14) brightness(1.2)}
 #zonyx-header-kick-slot{min-height:32px;align-items:center;padding:0 5px}
-#zonyx-header-kick-slot [data-testid="snap-kicks-toggle"]{position:static!important;margin:0!important;transform:none!important;white-space:nowrap;line-height:1.3;border-radius:6px;color:#39ff14!important;font-size:11px;min-height:28px;padding:4px 10px;flex:none}
-@media(prefers-reduced-motion:reduce){.zonyx-about-resize{transition:none}#root .zonyx-about-dialog .zonyx-about-actions>a::before{animation:none}}
+#zonyx-header-kick-slot [data-testid="snap-kicks-toggle"]{position:static!important;margin:0!important;white-space:nowrap;line-height:1.3;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--zonyx-kick-color,#ffffff)!important;font-size:11px;min-height:28px;padding:4px 6px;flex:none}
+@media(prefers-reduced-motion:reduce){.zonyx-about-resize{transition:none}#root .zonyx-about-dialog .zonyx-about-actions>a.zonyx-about-community{transition:none}}
 /* Symmetric side columns keep Audio ToolZ centered independently of Close. */
 #root .zonyx-about-dialog>div:first-child{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center}
-#root .zonyx-about-dialog #about-title{grid-column:2;grid-row:1;justify-self:center;text-align:center;margin:0}
+#root .zonyx-about-dialog #about-title{grid-column:2;grid-row:1;justify-self:center;text-align:center;margin:0;font-size:19px;font-weight:800;line-height:1.15;letter-spacing:.01em}
+#root .zonyx-about-dialog #about-title .zonyx-about-version{font-size:11px;font-weight:500;color:#fff!important;margin-left:3px;letter-spacing:.02em;vertical-align:baseline}
+#root .zonyx-about-dialog .zonyx-about-scroll h4{font-weight:700!important;text-align:center}
 #root .zonyx-about-dialog>div:first-child>button{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;justify-content:center;width:32px;height:32px}

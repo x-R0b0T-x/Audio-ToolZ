@@ -11,6 +11,7 @@ import {
   invertPhase,
   mixPasteAt,
   removeDcOffset,
+  reverseSelection,
   swapStereoChannels,
 } from './studioDsp';
 import {
@@ -109,6 +110,11 @@ test('Echo, MixPaste crossfade, Phase Invert, Stereo Swap, and DC Offset removal
   const inverted = invertPhase([new Float32Array([0.5, -0.25])], 0, 2);
   assert.equal(inverted[0][0], -0.5);
   assert.equal(inverted[0][1], 0.25);
+
+  const srcRev = [new Float32Array([0, 1, 2, 3, 4])];
+  const reversed = reverseSelection(srcRev, 1, 4);
+  assert.deepEqual(Array.from(reversed[0]), [0, 3, 2, 1, 4]);
+  assert.deepEqual(Array.from(srcRev[0]), [0, 1, 2, 3, 4]);
 
   const swapped = swapStereoChannels([new Float32Array([1]), new Float32Array([-1])]);
   assert.equal(swapped[0][0], -1);

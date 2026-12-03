@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Download, Loader2, X } from 'lucide-react';
 import { encodeAudioDocument } from '../audio/encoders';
 import { copyRange, formatTimecode } from '../audio/dsp';
+import { useI18n } from '../i18n';
 import type {
   AudioDocument,
   AudioExportFormat,
@@ -21,6 +22,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onClose,
   onExported,
 }) => {
+  const { lang } = useI18n();
+  const en = lang === 'en';
   const baseName = useMemo(() => {
     if (!doc) return 'audio';
     return doc.name.replace(/\.[^.]+$/, '') || 'audio';
@@ -35,6 +38,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [exportSelectionOnly, setExportSelectionOnly] = useState(false);
   const [isEncoding, setIsEncoding] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) setFileName(baseName);
+  }, [open, baseName]);
 
   if (!open || !doc) return null;
 
@@ -51,22 +58,40 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const activeDurationSec =
     doc.sampleRate > 0 ? activeSampleCount / doc.sampleRate : 0;
 
-  const estimatedSizeKb = (() => {
-    const ch = doc.channels.length;
-    if (format === 'wav') {
-      return Math.round((activeSampleCount * ch * (wavBitDepth / 8)) / 1024);
+  const ch = doc.channels.length;
+  const OGG_NOMINAL_KBPS = [80, 96, 112, 128, 160, 192, 224, 256, 320, 500];
+
+  const estimateBytesFor = (
+    fmt: AudioExportFormat,
+    opts?: { bitDepth?: 16 | 24 | 32; bitrate?: 128 | 192 | 256 | 320; flacLvl?: 0 | 2 | 5; oggQ?: number }
+  ): number => {
+    if (fmt === 'wav') {
+      const bd = opts?.bitDepth ?? wavBitDepth;
+      return 44 + activeSampleCount * ch * (bd / 8);
     }
-    if (format === 'flac') {
-      const ratio = flacCompression === 0 ? 1 : flacCompression === 2 ? 0.62 : 0.54;
-      return Math.round((activeSampleCount * ch * 2 * ratio) / 1024);
+    if (fmt === 'flac') {
+      const lvl = opts?.flacLvl ?? flacCompression;
+      const ratio = lvl === 0 ? 0.92 : lvl === 2 ? 0.62 : 0.54;
+      return activeSampleCount * ch * 2 * ratio;
     }
-    if (format === 'mp3') {
-      return Math.round((activeDurationSec * mp3Bitrate) / 8);
+    if (fmt === 'mp3') {
+      const br = opts?.bitrate ?? mp3Bitrate;
+      return (activeDurationSec * br * 1000) / 8;
     }
-    // OGG Vorbis approx bitrate by quality (-1..10)
-    const approxKbps = Math.max(45, 64 + oggQuality * 32);
-    return Math.round((activeDurationSec * approxKbps) / 8);
-  })();
+    const q = Math.max(1, Math.min(10, Math.round(opts?.oggQ ?? oggQuality)));
+    const approxKbps = OGG_NOMINAL_KBPS[q - 1] ?? 192;
+    return (activeDurationSec * approxKbps * 1000) / 8;
+  };
+
+  const formatMo = (bytes: number): string => {
+    const mo = bytes / (1024 * 1024);
+    return `${mo.toLocaleString(en ? 'en-US' : 'fr-FR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })} ${en ? 'MB' : 'Mo'}`;
+  };
+
+  const estimatedSizeMo = formatMo(estimateBytesFor(format));
 
   const handleExport = async () => {
     setErrorMsg(null);
@@ -158,7 +183,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       onClose();
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : "Échec de l'encodage audio."
+        err instanceof Error ? err.message : en ? 'Audio encoding failed.' : "Échec de l'encodage audio."
       );
     } finally {
       setIsEncoding(false);
@@ -192,18 +217,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               className="text-sm font-display font-semibold"
               style={{ color: 'var(--text-primary)' }}
             >
-              Exporter le fichier audio
+              {en ? 'Export audio file' : 'Exporter le fichier audio'}
             </h2>
             <p
               className="text-xs mt-0.5"
               style={{ color: 'var(--text-secondary)' }}
             >
-              Encodage 100 % local · Aucun envoi sur Internet
+              {en ? '100% local encoding · Nothing is sent over the Internet' : 'Encodage 100 % local · Aucun envoi sur Internet'}
             </p>
           </div>
           <button
             type="button"
-            aria-label="Fermer"
+            aria-label={en ? 'Close' : 'Fermer'}
             onClick={onClose}
             className="p-1.5 rounded-md hover:bg-[var(--bg-hover)] cursor-pointer"
             style={{ color: 'var(--text-secondary)' }}
@@ -220,7 +245,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               className="block text-xs font-medium mb-1.5"
               style={{ color: 'var(--text-secondary)' }}
             >
-              Nom du fichier
+              {en ? 'File name' : 'Nom du fichier'}
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -254,14 +279,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               className="block text-xs font-medium mb-1.5"
               style={{ color: 'var(--text-secondary)' }}
             >
-              Format de sortie
+              {en ? 'Output format' : 'Format de sortie'}
             </span>
             <div className="grid grid-cols-4 gap-2">
               {(
                 [
-                  ['wav', 'WAV', 'Non compressé'],
+                  ['wav', 'WAV', en ? 'Uncompressed' : 'Non compressé'],
                   ['mp3', 'MP3', 'LAME'],
-                  ['flac', 'FLAC', 'Sans perte'],
+                  ['flac', 'FLAC', en ? 'Lossless' : 'Sans perte'],
                   ['ogg', 'OGG', 'Vorbis'],
                 ] as const
               ).map(([id, title, sub]) => (
@@ -312,7 +337,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   className="block text-xs font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  Résolution PCM / Flottant
+                  {en ? 'PCM / Float resolution' : 'Résolution PCM / Flottant'}
                 </span>
                 <div className="grid grid-cols-3 gap-2">
                   {([16, 24, 32] as const).map((bd) => (
@@ -320,7 +345,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       key={bd}
                       type="button"
                       onClick={() => setWavBitDepth(bd)}
-                      className="px-3 py-1.5 rounded border text-xs font-medium cursor-pointer"
+                      className="px-3 py-1.5 rounded border text-xs font-medium cursor-pointer flex flex-col items-center gap-0.5"
                       style={{
                         backgroundColor:
                           wavBitDepth === bd
@@ -331,7 +356,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                           wavBitDepth === bd ? '#ffffff' : 'var(--text-primary)',
                       }}
                     >
-                      {bd === 32 ? '32-bit Float' : `${bd}-bit PCM`}
+                      <span>{bd === 32 ? '32-bit Float' : `${bd}-bit PCM`}</span>
+                      <span className="text-[10px] font-mono-tabular opacity-80">
+                        {formatMo(estimateBytesFor('wav', { bitDepth: bd }))}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -344,7 +372,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   className="block text-xs font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  Débit constant (Bitrate)
+                  {en ? 'Constant bitrate' : 'Débit constant (Bitrate)'}
                 </span>
                 <div className="grid grid-cols-4 gap-2">
                   {([128, 192, 256, 320] as const).map((br) => (
@@ -352,7 +380,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       key={br}
                       type="button"
                       onClick={() => setMp3Bitrate(br)}
-                      className="px-2.5 py-1.5 rounded border text-xs font-mono-tabular cursor-pointer"
+                      className="px-2 py-1.5 rounded border text-xs font-mono-tabular cursor-pointer flex flex-col items-center gap-0.5"
                       style={{
                         backgroundColor:
                           mp3Bitrate === br
@@ -363,7 +391,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                           mp3Bitrate === br ? '#ffffff' : 'var(--text-primary)',
                       }}
                     >
-                      {br} kbps
+                      <span className="font-semibold">{br} kbps</span>
+                      <span className="text-[10px] opacity-80">
+                        ~{formatMo(estimateBytesFor('mp3', { bitrate: br }))}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -376,21 +407,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   className="block text-xs font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  Niveau de compression sans perte
+                  {en ? 'Lossless compression level' : 'Niveau de compression sans perte'}
                 </span>
                 <div className="grid grid-cols-3 gap-2">
                   {(
                     [
-                      [0, 'Rapide (0)'],
-                      [2, 'Standard (2)'],
-                      [5, 'Maximale (5)'],
+                      [0, en ? 'Fast (0)' : 'Rapide (0)'],
+                      [2, en ? 'Standard (2)' : 'Standard (2)'],
+                      [5, en ? 'Maximum (5)' : 'Maximale (5)'],
                     ] as const
                   ).map(([lvl, label]) => (
                     <button
                       key={lvl}
                       type="button"
                       onClick={() => setFlacCompression(lvl)}
-                      className="px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer"
+                      className="px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer flex flex-col items-center gap-0.5"
                       style={{
                         backgroundColor:
                           flacCompression === lvl
@@ -403,7 +434,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                             : 'var(--text-primary)',
                       }}
                     >
-                      {label}
+                      <span>{label}</span>
+                      <span className="text-[10px] font-mono-tabular opacity-80">
+                        ~{formatMo(estimateBytesFor('flac', { flacLvl: lvl }))}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -411,19 +445,19 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             )}
 
             {format === 'ogg' && (
-              <div>
+              <div data-zonyx-fader-band="">
                 <div className="flex items-center justify-between text-xs mb-1.5">
                   <label
                     htmlFor="export-ogg-q"
                     style={{ color: 'var(--text-secondary)' }}
                   >
-                    Qualité Vorbis VBR
+                    {en ? 'Vorbis VBR quality' : 'Qualité Vorbis VBR'}
                   </label>
                   <span
                     className="font-mono-tabular font-semibold"
                     style={{ color: 'var(--accent-secondary)' }}
                   >
-                    Qualité {oggQuality} / 10
+                    {en ? 'Quality' : 'Qualité'} {oggQuality} / 10 (~{OGG_NOMINAL_KBPS[Math.max(0, Math.min(9, oggQuality - 1))]} kbps · ~{formatMo(estimateBytesFor('ogg', { oggQ: oggQuality }))})
                   </span>
                 </div>
                 <input
@@ -447,7 +481,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   onChange={(e) => setExportSelectionOnly(e.target.checked)}
                 />
                 <span style={{ color: 'var(--text-primary)' }}>
-                  Exporter uniquement la sélection active
+                  {en ? 'Export active selection only' : 'Exporter uniquement la sélection active'}
                 </span>
               </label>
             )}
@@ -457,8 +491,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             className="flex items-center justify-between text-xs font-mono-tabular"
             style={{ color: 'var(--text-secondary)' }}
           >
-            <span>Durée exportée : {formatTimecode(activeDurationSec)}</span>
-            <span>Taille estimée : ~{estimatedSizeKb.toLocaleString('fr-FR')} Ko</span>
+            <span>{en ? 'Exported duration' : 'Durée exportée'}: {formatTimecode(activeDurationSec)}</span>
+            <span
+              className="font-semibold"
+              style={{ color: 'var(--accent-secondary)' }}
+            >
+              {en ? 'Estimated size' : 'Taille estimée'}: {format === 'wav' ? '' : '~'}{estimatedSizeMo}
+            </span>
           </div>
 
           {errorMsg && (
@@ -483,7 +522,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               color: 'var(--text-secondary)',
             }}
           >
-            Annuler
+            {en ? 'Cancel' : 'Annuler'}
           </button>
           <button
             type="button"
@@ -498,12 +537,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             {isEncoding ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Encodage...
+                {en ? 'Encoding...' : 'Encodage...'}
               </>
             ) : (
               <>
                 <Download className="w-3.5 h-3.5" />
-                Enregistrer le fichier
+                {en ? 'Save file' : 'Enregistrer le fichier'}
               </>
             )}
           </button>

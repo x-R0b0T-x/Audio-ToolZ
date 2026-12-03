@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Layers, Loader2, Play, Trash2, Upload, X } from 'lucide-react';
 import { runBatchProcessing, type BatchInputDocument } from '../audio/batchProcessor';
 import { DEFAULT_STUDIO_PRESETS, type AudioEffectPreset } from '../audio/presets';
+import { presetName, presetDescription } from '../audio/presets';
+import { useI18n } from '../i18n';
 import { audioEngine } from '../audio/engine';
 import type { AudioExportFormat } from '../audio/types';
 
@@ -16,6 +18,8 @@ export const BatchModal: React.FC<BatchModalProps> = ({
   presets = DEFAULT_STUDIO_PRESETS,
   onClose,
 }) => {
+  const { lang } = useI18n();
+  const en = lang === 'en';
   const [files, setFiles] = useState<File[]>([]);
   const [selectedPresetId, setSelectedPresetId] = useState<string>(presets[0]?.id ?? '');
   const [format, setFormat] = useState<AudioExportFormat>('flac');
@@ -46,7 +50,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
       const decodedDocs: BatchInputDocument[] = [];
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        setProgressText(`Décodage (${i + 1}/${files.length}) : ${f.name}`);
+        setProgressText(en ? `Decoding (${i + 1}/${files.length}): ${f.name}` : `Décodage (${i + 1}/${files.length}) : ${f.name}`);
         const decoded = await audioEngine.decodeFile(await f.arrayBuffer());
         decodedDocs.push({
           id: `batch-${i}`,
@@ -69,7 +73,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
         {
           suffix: '_v15',
           onProgress: (idx, total, name) => {
-            if (name) setProgressText(`Traitement & encodage (${idx + 1}/${total}) : ${name}`);
+            if (name) setProgressText(en ? `Processing & encoding (${idx + 1}/${total}): ${name}` : `Traitement & encodage (${idx + 1}/${total}) : ${name}`);
           },
         }
       );
@@ -91,7 +95,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
       setDoneCount(outputs.length);
       setProgressText('');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Erreur lors du traitement par lots.');
+      setErrorMsg(err instanceof Error ? err.message : en ? 'Error during batch processing.' : 'Erreur lors du traitement par lots.');
     } finally {
       setProcessing(false);
     }
@@ -117,13 +121,13 @@ export const BatchModal: React.FC<BatchModalProps> = ({
         >
           <div className="flex items-center gap-2 text-sm font-semibold">
             <Layers className="w-4 h-4" />
-            Traitement par lots (Batch v1.5)
+            {en ? 'Batch processing (Batch v1.5)' : 'Traitement par lots (Batch v1.5)'}
           </div>
           <button
             type="button"
             onClick={onClose}
             className="p-1 rounded hover:opacity-80 cursor-pointer"
-            aria-label="Fermer"
+            aria-label={en ? 'Close' : 'Fermer'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -131,7 +135,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
 
         <div className="p-4 space-y-4 text-xs">
           <div>
-            <label className="block font-medium mb-1">1. Chaîne / Preset DSP</label>
+            <label className="block font-medium mb-1">{en ? '1. DSP chain / Preset' : '1. Chaîne / Preset DSP'}</label>
             <select
               value={selectedPresetId}
               onChange={(e) => setSelectedPresetId(e.target.value)}
@@ -144,18 +148,18 @@ export const BatchModal: React.FC<BatchModalProps> = ({
             >
               {presets.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
+                  {presetName(p)}
                 </option>
               ))}
             </select>
             {activePreset && (
-              <p className="mt-1 opacity-75">{activePreset.description}</p>
+              <p className="mt-1 opacity-75">{presetDescription(activePreset)}</p>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium mb-1">2. Format de sortie</label>
+              <label className="block font-medium mb-1">{en ? '2. Output format' : '2. Format de sortie'}</label>
               <select
                 value={format}
                 onChange={(e) => setFormat(e.target.value as AudioExportFormat)}
@@ -166,8 +170,8 @@ export const BatchModal: React.FC<BatchModalProps> = ({
                   color: 'var(--text-primary)',
                 }}
               >
-                <option value="flac">FLAC (sans perte)</option>
-                <option value="wav">WAV (PCM 16 bits)</option>
+                <option value="flac">{en ? 'FLAC (lossless)' : 'FLAC (sans perte)'}</option>
+                <option value="wav">{en ? 'WAV (16-bit PCM)' : 'WAV (PCM 16 bits)'}</option>
                 <option value="mp3">MP3 (192 kbps)</option>
                 <option value="ogg">OGG Vorbis (Q6)</option>
               </select>
@@ -181,7 +185,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
                 }}
               >
                 <Upload className="w-3.5 h-3.5" />
-                Ajouter des fichiers
+                {en ? 'Add files' : 'Ajouter des fichiers'}
                 <input
                   type="file"
                   multiple
@@ -201,7 +205,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
             }}
           >
             {files.length === 0 ? (
-              <p className="opacity-60 text-center py-4">Aucun fichier dans la file batch.</p>
+              <p className="opacity-60 text-center py-4">{en ? 'No files in the batch queue.' : 'Aucun fichier dans la file batch.'}</p>
             ) : (
               files.map((f, idx) => (
                 <div key={`${f.name}-${idx}`} className="flex items-center justify-between gap-2 px-2 py-1 rounded">
@@ -210,7 +214,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
                     type="button"
                     onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
                     className="opacity-70 hover:opacity-100 cursor-pointer"
-                    aria-label={`Retirer ${f.name}`}
+                    aria-label={en ? `Remove ${f.name}` : `Retirer ${f.name}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -222,7 +226,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
           {progressText && <p className="font-mono opacity-80">{progressText}</p>}
           {doneCount > 0 && (
             <p className="text-emerald-400 font-medium">
-              {doneCount} fichier(s) traité(s) et exporté(s) avec succès.
+              {en ? `${doneCount} file(s) processed and exported successfully.` : `${doneCount} fichier(s) traité(s) et exporté(s) avec succès.`}
             </p>
           )}
           {errorMsg && <p className="text-red-400">{errorMsg}</p>}
@@ -242,7 +246,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
               color: 'var(--text-secondary)',
             }}
           >
-            Fermer
+            {en ? 'Close' : 'Fermer'}
           </button>
           <button
             type="button"
@@ -257,12 +261,12 @@ export const BatchModal: React.FC<BatchModalProps> = ({
             {processing ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Traitement...
+                {en ? 'Processing...' : 'Traitement...'}
               </>
             ) : (
               <>
                 <Play className="w-3.5 h-3.5" />
-                Lancer le lot ({files.length})
+                {en ? `Run batch (${files.length})` : `Lancer le lot (${files.length})`}
               </>
             )}
           </button>

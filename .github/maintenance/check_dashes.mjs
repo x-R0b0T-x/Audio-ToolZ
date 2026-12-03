@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 const DASH='\u2014';
 const files=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean)
   .filter(p=>/\.(?:[cm]?js|tsx?|css|html|json|rs|toml|md|ya?ml|py)$/i.test(p))
@@ -9,6 +9,7 @@ const files=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').
   .filter(p=>p!=='.github/maintenance/check_dashes.mjs');
 const hits=[];
 for(const path of files){
+  if(!existsSync(path))continue;
   const lines=readFileSync(path,'utf8').split(/\r?\n/);
   lines.forEach((line,i)=>{if(line.includes(DASH))hits.push({path,line:i+1,text:line.trim().slice(0,160)});});
 }

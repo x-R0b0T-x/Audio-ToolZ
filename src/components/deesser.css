@@ -1,0 +1,417 @@
+/* Z-Deesser : De-esseur split-band inspire de Techivation T-De-Esser 2 */
+.zonyx-advanced.zonyx-deesser {
+  width: min(850px, calc(100vw - 32px));
+  height: min(615px, calc(100vh - 32px));
+  background: linear-gradient(180deg, #1a1126 0%, #140d1e 100%);
+}
+
+.zonyx-deesser > header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 8px 12px;
+  background: #1b1228;
+}
+
+.zonyx-deesser > header > h2 {
+  grid-column: 2;
+  justify-self: center;
+  margin: 0;
+  padding: 3px 16px 4px;
+  border-radius: 11px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  background: linear-gradient(#1b1228, #1b1228) padding-box,
+    linear-gradient(90deg, #b34dff 0%, #39ff14 52%, #b34dff 100%) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 0 12px rgba(179, 77, 255, 0.45), 0 0 14px rgba(57, 255, 20, 0.35);
+}
+
+.zonyx-deesser > header > .zonyx-effect-header-actions {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.zonyx-deesser > main {
+  padding: 10px 14px;
+  gap: 8px;
+  overflow: auto;
+}
+
+.zonyx-de-root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.zonyx-de-monitor-box {
+  position: relative;
+  flex: 1 1 275px;
+  min-height: 250px;
+  border: 1px solid #43325c;
+  border-radius: 6px;
+  background: #0d0815;
+  overflow: hidden;
+}
+
+.zonyx-de-monitor-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.zonyx-de-audition-banner {
+  position: absolute;
+  bottom: 28px;
+  left: 50px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid #ff9d2e;
+  background: rgba(24, 14, 36, 0.94);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.zonyx-de-hero {
+  display: grid;
+  grid-template-columns: minmax(215px, 1fr) minmax(162px, 0.72fr) minmax(242px, 1.08fr) 92px;
+  gap: 9px;
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.zonyx-de-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid #43325c;
+  border-radius: 6px;
+  background: #120b1d;
+  min-width: 0;
+}
+
+#root#root .zonyx-de-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #39ff14 !important;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.zonyx-de-bands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.zonyx-de-band-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 6px !important;
+  border-radius: 6px !important;
+  border: 1px solid #594474 !important;
+  background: #191124 !important;
+  color: #fff !important;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.zonyx-de-band-btn strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.zonyx-de-band-btn small {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: #dfd4f5;
+  opacity: 0.95;
+}
+
+.zonyx-de-band-btn:hover,
+.zonyx-de-band-btn:focus-visible {
+  border-color: #39ff14 !important;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.55);
+  outline: none;
+}
+
+.zonyx-de-band-btn[aria-pressed='true'] {
+  border-color: #39ff14 !important;
+  background: rgba(57, 255, 20, 0.14) !important;
+  box-shadow: inset 0 0 6px rgba(57, 255, 20, 0.3), 0 0 10px rgba(57, 255, 20, 0.45);
+}
+
+.zonyx-de-listen-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.zonyx-de-listen-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.zonyx-de-listen-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 4px !important;
+  border-radius: 6px !important;
+  border: 1px solid #594474 !important;
+  background: #191124 !important;
+  color: #fff !important;
+  font-size: 12.5px !important;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.zonyx-de-listen-btn:hover,
+.zonyx-de-listen-btn:focus-visible {
+  border-color: #39ff14 !important;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.5);
+  outline: none;
+}
+
+.zonyx-de-listen-btn[aria-pressed='true'] {
+  border-color: #b34dff !important;
+  background: rgba(179, 77, 255, 0.22) !important;
+  box-shadow: inset 0 0 6px rgba(179, 77, 255, 0.35), 0 0 10px rgba(179, 77, 255, 0.5);
+}
+
+.zonyx-de-listen-btn.is-audition[aria-pressed='true'] {
+  border-color: #ff9d2e !important;
+  background: rgba(255, 157, 46, 0.2) !important;
+  box-shadow: inset 0 0 6px rgba(255, 157, 46, 0.35), 0 0 10px rgba(255, 157, 46, 0.5);
+}
+
+/* Central Processing dial: dial cap stays unlit, only green & punchy red contours bloom */
+.zonyx-de-center {
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px;
+}
+
+.zonyx-de-dial-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+}
+
+#root#root .zonyx-de-dial {
+  width: 122px;
+  height: 122px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  cursor: ns-resize;
+  outline: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border-radius: 50% !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#root#root .zonyx-de-dial:is(:hover, :focus, :focus-visible, :active, .is-active) {
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  filter: none !important;
+}
+
+.zonyx-de-dial svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.zonyx-de-dial-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.zonyx-de-thresh-tag {
+  padding: 2px 9px;
+  border-radius: 5px;
+  border: 1px solid #4c3866;
+  background: #191124;
+  color: #f3ecff;
+  text-align: center;
+}
+
+/* Card 3: Dedicated Shaping knobs */
+.zonyx-de-shaping {
+  justify-content: space-between;
+}
+
+.zonyx-de-knobs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  flex: 1;
+}
+
+.zonyx-de-knob-slot {
+  --zonyx-control-color: #39ff14;
+}
+
+.zonyx-de-knob-slot.is-violet {
+  --zonyx-control-color: #b34dff;
+}
+
+.zonyx-deesser .zonyx-parameter.compact {
+  gap: 8px;
+}
+
+.zonyx-deesser .zonyx-parameter.compact > span:first-child {
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f6f0ff;
+  margin-bottom: 6px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.zonyx-deesser .zonyx-parameter.compact > button {
+  width: 52px;
+  height: 52px;
+}
+
+.zonyx-deesser .zonyx-parameter.compact .zonyx-value-entry {
+  min-width: 0;
+  min-height: 20px;
+  margin-top: 2px;
+}
+
+.zonyx-deesser .zonyx-parameter.compact .zonyx-value-entry output {
+  min-width: 0;
+  padding: 1px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Card 4: Dedicated ultra-reactive GR meter compartment */
+.zonyx-de-gr-card {
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 8px;
+  gap: 8px;
+}
+
+.zonyx-de-gr-meter {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-height: 104px;
+}
+
+.zonyx-de-gr-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 22px;
+  text-align: center;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: #dfd4f5;
+  opacity: 0.94;
+  user-select: none;
+}
+
+.zonyx-de-gr-track {
+  position: relative;
+  width: 14px;
+  border-radius: 7px;
+  border: 1px solid #53426d;
+  background: #0d0815;
+  overflow: hidden;
+}
+
+.zonyx-de-gr-tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+
+/* Exact same punchy vivid red (#ff1a2e) strictly on the active treated GR bar (zero transition lag) */
+.zonyx-de-gr-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, #ff3b4d 0%, #ff1a2e 45%, #e6001a 100%);
+  box-shadow: 0 0 10px #ff1a2e, 0 0 16px rgba(255, 26, 46, 0.85);
+  border-radius: 0 0 6px 6px;
+  will-change: height;
+}
+
+/* Subtle peak-hold hairline inside the neutral track for brief sibilant spikes */
+.zonyx-de-gr-peak {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  height: 2px;
+  background: #ff99a4;
+  box-shadow: 0 0 6px #ff1a2e;
+  border-radius: 1px;
+  pointer-events: none;
+  will-change: top, opacity;
+}
+
+.zonyx-de-gr-val {
+  width: 100%;
+  text-align: center;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f3ecff;
+  white-space: nowrap;
+}
+
+@media (max-width: 750px) {
+  .zonyx-de-hero {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,6 @@
 import {WelcomeArtwork} from './WelcomeArtwork';
 import React, { useCallback, useEffect, useRef } from 'react';
-import { FileAudio, FolderOpen, Mic, Plus, X } from 'lucide-react';
+import { FileAudio, Plus, X } from 'lucide-react';
 import { findTrackAtSample } from '../audio/cueSheet';
 import { computeWaveformPeaks, formatTimecode } from '../audio/dsp';
 import type { AudioDocument, AudioSelection } from '../audio/types';
@@ -10,6 +10,7 @@ import { useWaveformInteractions } from '../utils/useWaveformInteractions';
 import {useOverviewNavigation} from '../utils/useOverviewNavigation';
 import { drawShadedBar, makeShadeTable, zoomBlend } from '../utils/waveformShading';
 import { refinedBpmInfo } from '../utils/refinedBpm';
+import { useI18n } from '../i18n';
 
 export type SelectionChangeReason =
   | 'new'
@@ -64,10 +65,12 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
   onSelectionChange,
   onSelectionCommit,
   onViewRangeChange,
-  onOpenFile,
   onNewEmpty,
-  onStartRecord,
 }) => {
+  const { lang } = useI18n();
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const en = lang === 'en';
   const activeDoc = documents.find((d) => d.id === activeDocId) ?? null;
 
   const overviewCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -99,12 +102,53 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
 
   const overviewRangeRef=useOverviewNavigation({canvas:overviewCanvasRef,doc:activeDoc,isRecording,isLooping,onViewRangeChange});
 
-  const readCssVar = (name: string, fallback: string): string => {
-    if (typeof window === 'undefined') return fallback;
-    const val = getComputedStyle(document.documentElement)
-      .getPropertyValue(name)
-      .trim();
-    return val || fallback;
+  const themeCacheRef = useRef({
+    key: '',
+    lastMs: -Infinity,
+    bg: '#13151c',
+    grid: 'rgba(127, 135, 166, 0.16)',
+    waveL: '#bd93f9',
+    waveR: '#45f882',
+    selBg: 'rgba(189, 147, 249, 0.20)',
+    selBorder: '#8be9fd',
+    playheadColor: '#f8f8f2',
+    borderSubtle: '#35394b',
+    surfaceBg: '#1f222d',
+    recordColor: '#fb4d6d',
+  });
+  const mainStaticCacheRef = useRef<{
+    canvas: HTMLCanvasElement | null;
+    key: string;
+    channelsRef: Float32Array[] | null;
+  }>({ canvas: null, key: '', channelsRef: null });
+  const overviewStaticCacheRef = useRef<{
+    canvas: HTMLCanvasElement | null;
+    key: string;
+    channelsRef: Float32Array[] | null;
+  }>({ canvas: null, key: '', channelsRef: null });
+
+  const readThemeColors = () => {
+    const tc = themeCacheRef.current;
+    if (typeof window === 'undefined') return tc;
+    const now = performance.now();
+    const root = document.documentElement;
+    const key = `${root.getAttribute('data-theme') ?? ''}|${root.className}`;
+    if (key === tc.key && now - tc.lastMs < 1000) return tc;
+    const style = getComputedStyle(root);
+    const get = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
+    tc.bg = get('--wave-bg', '#13151c');
+    tc.grid = get('--wave-grid', 'rgba(127, 135, 166, 0.16)');
+    tc.waveL = get('--wave-left', '#bd93f9');
+    tc.waveR = get('--wave-right', '#45f882');
+    tc.selBg = get('--wave-selection', 'rgba(189, 147, 249, 0.20)');
+    tc.selBorder = get('--wave-selection-border', '#8be9fd');
+    tc.playheadColor = get('--playhead', '#f8f8f2');
+    tc.borderSubtle = get('--border-subtle', '#35394b');
+    tc.surfaceBg = get('--bg-surface', '#1f222d');
+    tc.recordColor = get('--record-color', '#fb4d6d');
+    tc.key = key;
+    tc.lastMs = now;
+    return tc;
   };
 
   const drawAll = useCallback(() => {
@@ -112,16 +156,20 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
     const overviewCanvas = overviewCanvasRef.current;
     if (!mainCanvas || !activeDoc) return;
 
-    const bg = readCssVar('--wave-bg', '#13151c');
-    const grid = readCssVar('--wave-grid', 'rgba(127, 135, 166, 0.16)');
-    const waveL = readCssVar('--wave-left', '#bd93f9');
-    const waveR = readCssVar('--wave-right', '#45f882');
-    const selBg = readCssVar('--wave-selection', 'rgba(189, 147, 249, 0.20)');
-    const selBorder = readCssVar('--wave-selection-border', '#8be9fd');
-    const playheadColor = readCssVar('--playhead', '#f8f8f2');
+    const theme = readThemeColors();
+    const {
+      bg,
+      grid,
+      waveL,
+      waveR,
+      selBg,
+      selBorder,
+      playheadColor,
+      borderSubtle,
+      surfaceBg,
+      recordColor,
+    } = theme;
     const textMuted = '#ffffff';
-    const borderSubtle = readCssVar('--border-subtle', '#35394b');
-    const surfaceBg = readCssVar('--bg-surface', '#1f222d');
 
     const total = activeDoc.channels[0]?.length ?? 0;
     const dpr = window.devicePixelRatio || 1;
@@ -130,19 +178,15 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
     // 1. Main Waveform Canvas (with Time Ruler at the BOTTOM)
     const rect = mainCanvas.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
-      if (
-        mainCanvas.width !== Math.round(rect.width * dpr) ||
-        mainCanvas.height !== Math.round(rect.height * dpr)
-      ) {
-        mainCanvas.width = Math.round(rect.width * dpr);
-        mainCanvas.height = Math.round(rect.height * dpr);
+      const pw = Math.round(rect.width * dpr);
+      const ph = Math.round(rect.height * dpr);
+      if (mainCanvas.width !== pw || mainCanvas.height !== ph) {
+        mainCanvas.width = pw;
+        mainCanvas.height = ph;
       }
 
-      const ctx = mainCanvas.getContext('2d');
-      if (ctx) {
-        ctx.save();
-        ctx.scale(dpr, dpr);
-
+      const mainCtx = mainCanvas.getContext('2d');
+      if (mainCtx) {
         const w = rect.width;
         const h = rect.height;
         const rulerHeight = 24;
@@ -150,26 +194,26 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
         const plotH = Math.max(1, h - rulerHeight);
         const rulerTop = plotH;
 
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
-        // Left gutter + Bottom ruler strip
-        ctx.fillStyle = surfaceBg;
-        ctx.fillRect(0, 0, leftMargin, h);
-        ctx.fillRect(0, rulerTop, w, rulerHeight);
-
-        ctx.strokeStyle = borderSubtle;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, rulerTop + 0.5);
-        ctx.lineTo(w, rulerTop + 0.5);
-        ctx.moveTo(leftMargin - 0.5, 0);
-        ctx.lineTo(leftMargin - 0.5, h);
-        ctx.stroke();
-
         if (isRecording) {
+          const ctx = mainCtx;
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = surfaceBg;
+          ctx.fillRect(0, 0, leftMargin, h);
+          ctx.fillRect(0, rulerTop, w, rulerHeight);
+          ctx.strokeStyle = borderSubtle;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, rulerTop + 0.5);
+          ctx.lineTo(w, rulerTop + 0.5);
+          ctx.moveTo(leftMargin - 0.5, 0);
+          ctx.lineTo(leftMargin - 0.5, h);
+          ctx.stroke();
+
           const rec = getRecordingPreview();
-          ctx.fillStyle = readCssVar('--record-color', '#fb4d6d');
+          ctx.fillStyle = recordColor;
           ctx.font = '11px "JetBrains Mono", monospace';
           ctx.fillText('REC', 12, 18);
 
@@ -187,7 +231,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
               rec.length,
               Math.floor(plotW)
             );
-            ctx.fillStyle = readCssVar('--record-color', '#fb4d6d');
+            ctx.fillStyle = recordColor;
             for (let i = 0; i < peaks.length; i++) {
               const yTop = mid - peaks[i].max * (plotH * 0.44);
               const yBot = mid - peaks[i].min * (plotH * 0.44);
@@ -200,438 +244,555 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           const viewEnd = Math.max(viewStart + 1, activeDoc.viewEndSample);
           const viewLen = viewEnd - viewStart;
           const sr = activeDoc.sampleRate;
+          const bpmKey = activeDoc.showBeatGrid
+            ? `${activeDoc.bpmInfo?.bpm ?? 0}:${activeDoc.bpmInfo?.beatSamples.length ?? 0}:${activeDoc.bpmInfo?.kickSamples.length ?? 0}`
+            : 'off';
+          const mainCacheKey = [
+            pw,
+            ph,
+            dpr,
+            bg,
+            grid,
+            waveL,
+            waveR,
+            selBg,
+            selBorder,
+            borderSubtle,
+            surfaceBg,
+            activeDoc.id,
+            total,
+            sr,
+            viewStart,
+            viewEnd,
+            activeDoc.selection.startSample,
+            activeDoc.selection.endSample,
+            enabledChannels[0] ? 1 : 0,
+            enabledChannels[1] ? 1 : 0,
+            bpmKey,
+            activeDoc.cueTracks?.length ?? 0,
+            hoverEdge ?? '',
+            hoverSnapSample ?? '',
+          ].join('|');
 
-          // Vertical time grid lines + bottom ruler timestamps
-          const viewDuration = viewLen / sr;
-          const targetTicks = Math.max(4, Math.floor(plotW / 100));
-          const rawStep = viewDuration / targetTicks;
-          const niceSteps = [
-            0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120,
-          ];
-          const stepSec =
-            niceSteps.find((s) => s >= rawStep) ?? Math.ceil(rawStep / 60) * 60;
-
-          const startSec = viewStart / sr;
-          const firstTickSec = Math.ceil(startSec / stepSec) * stepSec;
-
-          ctx.font = '11px "JetBrains Mono", monospace';
-          ctx.textBaseline = 'middle';
-          for (let sec = firstTickSec; sec <= viewEnd / sr; sec += stepSec) {
-            const x = leftMargin + ((sec * sr - viewStart) / viewLen) * plotW;
-            ctx.strokeStyle = grid;
-            ctx.beginPath();
-            ctx.moveTo(Math.round(x) + 0.5, 0);
-            ctx.lineTo(Math.round(x) + 0.5, plotH);
-            ctx.stroke();
-
-            ctx.strokeStyle = textMuted;
-            ctx.beginPath();
-            ctx.moveTo(Math.round(x) + 0.5, rulerTop);
-            ctx.lineTo(Math.round(x) + 0.5, rulerTop + 5);
-            ctx.stroke();
-
-            ctx.fillStyle = textMuted;
-            ctx.fillText(formatTimecode(sec), x + 4, rulerTop + rulerHeight / 2 + 1);
-          }
-
-          // Channel lanes with horizontal amplitude grid (0.8, 0.4, 0.0, -0.4, -0.8)
-          const numChannels = Math.min(2, activeDoc.channels.length);
-          const laneH = plotH / Math.max(1, numChannels);
-          const gridLevels = [0.8, 0.4, 0.0, -0.4, -0.8];
-
-          for (let c = 0; c < numChannels; c++) {
-            const laneTop = c * laneH;
-            const laneMid = laneTop + laneH / 2;
-            const ampScale = laneH * 0.44;
-            const isEnabled = c === 0 ? enabledChannels[0] : enabledChannels[1];
-
-            // Horizontal amplitude grid lines + Y-axis labels
-            ctx.font = '10px "JetBrains Mono", monospace';
-            ctx.textBaseline = 'middle';
-            for (const lvl of gridLevels) {
-              const gy = Math.round(laneMid - lvl * ampScale) + 0.5;
-              ctx.strokeStyle = grid;
-              ctx.setLineDash(lvl === 0 ? [3, 3] : []);
-              ctx.beginPath();
-              ctx.moveTo(leftMargin, gy);
-              ctx.lineTo(w, gy);
-              ctx.stroke();
-              ctx.setLineDash([]);
-
-              ctx.fillStyle = textMuted;
-              ctx.fillText(
-                lvl === 0 ? ' 0.0' : lvl > 0 ? ` ${lvl.toFixed(1)}` : lvl.toFixed(1),
-                20,
-                gy
-              );
+          const mCache = mainStaticCacheRef.current;
+          if (!mCache.canvas) mCache.canvas = document.createElement('canvas');
+          if (mCache.key !== mainCacheKey || mCache.channelsRef !== activeDoc.channels) {
+            if (mCache.canvas.width !== pw || mCache.canvas.height !== ph) {
+              mCache.canvas.width = pw;
+              mCache.canvas.height = ph;
             }
-
-            if (c > 0) {
-              ctx.strokeStyle = borderSubtle;
-              ctx.beginPath();
-              ctx.moveTo(0, Math.round(laneTop) + 0.5);
-              ctx.lineTo(w, Math.round(laneTop) + 0.5);
-              ctx.stroke();
-            }
-
-            // Draw waveform
-            if (total > 0) {
-              const ch = activeDoc.channels[c];
-              const color = c === 0 ? waveL : waveR;
-
+            const ctx = mCache.canvas.getContext('2d');
+            if (ctx) {
               ctx.save();
-              if (!isEnabled) {
-                ctx.globalAlpha = 0.25;
-              }
-              if (viewLen <= plotW * 2) {
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1.4;
-                ctx.beginPath();
-                const s0 = Math.max(0, Math.floor(viewStart));
-                const s1 = Math.min(total - 1, Math.ceil(viewEnd));
-                for (let s = s0; s <= s1; s++) {
-                  const x = leftMargin + ((s - viewStart) / viewLen) * plotW;
-                  const y = laneMid - ch[s] * ampScale;
-                  if (s === s0) ctx.moveTo(x, y);
-                  else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-              } else {
-                const buckets = Math.max(1, Math.floor(plotW));
-                const peaks = computeWaveformPeaks(
-                  ch,
-                  viewStart,
-                  Math.min(total, viewEnd),
-                  buckets
-                );
-                // Le degrade s'estompe progressivement quand on zoome (0 = trace uni).
-                const blend = zoomBlend(viewLen, plotW);
-                if (blend < 0.01) {
-                  ctx.fillStyle = color;
-                  for (let i = 0; i < peaks.length; i++) {
-                    const yTop = laneMid - peaks[i].max * ampScale;
-                    const yBot = laneMid - peaks[i].min * ampScale;
-                    ctx.fillRect(
-                      leftMargin + i,
-                      yTop,
-                      1,
-                      Math.max(1, yBot - yTop)
-                    );
-                  }
-                } else {
-                  const table = makeShadeTable(color, blend);
-                  for (let i = 0; i < peaks.length; i++) {
-                    const yTop = laneMid - peaks[i].max * ampScale;
-                    const yBot = laneMid - peaks[i].min * ampScale;
-                    const amp = Math.max(Math.abs(peaks[i].max), Math.abs(peaks[i].min));
-                    drawShadedBar(ctx, table, leftMargin + i, 1, yTop, yBot, laneMid, amp);
-                  }
-                }
-              }
-              ctx.restore();
-            }
-          }
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-          // BPM : lignes blanches discretes a chaque temps + reperes verts des kicks
-          const bpmInfo = refinedBpmInfo(activeDoc);
-          if (
-            total > 0 &&
-            activeDoc.showBeatGrid &&
-            bpmInfo &&
-            bpmInfo.beatSamples.length > 0
-          ) {
-            const { beatSamples, kickSamples } = bpmInfo;
-            const pxPerBeat =
-              beatSamples.length >= 2
-                ? ((beatSamples[1] - beatSamples[0]) / viewLen) * plotW
-                : plotW;
-            const downbeatsOnly = pxPerBeat < 7;
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, w, h);
 
-            const marks: { x: number; sample: number; isDownbeat: boolean; measure: number }[] = [];
-            for (let b = 0; b < beatSamples.length; b++) {
-              const isDownbeat = b % 4 === 0;
-              if (downbeatsOnly && !isDownbeat) continue;
-              const markerSample = kickSamples[b] ?? beatSamples[b];
-              if (markerSample < viewStart || markerSample > viewEnd) continue;
-              marks.push({
-                x: Math.round(leftMargin + ((markerSample - viewStart) / viewLen) * plotW) + 0.5,
-                sample: markerSample,
-                isDownbeat,
-                measure: Math.floor(b / 4) + 1,
-              });
-            }
+              // Left gutter + Bottom ruler strip
+              ctx.fillStyle = surfaceBg;
+              ctx.fillRect(0, 0, leftMargin, h);
+              ctx.fillRect(0, rulerTop, w, rulerHeight);
 
-            ctx.save();
-
-            // Lignes blanches discretes (environ 10 %) sur toute la hauteur
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            for (const m of marks) {
-              ctx.moveTo(m.x, 0);
-              ctx.lineTo(m.x, plotH);
-            }
-            ctx.stroke();
-
-            // Repere aimante : fin trait pointille seulement pendant le survol
-            for (const m of marks) {
-              if (hoverSnapSample !== m.sample) continue;
-              ctx.strokeStyle = 'rgba(248, 248, 242, 0.28)';
+              ctx.strokeStyle = borderSubtle;
               ctx.lineWidth = 1;
-              ctx.setLineDash([3, 3]);
               ctx.beginPath();
-              ctx.moveTo(m.x, 0);
-              ctx.lineTo(m.x, plotH);
+              ctx.moveTo(0, rulerTop + 0.5);
+              ctx.lineTo(w, rulerTop + 0.5);
+              ctx.moveTo(leftMargin - 0.5, 0);
+              ctx.lineTo(leftMargin - 0.5, h);
               ctx.stroke();
-              ctx.setLineDash([]);
-            }
 
-            // Triangles verts : en haut pointe vers le bas, en bas pointe vers le haut
-            const triangles = (half: number, height: number, x: number) => {
-              ctx.beginPath();
-              ctx.moveTo(x - half, 0);
-              ctx.lineTo(x + half, 0);
-              ctx.lineTo(x, height);
-              ctx.closePath();
-              ctx.moveTo(x - half, plotH);
-              ctx.lineTo(x + half, plotH);
-              ctx.lineTo(x, plotH - height);
-              ctx.closePath();
-              ctx.fill();
-            };
-            ctx.fillStyle = '#39ff14';
-            for (const m of marks) {
-              if (hoverSnapSample === m.sample) continue;
-              triangles(m.isDownbeat ? 5 : 4, m.isDownbeat ? 7 : 6, m.x);
-            }
-            for (const m of marks) {
-              if (hoverSnapSample !== m.sample) continue;
-              ctx.fillStyle = '#ffffff';
-              triangles(7, 9, m.x);
-            }
+              // Vertical time grid lines + bottom ruler timestamps
+              const viewDuration = viewLen / sr;
+              const targetTicks = Math.max(4, Math.floor(plotW / 100));
+              const rawStep = viewDuration / targetTicks;
+              const niceSteps = [
+                0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120,
+              ];
+              const stepSec =
+                niceSteps.find((s) => s >= rawStep) ?? Math.ceil(rawStep / 60) * 60;
 
-            // Numeros de mesure, juste a droite du repere
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '10px "JetBrains Mono", monospace';
-            ctx.textBaseline = 'top';
-            for (const m of marks) {
-              if (!m.isDownbeat) continue;
-              ctx.fillText(`${m.measure}`, m.x + 9, 1);
-            }
-            ctx.restore();
-          }
+              const startSec = viewStart / sr;
+              const firstTickSec = Math.ceil(startSec / stepSec) * stepSec;
 
-          // CUE mix track markers & titles along the waveform
-          if (
-            total > 0 &&
-            activeDoc.cueTracks &&
-            activeDoc.cueTracks.length > 0
-          ) {
-            ctx.save();
-            ctx.font = '600 10px "Inter", sans-serif';
-            ctx.textBaseline = 'top';
-            const badgeY = activeDoc.showBeatGrid ? 18 : 5;
-            let lastLabelRight = -Infinity;
-
-            for (const track of activeDoc.cueTracks) {
-              if (track.startSample < viewStart || track.startSample > viewEnd) {
-                continue;
-              }
-              const tx =
-                Math.round(
-                  leftMargin + ((track.startSample - viewStart) / viewLen) * plotW
-                ) + 0.5;
-
-              ctx.strokeStyle = 'rgba(241, 250, 140, 0.58)';
-              ctx.lineWidth = 1.2;
-              ctx.setLineDash([4, 3]);
-              ctx.beginPath();
-              ctx.moveTo(tx, 0);
-              ctx.lineTo(tx, plotH);
-              ctx.stroke();
-              ctx.setLineDash([]);
-
-              const rawLabel = `${String(track.trackNumber).padStart(2, '0')} · ${
-                track.performer ? `${track.performer} - ${track.title}` : track.title
-              }`;
-              const label =
-                rawLabel.length > 34 ? `${rawLabel.slice(0, 33)}…` : rawLabel;
-              const textW = ctx.measureText(label).width;
-              const boxW = textW + 10;
-              const boxX = Math.min(w - boxW - 4, tx + 4);
-
-              if (boxX > lastLabelRight + 6) {
-                ctx.fillStyle = 'rgba(19, 21, 28, 0.88)';
-                ctx.fillRect(boxX, badgeY, boxW, 17);
-                ctx.strokeStyle = 'rgba(241, 250, 140, 0.65)';
-                ctx.lineWidth = 1;
-                ctx.strokeRect(boxX + 0.5, badgeY + 0.5, boxW - 1, 16);
-
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(label, boxX + 5, badgeY + 3.5);
-                lastLabelRight = boxX + boxW;
-              }
-            }
-            ctx.restore();
-          }
-
-          // Selection overlay, darkened unselected regions & cursor
-          if (total > 0) {
-            const selStart = activeDoc.selection.startSample;
-            const selEnd = activeDoc.selection.endSample;
-
-            if (selEnd > selStart) {
-              const rawX0 = leftMargin + ((selStart - viewStart) / viewLen) * plotW;
-              const rawX1 = leftMargin + ((selEnd - viewStart) / viewLen) * plotW;
-              const cx0 = Math.max(leftMargin, Math.min(w, rawX0));
-              const cx1 = Math.max(leftMargin, Math.min(w, rawX1));
-
-              // Darken unselected regions (left and right of the active selection)
-              ctx.fillStyle = 'rgba(6, 8, 13, 0.60)';
-              if (cx0 > leftMargin) {
-                ctx.fillRect(leftMargin, 0, cx0 - leftMargin, plotH);
-              }
-              if (cx1 < w) {
-                ctx.fillRect(cx1, 0, w - cx1, plotH);
-              }
-
-              if (cx1 > cx0) {
-                ctx.fillStyle = selBg;
-                ctx.fillRect(cx0, 0, cx1 - cx0, plotH);
-              }
-
-              // Full-height directly draggable vertical selection lines
-              const drawBoundaryLine = (lx: number, isHovered: boolean) => {
-                if (isHovered) {
-                  ctx.fillStyle = 'rgba(248, 248, 242, 0.22)';
-                  ctx.fillRect(lx - 3, 0, 6, plotH);
-                }
-                ctx.strokeStyle = isHovered ? '#ffffff' : selBorder;
-                ctx.lineWidth = isHovered ? 2.6 : 1.8;
+              ctx.font = '11px "JetBrains Mono", monospace';
+              ctx.textBaseline = 'middle';
+              for (let sec = firstTickSec; sec <= viewEnd / sr; sec += stepSec) {
+                const x = leftMargin + ((sec * sr - viewStart) / viewLen) * plotW;
+                ctx.strokeStyle = grid;
                 ctx.beginPath();
-                ctx.moveTo(lx, 0);
-                ctx.lineTo(lx, plotH);
+                ctx.moveTo(Math.round(x) + 0.5, 0);
+                ctx.lineTo(Math.round(x) + 0.5, plotH);
                 ctx.stroke();
 
-                const midY = plotH / 2;
-                ctx.fillStyle = isHovered ? '#ffffff' : selBorder;
-                ctx.fillRect(lx - 1.5, midY - 12, 3, 24);
-              };
-
-              if (rawX0 >= leftMargin && rawX0 <= w) {
-                drawBoundaryLine(rawX0, hoverEdge === 'start');
-              }
-              if (rawX1 >= leftMargin && rawX1 <= w) {
-                drawBoundaryLine(rawX1, hoverEdge === 'end');
-              }
-            } else {
-              const cx = leftMargin + ((selStart - viewStart) / viewLen) * plotW;
-              if (cx >= leftMargin && cx <= w) {
-                ctx.strokeStyle = selBorder;
-                ctx.lineWidth = 1.5;
-                ctx.setLineDash([4, 3]);
+                ctx.strokeStyle = textMuted;
                 ctx.beginPath();
-                ctx.moveTo(cx, 0);
-                ctx.lineTo(cx, plotH);
+                ctx.moveTo(Math.round(x) + 0.5, rulerTop);
+                ctx.lineTo(Math.round(x) + 0.5, rulerTop + 5);
                 ctx.stroke();
-                ctx.setLineDash([]);
 
-                // Studio triangle marker on channel divider
-                if (numChannels === 2) {
-                  ctx.fillStyle = selBorder;
+                ctx.fillStyle = textMuted;
+                ctx.fillText(formatTimecode(sec), x + 4, rulerTop + rulerHeight / 2 + 1);
+              }
+
+              // Channel lanes with horizontal amplitude grid (0.8, 0.4, 0.0, -0.4, -0.8)
+              const numChannels = Math.min(2, activeDoc.channels.length);
+              const laneH = plotH / Math.max(1, numChannels);
+              const gridLevels = [0.8, 0.4, 0.0, -0.4, -0.8];
+
+              for (let c = 0; c < numChannels; c++) {
+                const laneTop = c * laneH;
+                const laneMid = laneTop + laneH / 2;
+                const ampScale = laneH * 0.44;
+                const isEnabled = c === 0 ? enabledChannels[0] : enabledChannels[1];
+
+                // Horizontal amplitude grid lines + Y-axis labels
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textBaseline = 'middle';
+                for (const lvl of gridLevels) {
+                  const gy = Math.round(laneMid - lvl * ampScale) + 0.5;
+                  ctx.strokeStyle = grid;
+                  ctx.setLineDash(lvl === 0 ? [3, 3] : []);
                   ctx.beginPath();
-                  ctx.moveTo(cx, laneH - 5);
-                  ctx.lineTo(cx + 8, laneH);
-                  ctx.lineTo(cx, laneH + 5);
+                  ctx.moveTo(leftMargin, gy);
+                  ctx.lineTo(w, gy);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+
+                  ctx.fillStyle = textMuted;
+                  ctx.fillText(
+                    lvl === 0 ? ' 0.0' : lvl > 0 ? ` ${lvl.toFixed(1)}` : lvl.toFixed(1),
+                    20,
+                    gy
+                  );
+                }
+
+                if (c > 0) {
+                  ctx.strokeStyle = borderSubtle;
+                  ctx.beginPath();
+                  ctx.moveTo(0, Math.round(laneTop) + 0.5);
+                  ctx.lineTo(w, Math.round(laneTop) + 0.5);
+                  ctx.stroke();
+                }
+
+                // Draw static waveform
+                if (total > 0) {
+                  const ch = activeDoc.channels[c];
+                  const color = c === 0 ? waveL : waveR;
+
+                  ctx.save();
+                  if (!isEnabled) {
+                    ctx.globalAlpha = 0.25;
+                  }
+                  if (viewLen <= plotW * 2) {
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    const s0 = Math.max(0, Math.floor(viewStart));
+                    const s1 = Math.min(total - 1, Math.ceil(viewEnd));
+                    for (let s = s0; s <= s1; s++) {
+                      const x = leftMargin + ((s - viewStart) / viewLen) * plotW;
+                      const y = laneMid - ch[s] * ampScale;
+                      if (s === s0) ctx.moveTo(x, y);
+                      else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                  } else {
+                    const buckets = Math.max(1, Math.floor(plotW));
+                    const peaks = computeWaveformPeaks(
+                      ch,
+                      viewStart,
+                      Math.min(total, viewEnd),
+                      buckets
+                    );
+                    // Le degrade s'estompe progressivement quand on zoome (0 = trace uni).
+                    const blend = zoomBlend(viewLen, plotW);
+                    if (blend < 0.01) {
+                      ctx.fillStyle = color;
+                      for (let i = 0; i < peaks.length; i++) {
+                        const yTop = laneMid - peaks[i].max * ampScale;
+                        const yBot = laneMid - peaks[i].min * ampScale;
+                        const x = leftMargin + i;
+                        ctx.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
+                      }
+                    } else {
+                      const table = makeShadeTable(color, blend);
+                      for (let i = 0; i < peaks.length; i++) {
+                        const x = leftMargin + i;
+                        const yTop = laneMid - peaks[i].max * ampScale;
+                        const yBot = laneMid - peaks[i].min * ampScale;
+                        const amp = Math.min(1, Math.max(Math.abs(peaks[i].max), Math.abs(peaks[i].min)));
+                        drawShadedBar(ctx, table, x, 1, yTop, yBot, laneMid, amp);
+                      }
+                    }
+                  }
+                  ctx.restore();
+                }
+              }
+
+              // BPM : lignes blanches discretes a chaque temps + reperes verts des kicks
+              const bpmInfo = refinedBpmInfo(activeDoc);
+              if (
+                total > 0 &&
+                activeDoc.showBeatGrid &&
+                bpmInfo &&
+                bpmInfo.beatSamples.length > 0
+              ) {
+                const { beatSamples, kickSamples } = bpmInfo;
+                const pxPerBeat =
+                  beatSamples.length >= 2
+                    ? ((beatSamples[1] - beatSamples[0]) / viewLen) * plotW
+                    : plotW;
+                const downbeatsOnly = pxPerBeat < 7;
+
+                const marks: { x: number; sample: number; isDownbeat: boolean; measure: number }[] = [];
+                for (let b = 0; b < beatSamples.length; b++) {
+                  const isDownbeat = b % 4 === 0;
+                  if (downbeatsOnly && !isDownbeat) continue;
+                  const markerSample = kickSamples[b] ?? beatSamples[b];
+                  if (markerSample < viewStart || markerSample > viewEnd) continue;
+                  marks.push({
+                    x: Math.round(leftMargin + ((markerSample - viewStart) / viewLen) * plotW) + 0.5,
+                    sample: markerSample,
+                    isDownbeat,
+                    measure: Math.floor(b / 4) + 1,
+                  });
+                }
+
+                ctx.save();
+
+                // Lignes blanches discretes (environ 10 %) sur toute la hauteur
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (const m of marks) {
+                  ctx.moveTo(m.x, 0);
+                  ctx.lineTo(m.x, plotH);
+                }
+                ctx.stroke();
+
+                // Repere aimante : fin trait pointille seulement pendant le survol
+                for (const m of marks) {
+                  if (hoverSnapSample !== m.sample) continue;
+                  ctx.strokeStyle = 'rgba(248, 248, 242, 0.28)';
+                  ctx.lineWidth = 1;
+                  ctx.setLineDash([3, 3]);
+                  ctx.beginPath();
+                  ctx.moveTo(m.x, 0);
+                  ctx.lineTo(m.x, plotH);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                }
+
+                // Triangles verts : en haut pointe vers le bas, en bas pointe vers le haut
+                const triangles = (half: number, height: number, x: number) => {
+                  ctx.beginPath();
+                  ctx.moveTo(x - half, 0);
+                  ctx.lineTo(x + half, 0);
+                  ctx.lineTo(x, height);
+                  ctx.closePath();
+                  ctx.moveTo(x - half, plotH);
+                  ctx.lineTo(x + half, plotH);
+                  ctx.lineTo(x, plotH - height);
                   ctx.closePath();
                   ctx.fill();
+                };
+                ctx.fillStyle = '#39ff14';
+                for (const m of marks) {
+                  if (hoverSnapSample === m.sample) continue;
+                  triangles(m.isDownbeat ? 5 : 4, m.isDownbeat ? 7 : 6, m.x);
+                }
+                for (const m of marks) {
+                  if (hoverSnapSample !== m.sample) continue;
+                  ctx.fillStyle = '#ffffff';
+                  triangles(7, 9, m.x);
+                }
+
+                // Numeros de mesure, juste a droite du repere
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textBaseline = 'top';
+                for (const m of marks) {
+                  if (!m.isDownbeat) continue;
+                  ctx.fillText(`${m.measure}`, m.x + 9, 1);
+                }
+                ctx.restore();
+              }
+
+              // CUE mix track markers & titles along the waveform
+              if (
+                total > 0 &&
+                activeDoc.cueTracks &&
+                activeDoc.cueTracks.length > 0
+              ) {
+                ctx.save();
+                ctx.font = '600 10px "Inter", sans-serif';
+                ctx.textBaseline = 'top';
+                const badgeY = activeDoc.showBeatGrid ? 18 : 5;
+                let lastLabelRight = -Infinity;
+
+                for (const track of activeDoc.cueTracks) {
+                  if (track.startSample < viewStart || track.startSample > viewEnd) {
+                    continue;
+                  }
+                  const tx =
+                    Math.round(
+                      leftMargin + ((track.startSample - viewStart) / viewLen) * plotW
+                    ) + 0.5;
+
+                  ctx.strokeStyle = 'rgba(241, 250, 140, 0.58)';
+                  ctx.lineWidth = 1.2;
+                  ctx.setLineDash([4, 3]);
+                  ctx.beginPath();
+                  ctx.moveTo(tx, 0);
+                  ctx.lineTo(tx, plotH);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+
+                  const rawLabel = `${String(track.trackNumber).padStart(2, '0')} · ${
+                    track.performer ? `${track.performer} - ${track.title}` : track.title
+                  }`;
+                  const label =
+                    rawLabel.length > 34 ? `${rawLabel.slice(0, 33)}…` : rawLabel;
+                  const textW = ctx.measureText(label).width;
+                  const boxW = textW + 10;
+                  const boxX = Math.min(w - boxW - 4, tx + 4);
+
+                  if (boxX > lastLabelRight + 6) {
+                    ctx.fillStyle = 'rgba(19, 21, 28, 0.88)';
+                    ctx.fillRect(boxX, badgeY, boxW, 17);
+                    ctx.strokeStyle = 'rgba(241, 250, 140, 0.65)';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(boxX + 0.5, badgeY + 0.5, boxW - 1, 16);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(label, boxX + 5, badgeY + 3.5);
+                    lastLabelRight = boxX + boxW;
+                  }
+                }
+                ctx.restore();
+              }
+
+              // Selection overlay, darkened unselected regions & cursor
+              if (total > 0) {
+                const selStart = activeDoc.selection.startSample;
+                const selEnd = activeDoc.selection.endSample;
+
+                if (selEnd > selStart) {
+                  const rawX0 = leftMargin + ((selStart - viewStart) / viewLen) * plotW;
+                  const rawX1 = leftMargin + ((selEnd - viewStart) / viewLen) * plotW;
+                  const cx0 = Math.max(leftMargin, Math.min(w, rawX0));
+                  const cx1 = Math.max(leftMargin, Math.min(w, rawX1));
+
+                  // Darken unselected regions (left and right of the active selection)
+                  ctx.fillStyle = 'rgba(6, 8, 13, 0.60)';
+                  if (cx0 > leftMargin) {
+                    ctx.fillRect(leftMargin, 0, cx0 - leftMargin, plotH);
+                  }
+                  if (cx1 < w) {
+                    ctx.fillRect(cx1, 0, w - cx1, plotH);
+                  }
+
+                  if (cx1 > cx0) {
+                    ctx.fillStyle = selBg;
+                    ctx.fillRect(cx0, 0, cx1 - cx0, plotH);
+                  }
+
+                  // Full-height directly draggable vertical selection lines (always green, never turning white)
+                  const drawBoundaryLine = (lx: number, isHovered: boolean) => {
+                    if (isHovered) {
+                      ctx.fillStyle = 'rgba(57, 255, 20, 0.18)';
+                      ctx.fillRect(lx - 3, 0, 6, plotH);
+                    }
+                    ctx.strokeStyle = selBorder;
+                    ctx.lineWidth = isHovered ? 2.6 : 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(lx, 0);
+                    ctx.lineTo(lx, plotH);
+                    ctx.stroke();
+
+                    const midY = plotH / 2;
+                    ctx.fillStyle = selBorder;
+                    ctx.fillRect(lx - 1.5, midY - 12, 3, 24);
+                  };
+
+                  if (rawX0 >= leftMargin && rawX0 <= w) {
+                    drawBoundaryLine(rawX0, hoverEdge === 'start');
+                  }
+                  if (rawX1 >= leftMargin && rawX1 <= w) {
+                    drawBoundaryLine(rawX1, hoverEdge === 'end');
+                  }
+                } else {
+                  const cx = leftMargin + ((selStart - viewStart) / viewLen) * plotW;
+                  if (cx >= leftMargin && cx <= w) {
+                    ctx.strokeStyle = selBorder;
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, 0);
+                    ctx.lineTo(cx, plotH);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Studio triangle marker on channel divider
+                    if (numChannels === 2) {
+                      ctx.fillStyle = selBorder;
+                      ctx.beginPath();
+                      ctx.moveTo(cx, laneH - 5);
+                      ctx.lineTo(cx + 8, laneH);
+                      ctx.lineTo(cx, laneH + 5);
+                      ctx.closePath();
+                      ctx.fill();
+                    }
+                  }
                 }
               }
-            }
 
-            // Live playhead
-            if (isPlaying) {
-              const playSample = getPlayheadSample();
-              const px = leftMargin + ((playSample - viewStart) / viewLen) * plotW;
-              if (px >= leftMargin && px <= w) {
-                ctx.strokeStyle = playheadColor;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(px, 0);
-                ctx.lineTo(px, h);
-                ctx.stroke();
-
-                ctx.fillStyle = playheadColor;
-                ctx.beginPath();
-                ctx.moveTo(px - 5, rulerTop);
-                ctx.lineTo(px + 5, rulerTop);
-                ctx.lineTo(px, rulerTop + 7);
-                ctx.closePath();
-                ctx.fill();
-              }
+              ctx.restore();
             }
+            mCache.key = mainCacheKey;
+            mCache.channelsRef = activeDoc.channels;
+          }
+
+          // Blit cached static waveform bitmap in a single GPU copy, then paint ONLY the 60fps playhead
+          mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+          mainCtx.drawImage(mCache.canvas, 0, 0);
+
+          if (isPlaying && total > 0) {
+            mainCtx.save();
+            mainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const playSample = getPlayheadSample();
+            const px = leftMargin + ((playSample - viewStart) / viewLen) * plotW;
+            if (px >= leftMargin && px <= w) {
+              mainCtx.strokeStyle = playheadColor;
+              mainCtx.lineWidth = 2;
+              mainCtx.beginPath();
+              mainCtx.moveTo(px, 0);
+              mainCtx.lineTo(px, h);
+              mainCtx.stroke();
+
+              mainCtx.fillStyle = playheadColor;
+              mainCtx.beginPath();
+              mainCtx.moveTo(px - 5, rulerTop);
+              mainCtx.lineTo(px + 5, rulerTop);
+              mainCtx.lineTo(px, rulerTop + 7);
+              mainCtx.closePath();
+              mainCtx.fill();
+            }
+            mainCtx.restore();
           }
         }
-
-        ctx.restore();
       }
     }
 
-    // Overview: keep the existing thin strip, with independent stereo lanes.
+    // Overview: cached static strip blitted at 60fps with live playhead overlay.
     if (overviewCanvas) {
       const r = overviewCanvas.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
-        if (overviewCanvas.width !== Math.round(r.width * dpr) || overviewCanvas.height !== Math.round(r.height * dpr)) {
-          overviewCanvas.width = Math.round(r.width * dpr); overviewCanvas.height = Math.round(r.height * dpr);
+        const pw = Math.round(r.width * dpr);
+        const ph = Math.round(r.height * dpr);
+        if (overviewCanvas.width !== pw || overviewCanvas.height !== ph) {
+          overviewCanvas.width = pw;
+          overviewCanvas.height = ph;
         }
-        const ctx = overviewCanvas.getContext('2d');
-        if (ctx) {
-          ctx.save(); ctx.scale(dpr, dpr);
+        const ovCtx = overviewCanvas.getContext('2d');
+        if (ovCtx) {
           const w = r.width, h = r.height;
-          ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-          if (total > 0) {
-            const lanes = Math.min(2, activeDoc.channels.length), laneH = h / Math.max(1, lanes);
-            const buckets = Math.max(1, Math.min(700, Math.floor(w)));
-            for (let ch = 0; ch < lanes; ch++) {
-              const top = ch * laneH, middle = top + laneH / 2;
-              const peaks = computeWaveformPeaks(activeDoc.channels[ch], 0, total, buckets);
-              const barW = w / Math.max(1, peaks.length);
-              ctx.save(); ctx.beginPath(); ctx.rect(0, top, w, laneH); ctx.clip();
-              ctx.strokeStyle = grid; ctx.lineWidth = 1;
-              ctx.beginPath(); ctx.moveTo(0, middle + 0.5); ctx.lineTo(w, middle + 0.5); ctx.stroke();
-              ctx.fillStyle = ch === 0 ? waveL : waveR;
-              for (let i = 0; i < peaks.length; i++) {
-                const y0 = middle - peaks[i].max * laneH * 0.40;
-                const y1 = middle - peaks[i].min * laneH * 0.40;
-                ctx.fillRect(i * barW, y0, Math.max(1, barW), Math.max(1, y1 - y0));
+          const ovKey = [
+            pw,
+            ph,
+            dpr,
+            bg,
+            grid,
+            waveL,
+            waveR,
+            selBg,
+            borderSubtle,
+            activeDoc.id,
+            total,
+            activeDoc.channels.length,
+            activeDoc.selection.startSample,
+            activeDoc.selection.endSample,
+            overviewRangeRef.current[0],
+            overviewRangeRef.current[1],
+          ].join('|');
+
+          const oCache = overviewStaticCacheRef.current;
+          if (!oCache.canvas) oCache.canvas = document.createElement('canvas');
+          if (oCache.key !== ovKey || oCache.channelsRef !== activeDoc.channels) {
+            if (oCache.canvas.width !== pw || oCache.canvas.height !== ph) {
+              oCache.canvas.width = pw;
+              oCache.canvas.height = ph;
+            }
+            const ctx = oCache.canvas.getContext('2d');
+            if (ctx) {
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+              if (total > 0) {
+                const lanes = Math.min(2, activeDoc.channels.length), laneH = h / Math.max(1, lanes);
+                const buckets = Math.max(1, Math.min(700, Math.floor(w)));
+                for (let ch = 0; ch < lanes; ch++) {
+                  const top = ch * laneH, middle = top + laneH / 2;
+                  const peaks = computeWaveformPeaks(activeDoc.channels[ch], 0, total, buckets);
+                  const barW = w / Math.max(1, peaks.length);
+                  ctx.save(); ctx.beginPath(); ctx.rect(0, top, w, laneH); ctx.clip();
+                  ctx.strokeStyle = grid; ctx.lineWidth = 1;
+                  ctx.beginPath(); ctx.moveTo(0, middle + 0.5); ctx.lineTo(w, middle + 0.5); ctx.stroke();
+                  ctx.fillStyle = ch === 0 ? waveL : waveR;
+                  for (let i = 0; i < peaks.length; i++) {
+                    const y0 = middle - peaks[i].max * laneH * 0.40;
+                    const y1 = middle - peaks[i].min * laneH * 0.40;
+                    ctx.fillRect(i * barW, y0, Math.max(1, barW), Math.max(1, y1 - y0));
+                  }
+                  ctx.restore();
+                }
+                if (lanes === 2) {
+                  ctx.strokeStyle = borderSubtle;
+                  ctx.beginPath(); ctx.moveTo(0, Math.floor(laneH) + 0.5); ctx.lineTo(w, Math.floor(laneH) + 0.5); ctx.stroke();
+                }
+                if (activeDoc.selection.endSample > activeDoc.selection.startSample) {
+                  const x0 = activeDoc.selection.startSample / total * w, x1 = activeDoc.selection.endSample / total * w;
+                  ctx.fillStyle = 'rgba(6,8,13,.45)';
+                  if (x0 > 0) ctx.fillRect(0, 0, x0, h);
+                  if (x1 < w) ctx.fillRect(x1, 0, w - x1, h);
+                }
+                const vx0 = overviewRangeRef.current[0] / total * w, vx1 = overviewRangeRef.current[1] / total * w;
+                ctx.fillStyle = selBg; ctx.fillRect(vx0, 0, Math.max(3, vx1 - vx0), h);
+                ctx.strokeStyle = '#39ff14'; ctx.lineWidth = 2;
+                ctx.shadowColor = '#39ff14'; ctx.shadowBlur = 7;
+                ctx.strokeRect(vx0 + 0.5, 0.5, Math.max(3, vx1 - vx0) - 1, h - 1);
+                ctx.shadowBlur = 0;
+                ctx.font = 'bold 9px monospace'; ctx.textBaseline = 'top';
+                for (let ch = 0; ch < lanes; ch++) {
+                  const top = ch * laneH;
+                  ctx.fillStyle = 'rgba(19,21,28,.9)'; ctx.fillRect(2, top + 1, lanes === 1 ? 31 : 13, Math.min(12, laneH - 1));
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillText(lanes === 1 ? 'Mono' : ch === 0 ? (langRef.current === 'fr' ? 'G' : 'L') : (langRef.current === 'fr' ? 'D' : 'R'), 4, top + 1);
+                }
               }
               ctx.restore();
             }
-            if (lanes === 2) {
-              ctx.strokeStyle = borderSubtle;
-              ctx.beginPath(); ctx.moveTo(0, Math.floor(laneH) + 0.5); ctx.lineTo(w, Math.floor(laneH) + 0.5); ctx.stroke();
-            }
-            if (activeDoc.selection.endSample > activeDoc.selection.startSample) {
-              const x0 = activeDoc.selection.startSample / total * w, x1 = activeDoc.selection.endSample / total * w;
-              ctx.fillStyle = 'rgba(6,8,13,.45)';
-              if (x0 > 0) ctx.fillRect(0, 0, x0, h);
-              if (x1 < w) ctx.fillRect(x1, 0, w - x1, h);
-            }
-            const vx0 = overviewRangeRef.current[0] / total * w, vx1 = overviewRangeRef.current[1] / total * w;
-            ctx.fillStyle = selBg; ctx.fillRect(vx0, 0, Math.max(3, vx1 - vx0), h);
-            ctx.strokeStyle = '#39ff14'; ctx.lineWidth = 2;
-            ctx.shadowColor = '#39ff14'; ctx.shadowBlur = 7;
-            ctx.strokeRect(vx0 + 0.5, 0.5, Math.max(3, vx1 - vx0) - 1, h - 1);
-            ctx.shadowBlur = 0;
-            ctx.font = 'bold 9px monospace'; ctx.textBaseline = 'top';
-            for (let ch = 0; ch < lanes; ch++) {
-              const top = ch * laneH;
-              ctx.fillStyle = 'rgba(19,21,28,.9)'; ctx.fillRect(2, top + 1, lanes === 1 ? 31 : 13, Math.min(12, laneH - 1));
-              ctx.fillStyle = '#ffffff';
-              ctx.fillText(lanes === 1 ? 'Mono' : ch === 0 ? 'G' : 'D', 4, top + 1);
-            }
+            oCache.key = ovKey;
+            oCache.channelsRef = activeDoc.channels;
           }
-          ctx.restore();
+
+          ovCtx.setTransform(1, 0, 0, 1, 0, 0);
+          ovCtx.drawImage(oCache.canvas, 0, 0);
+
+          if (isPlaying && total > 0) {
+            ovCtx.save();
+            ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const pxOv = (getPlayheadSample() / total) * w;
+            ovCtx.strokeStyle = '#ffffff';
+            ovCtx.lineWidth = 1.6;
+            ovCtx.beginPath();
+            ovCtx.moveTo(pxOv, 0);
+            ovCtx.lineTo(pxOv, h);
+            ovCtx.stroke();
+            ovCtx.restore();
+          }
         }
       }
     }
@@ -928,35 +1089,10 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
         className="flex-1 flex flex-col items-center justify-center p-8 text-center"
         style={{ backgroundColor: 'var(--bg-canvas)' }}
       >
-        <div className="flex flex-col items-center gap-7">
-          <div data-zonyx-welcome-art className="flex flex-col items-center gap-3"><WelcomeArtwork/><BrandLogo size={84} showWordmark wordmarkClassName="text-4xl" /></div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={onOpenFile}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer transition-opacity hover:opacity-95"
-              style={{
-                backgroundColor: 'var(--accent-primary)',
-                color: '#ffffff',
-              }}
-            >
-              <FolderOpen className="w-4 h-4" />
-              Sélectionner un fichier
-            </button>
-            <button
-              type="button"
-              onClick={onStartRecord}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border text-sm font-medium cursor-pointer transition-colors hover:bg-[var(--bg-hover)]"
-              style={{
-                backgroundColor: 'var(--bg-elevated)',
-                borderColor: 'var(--border-strong)',
-                color: 'var(--text-primary)',
-              }}
-            >
-              <Mic className="w-4 h-4" />
-              Enregistrer
-            </button>
+        <div className="flex flex-col items-center gap-5">
+          <div data-zonyx-welcome-art className="flex flex-col items-center gap-3">
+            <WelcomeArtwork/>
+            <BrandLogo size={84} showWordmark wordmarkClassName="text-4xl" />
           </div>
         </div>
       </main>
@@ -1026,7 +1162,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
               </button>
               <button
                 type="button"
-                aria-label={`Fermer ${doc.name}`}
+                aria-label={en ? `Close ${doc.name}` : `Fermer ${doc.name}`}
                 onClick={() => onCloseDocument(doc.id)}
                 className="p-0.5 rounded opacity-60 hover:opacity-100 cursor-pointer"
               >
@@ -1039,8 +1175,8 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
         <button
           type="button"
           onClick={onNewEmpty}
-          title="Nouveau document"
-          aria-label="Nouveau document"
+          title={en ? 'New document' : 'Nouveau document'}
+          aria-label={en ? 'New document' : 'Nouveau document'}
           className="inline-flex items-center justify-center w-7 h-7 mb-0.5 rounded cursor-pointer hover:bg-[var(--bg-hover)] shrink-0"
           style={{ color: 'var(--icon-stroke)' }}
         >
@@ -1069,12 +1205,12 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
         {!isRecording && (
           <div className="absolute left-1 top-0 bottom-6 flex flex-col justify-around pointer-events-none">
             <label
-              title="Activer le canal gauche (G)"
+              title={en ? 'Enable left channel (L)' : 'Activer le canal gauche (G)'}
               className="pointer-events-auto flex flex-col items-center gap-0.5 cursor-pointer"
             >
               <input
                 type="checkbox"
-                aria-label="Canal gauche actif"
+                aria-label={en ? 'Left channel active' : 'Canal gauche actif'}
                 checked={enabledChannels[0]}
                 onChange={() => onToggleChannel(0)}
                 className="w-3.5 h-3.5 accent-[var(--accent-primary)] cursor-pointer"
@@ -1083,18 +1219,18 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                 className="font-mono-tabular text-[10px] font-semibold"
                 style={{ color: 'var(--wave-left)' }}
               >
-                {isStereo ? 'G' : 'M'}
+                {isStereo ? (en ? 'L' : 'G') : 'M'}
               </span>
             </label>
 
             {isStereo && (
               <label
-                title="Activer le canal droit (D)"
+                title={en ? 'Enable right channel (R)' : 'Activer le canal droit (D)'}
                 className="pointer-events-auto flex flex-col items-center gap-0.5 cursor-pointer"
               >
                 <input
                   type="checkbox"
-                  aria-label="Canal droit actif"
+                  aria-label={en ? 'Right channel active' : 'Canal droit actif'}
                   checked={enabledChannels[1]}
                   onChange={() => onToggleChannel(1)}
                   className="w-3.5 h-3.5 accent-[var(--accent-primary)] cursor-pointer"
@@ -1103,7 +1239,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                   className="font-mono-tabular text-[10px] font-semibold"
                   style={{ color: 'var(--wave-right)' }}
                 >
-                  D
+                  {en ? 'R' : 'D'}
                 </span>
               </label>
             )}
@@ -1123,7 +1259,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           className="text-[11px] font-medium whitespace-nowrap shrink-0 px-1"
           style={{ color: 'var(--text-muted)' }}
         >
-          Aperçu
+          {en ? 'Overview' : 'Aperçu'}
         </span>
         <canvas
           ref={overviewCanvasRef}
@@ -1136,23 +1272,23 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
 
       {/* Document Status Bar (tabular figures) */}
       <div
-        className="flex flex-wrap items-center justify-between gap-4 px-4 py-1.5 border-t text-xs shrink-0"
+        className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-1.5 border-t text-xs shrink-0"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',
           color: 'var(--text-secondary)',
         }}
       >
-        <div className="flex flex-wrap items-center gap-3 font-mono-tabular">
+        <div className="flex flex-wrap items-center gap-3 font-mono-tabular min-w-0">
           <span>
             <span className="font-semibold" style={{ color: 'var(--accent-secondary)' }}>
-              {activeDoc.channels.length === 1 ? 'Mono' : 'Stéréo'}
+              {activeDoc.channels.length === 1 ? 'Mono' : (en ? 'Stereo' : 'Stéréo')}
             </span>{' '}
-            · {activeDoc.sampleRate.toLocaleString('fr-FR')} Hz · 32-bit float
+            · {activeDoc.sampleRate.toLocaleString(en ? 'en-US' : 'fr-FR')} Hz · 32-bit float
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            <span className="font-semibold" style={{ color: 'var(--accent-secondary)' }}>Durée</span>{' '}
+            <span className="font-semibold" style={{ color: 'var(--accent-secondary)' }}>{en ? 'Duration' : 'Durée'}</span>{' '}
             {formatTimecode(totalSec)}
           </span>
           {activeDoc.bpmInfo && activeDoc.bpmInfo.bpm > 0 && (
@@ -1165,27 +1301,6 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
               >
                 {activeDoc.bpmInfo.bpm.toFixed(1)} BPM
               </span>
-              <button
-                type="button"
-                data-testid="snap-kicks-toggle"
-                aria-pressed={Boolean(activeDoc.snapToBeats)}
-                onClick={onToggleSnapToBeats}
-                title="Magnétiser les sélections et bords sur les attaques de kicks (maintenir Alt pour désactiver temporairement)"
-                className="px-2 py-0.5 rounded border text-[11px] font-medium transition-colors cursor-pointer"
-                style={{
-                  backgroundColor: activeDoc.snapToBeats
-                    ? 'rgba(248, 248, 242, 0.14)'
-                    : 'var(--bg-elevated)',
-                  borderColor: activeDoc.snapToBeats
-                    ? 'rgba(248, 248, 242, 0.52)'
-                    : 'var(--border-subtle)',
-                  color: activeDoc.snapToBeats
-                    ? 'var(--text-primary)'
-                    : 'var(--text-muted)',
-                }}
-              >
-                Aimant kicks {activeDoc.snapToBeats ? 'actif' : 'inactif'}
-              </button>
             </>
           )}
           {currentCueTrack && (
@@ -1210,14 +1325,34 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-3 font-mono-tabular">
-          <span><span data-zonyx-position-label>Curseur</span> {formatTimecode(selStartSec)}</span>
+        <div className="flex items-center justify-center justify-self-center">
+          {activeDoc.bpmInfo && activeDoc.bpmInfo.bpm > 0 && (
+            <button
+              type="button"
+              data-testid="snap-kicks-toggle"
+              aria-pressed={Boolean(activeDoc.snapToBeats)}
+              onClick={onToggleSnapToBeats}
+              title={en ? 'Snap selections and edges to kick attacks (hold Alt to disable temporarily)' : 'Magnétiser les sélections et bords sur les attaques de kicks (maintenir Alt pour désactiver temporairement)'}
+              className="px-1.5 py-0.5 text-[11px] font-semibold cursor-pointer bg-transparent border-0"
+              style={{
+                color: activeDoc.snapToBeats
+                  ? '#ffffff'
+                  : 'var(--text-muted)',
+              }}
+            >
+              {en ? `Kick snap ${activeDoc.snapToBeats ? 'on' : 'off'}` : `Aimant kicks ${activeDoc.snapToBeats ? 'actif' : 'inactif'}`}
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center justify-end justify-self-end gap-3 font-mono-tabular">
+          <span><span data-zonyx-position-label>{en ? 'Cursor' : 'Curseur'}</span> {formatTimecode(selStartSec)}</span>
           <span aria-hidden="true">·</span>
           <span>
-            <span data-zonyx-position-label>Sélection</span>{' '}
+            <span data-zonyx-position-label>{en ? 'Selection' : 'Sélection'}</span>{' '}
             {selDurSec > 0
-              ? `${formatTimecode(selStartSec)} à ${formatTimecode(selEndSec)} (${formatTimecode(selDurSec)})`
-              : 'Aucune'}
+              ? `${formatTimecode(selStartSec)} ${en ? 'to' : 'à'} ${formatTimecode(selEndSec)} (${formatTimecode(selDurSec)})`
+              : (en ? 'None' : 'Aucune')}
           </span>
         </div>
       </div>

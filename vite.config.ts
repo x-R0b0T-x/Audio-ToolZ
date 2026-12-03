@@ -1,13 +1,36 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 export default defineConfig(({ command }) => ({
   base: './',
   publicDir: command === 'build' ? false : 'public',
+  assetsInclude: ['**/src/vault/*'],
   plugins: [react(), tailwindcss(), {
+    name: 'zonyx-vault-dev-binary',
+    configureServer(server) {
+      server.middlewares.use('/src/vault/', (req, res, next) => {
+        if (req.url?.includes('?import') || req.url?.includes('?url')) {
+          next();
+          return;
+        }
+        const id = (req.url ?? '').split('?')[0].replace(/^\/+/, '');
+        if (!/^[a-z0-9]+$/i.test(id)) {
+          next();
+          return;
+        }
+        const file = path.resolve(__dirname, 'src', 'vault', id);
+        if (!existsSync(file)) {
+          next();
+          return;
+        }
+        res.setHeader('Content-Type', 'application/octet-stream');
+        res.end(readFileSync(file));
+      });
+    },
+  }, {
     name: 'audio-toolz-runtime-icons',
     apply: 'build',
     writeBundle(options) {

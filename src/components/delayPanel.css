@@ -1,22 +1,32 @@
 /* Default landscape layout, restored when the effect panel size is reset. */
-#root .zonyx-advanced.zonyx-legacy.zonyx-delay-panel{width:min(720px,calc(100vw - 32px));height:370px;max-height:calc(100vh - 32px)}
-.zonyx-delay-panel .zonyx-legacy-controls{display:block}
-.zonyx-delay-controls{width:100%;min-width:0}
-.zonyx-delay-tempo{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin:0 0 18px;font-size:11px;color:var(--text-muted)}
-.zonyx-delay-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 132px minmax(120px,1.2fr);align-items:center;gap:12px}
+#root .zonyx-advanced.zonyx-legacy.zonyx-delay-panel{width:min(720px,calc(100vw - 32px));height:445px;max-height:calc(100vh - 32px)}
+.zonyx-delay-panel main{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.zonyx-delay-panel .zonyx-legacy-controls{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%}
+.zonyx-delay-controls{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%;gap:14px}
+.zonyx-delay-scope-wrap{position:relative;width:100%;flex:1 1 auto;min-height:145px;margin:0;border:1px solid #49345d;border-radius:6px;overflow:hidden;background:#090711}
+.zonyx-delay-scope{display:block;width:100%;height:100%}
+.zonyx-delay-row{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 132px minmax(120px,1.2fr);align-items:stretch;gap:12px}
+.zonyx-delay-row .zonyx-knob{height:100%}
+.zonyx-delay-row .zonyx-knob>[role=slider]{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 auto}
+.zonyx-delay-row .zonyx-knob>output{margin-top:auto}
+.zonyx-delay-row .zonyx-delay-mode{align-self:center}
 .zonyx-delay-row .zonyx-knob svg{max-width:100%;height:auto}
-.zonyx-delay-panel .zonyx-delay-tempo button,.zonyx-delay-panel footer button{background:#3d2466;color:#e6d9fa;border:1px solid #bd93f9;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer}
-.zonyx-delay-panel .zonyx-delay-tempo button:not(:disabled):hover,.zonyx-delay-panel footer button:not(:disabled):hover{border-color:#39ff14;box-shadow:0 0 7px #39ff1455}
+.zonyx-delay-panel footer button{background:#3d2466;color:#e6d9fa;border:1px solid #bd93f9;border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer}
+.zonyx-delay-panel footer button:not(:disabled):hover{border-color:#39ff14;box-shadow:0 0 7px #39ff1455}
 .zonyx-delay-panel button:focus-visible{outline:2px solid #39ff14;outline-offset:3px}
 .zonyx-delay-panel button:disabled{opacity:.4;cursor:not-allowed}
 .zonyx-delay-panel .zonyx-knob{--zonyx-pointer-ink:#39ff14}
 .zonyx-delay-panel .zonyx-knob output{color:#39ff14}
 .zonyx-delay-panel [role=alert]{margin:0 0 12px;text-align:center;font-size:12px}
-/* Four discrete switch positions: no slider track or draggable thumb. */
+/* Four discrete switch positions: no hover rectangle, only the circular diode lights up on hover, checked label turns green. */
 .zonyx-delay-mode{display:grid;grid-template-columns:1fr;gap:4px;width:132px;padding:6px;border:1px solid #9368c8;border-radius:10px;background:#191322}
-#root .zonyx-delay-mode>button.zonyx-delay-mode-position{display:grid;grid-template-columns:16px 1fr;align-items:center;gap:8px;width:100%;height:26px;padding:2px 6px;border:1px solid transparent;border-radius:5px;background:transparent;color:#fff;font-size:12px;line-height:1.2;text-align:left;cursor:pointer}
-#root .zonyx-delay-mode>button.zonyx-delay-mode-position[aria-checked=true]{border-color:#39ff14;background:#3d2466;box-shadow:0 0 7px #39ff1455}
-.zonyx-delay-mode-contact{display:block;width:14px;height:14px;border:1px solid #9368c8;border-radius:3px;background:#34394b;pointer-events:none}
-.zonyx-delay-mode-position[aria-checked=true] .zonyx-delay-mode-contact{border-color:#baff9c;background:#39ff14;box-shadow:0 0 5px #39ff1480}
-@media(max-width:699px){#root .zonyx-advanced.zonyx-legacy.zonyx-delay-panel{height:520px}.zonyx-delay-row{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.zonyx-delay-mode{grid-column:span 2;justify-self:center}}
+#root#root#root .zonyx-delay-mode>button.zonyx-delay-mode-position,
+#root#root#root .zonyx-delay-mode>button.zonyx-delay-mode-position:not(:disabled):is(:hover,:focus-visible,:active),
+#root#root#root .zonyx-delay-mode>button.zonyx-delay-mode-position[aria-checked=true]{display:grid;grid-template-columns:16px 1fr;align-items:center;gap:8px;width:100%;height:26px;padding:2px 6px;border:1px solid transparent!important;border-color:transparent!important;border-radius:5px;background:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important;color:#fff;font-size:12px;line-height:1.2;text-align:left;cursor:pointer}
+#root#root#root .zonyx-delay-mode>button.zonyx-delay-mode-position:not([aria-checked=true]):not(:disabled):is(:hover,:focus-visible)>span:last-child{color:#fff!important;text-shadow:none!important}
+#root#root#root .zonyx-delay-mode>button.zonyx-delay-mode-position[aria-checked=true]>span:last-child{color:#39ff14!important;text-shadow:0 0 7px rgba(57,255,20,.65)}
+.zonyx-delay-mode-contact{display:block;width:14px;height:14px;border:1px solid #9368c8;border-radius:50%;background:#34394b;pointer-events:none;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
+#root#root#root .zonyx-delay-mode>button.zonyx-delay-mode-position:not(:disabled):is(:hover,:focus-visible) .zonyx-delay-mode-contact,
+.zonyx-delay-mode-position[aria-checked=true] .zonyx-delay-mode-contact{border-color:#e2ffd9!important;background:radial-gradient(circle,#ffffff 0%,#8cff75 45%,#39ff14 100%)!important;box-shadow:0 0 4px #ffffffcc,0 0 9px #39ff14,0 0 16px rgba(57,255,20,.85)!important}
+@media(max-width:699px){#root .zonyx-advanced.zonyx-legacy.zonyx-delay-panel{height:590px}.zonyx-delay-row{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.zonyx-delay-mode{grid-column:span 2;justify-self:center}}
 @media(max-width:460px){.zonyx-delay-row{gap:12px}.zonyx-delay-row .zonyx-knob svg{max-width:80px;height:auto}}

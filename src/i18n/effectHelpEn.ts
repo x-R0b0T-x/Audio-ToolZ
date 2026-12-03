@@ -8,6 +8,10 @@ export const helpUi = {
 const normalize = (v: string) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const kindOf = (n: string) =>
   /clic|click/.test(n) ? 'popclick'
+  : n.includes('transient') ? 'transient'
+  : n.includes('reviv') ? 'reviver'
+  : n.includes('deess') ? 'deesser'
+  : n.includes('stereo') ? 'stereo'
   : n.includes('reverb') ? 'reverb'
   : n.includes('chorus') ? 'chorus'
   : n.includes('flanger') ? 'flanger'
@@ -30,6 +34,10 @@ const intro: Record<string, string> = {
   noise: 'Attenuate constant noise from a captured profile and listen for possible artifacts.',
   chorus: 'Thicken a sound with slightly offset copies whose delay varies. Ideal on a voice, a guitar or a pad.',
   flanger: 'Sweep a very short delay to create a moving comb effect. Set the feedback to emphasize resonances.',
+  stereo: 'Shape the stereo image across four independent frequency bands with mono-compatible Stereoize synthesis, polar vectorscope and correlation metering.',
+  transient: 'Shape the punch, post-transient pocket (Pump) and sustain of drums or instruments with a dual-envelope detector and live gain scope.',
+  deesser: 'Tame vocal sibilance and harsh highs transparently without dulling the rest of the mix using phase-coherent split-band processing and Filter/Diff audition.',
+  reviver: 'Lift muffled tracks and restore warmth, punch, clarity and air with gain-compensated analog drive, dynamic shaping and harmonic excitement.',
 };
 const introDefault = 'Review the controls in this window before confirming the processing.';
 
@@ -52,7 +60,7 @@ const reverb: Topic[] = [
 ];
 
 const delay: Topic[] = [
-  ['BPM detection', 'Analyze the track to get a tempo usable by the delay’s musical times. This analysis does not change your audio.'],
+
   ['Time', 'Choose a musical division relative to the detected BPM, from 18 steps: triplet, straight or dotted, from 1/32 to 1/1. A short interval brings the repeats closer together; a long one spreads them out.'],
   ['Repeats', 'Choose the number of echoes, from 0 to 16. At zero, no repeat is added.'],
   ['Effect volume', 'Set the level of the echoes added to the original signal. At zero, no echo is added.'],
@@ -146,16 +154,146 @@ const popClick: Topic[] = [
   ['Limits', 'Pop/Click detects abrupt defects. Continuous hiss is handled with Z-Denoiser. Always listen to the result before confirming.'],
 ];
 
-const entries: Record<string, Topic[]> = { delay, eq, dynamics, fade, pitch, noise, chorus, flanger };
+const stereo: Topic[] = [
+  ['Mid / Side spectrum and crossovers', 'Inspect center (top) and side (bottom) energy across four frequency bands. Drag the three crossover handles (120 Hz, 1.0 kHz, 5.0 kHz by default) to split Lows, Low Mids, High Mids and Highs. Double-click a handle to reset it.'],
+  ['Width faders (−100% to +100%)', 'Adjust stereo width independently for each band. At −100%, the band collapses to pure mono (ideal for tightening lows). At 0%, the stereo image is unchanged. Toward +100%, side energy expands.'],
+  ['Link Bands', 'Move all four band width faders together while preserving their relative offsets.'],
+  ['Stereoize and Amount', 'Generate natural, 100% mono-compatible stereo width even on narrow or mono tracks. Amount scales the effect from 0 to 100%.'],
+  ['Mode I and Delay', 'Classic micro-delay decorrelation controlled by the Delay knob (0.5 to 20.0 ms) for spacious stereo width.'],
+  ['Mode II', 'Modern all-pass decorrelation with no comb filtering, staying completely transparent when summed to mono.'],
+  ['Polar vectorscope and correlation', 'Monitor L / M / R balance and stereo phase in real time. Click the button beneath the vectorscope to cycle between Polar Level, Polar Sample and Lissajous. The vertical meter and trace turn red when out-of-phase energy appears.'],
+];
+
+const transient: Topic[] = [
+  ['Attack (−100% to +100%)', 'Boost or soften the initial impact of each transient (kick click, snare crack, string pluck). Positive values add punch; negative values smooth sharp hits.'],
+  ['Pump (−100% to +100%)', 'Carve a brief dip (positive) or lift (negative) directly behind each transient. Positive Pump makes hits pop out without raising peak level.'],
+  ['Sustain (−100% to +100%)', 'Expand or tighten the body and tail following the attack. Positive values bring out room and resonance; negative values shorten and tighten decay.'],
+  ['Speed (10% to 200%)', 'Control how fast and tightly transients are detected. Higher speeds lock onto snappy percussion; lower speeds produce smoother envelope curves.'],
+  ['Clip (0 dBFS ceiling)', 'Enable the 0 dBFS safety clipper to prevent digital overs when boosting Attack or Sustain aggressively.'],
+  ['Output and Mix', 'Trim output gain (−12 to +12 dB) for level-matched comparison and blend parallel processing with Mix (0 to 100%).'],
+  ['Gain scope', 'The grey silhouette shows the dry input, green/orange shows the shaped output, and the central line displays dynamic gain shaping in dB.'],
+];
+
+const deesser: Topic[] = [
+  ['Frequency Range', 'Select the target band from four focused ranges: Low-Hi (1–4 kHz), Mid-Hi (2–4 kHz), High (5–10 kHz, ideal for vocal sibilance) and Hi-End (5–20 kHz, for cymbals and air).'],
+  ['Processing (0 to 100%)', 'The large central dial sets de-essing sensitivity. At 0%, audio stays untouched; raise it until the gain-reduction meter triggers strictly on harsh peaks.'],
+  ['Intensity (0 to 100%)', 'Set the attenuation strength once a peak crosses the threshold: lower for gentle smoothing, higher for firmer control.'],
+  ['Sharpness (0 to 100%)', 'Adjust the compression knee and attack speed. Lower values yield a silky gradual response; higher values catch razor-sharp spikes instantly.'],
+  ['Listen Mode (Normal, Filter, Diff)', 'Filter solos the target frequency band so you can pinpoint sibilance. Diff solos only the removed harshness to verify vocal tone stays intact. Apply always commits the full normal mix.'],
+  ['Mix and gain reduction', 'Mix blends phase-coherent parallel processing. The monitor highlights the active band and traces real-time gain reduction in dB.'],
+];
+
+const reviver: Topic[] = [
+  ['Input (0 to 100%)', 'Adjust gain-compensated analog saturation to add body, weight and warm harmonics without overloading output level.'],
+  ['Shape (0 to 100%)', 'Apply dynamic tonal contouring: tightens sub/low weight, clears muddy low-mids and opens upper presence smoothly.'],
+  ['Life (0 to 100%)', 'Restore micro-transients and excite upper harmonics to bring dull, compressed tracks forward with crisp punch and air.'],
+  ['Mix and Output', 'Mix blends parallel revitalized audio with the original (0 to 100%). Output trims final gain (−12 to +12 dB) with a smooth safety ceiling.'],
+  ['4x OS (4× Oversampling)', 'Engage 4× oversampling on nonlinear stages for smooth, aliasing-free highs.'],
+  ['Clarification waveform frame', 'Compare the muted original waveform behind against the bright, illuminated revived waveform as clarity increases.'],
+];
+
+const entries: Record<string, Topic[]> = { delay, eq, dynamics, fade, pitch, noise, chorus, flanger, stereo, transient, deesser, reviver };
 
 const zone: Topic = ['Processed area', 'With a non-empty selection, you process that area. With no selection, these effects target the entire document. Check the area before clicking Apply.'];
 const gestures: Topic = ['Adjustment gestures', 'Double-click a knob, fader, point or selector: back to its original value. Shift while dragging, with the wheel or with the arrow keys: fine adjustment, about ten times more precise. Mouse wheel on most knobs and faders: step-by-step adjustment. Ctrl while dragging an equalizer point or a Z-Limit/Comp line: snapping. Alt while dragging an equalizer point: axis lock.'];
-const catalog: Topic = ['All effects', 'Z-Chorus: thickens the sound with slightly offset, modulated copies. Z-Delay: tempo-synced echoes. Z-Denoiser: attenuates constant noise from a captured profile. Z-Equalizer: seven bands of frequency correction. Z-Flanger: swept comb effect, with feedback and a Through-zero mode. Z-Fades: fade in or fade out. Z-Limit/Comp: limiter and compressor. Z-Pitcher: independent speed and pitch. Z-Reverb: space and reverberation. All open from the Effects menu, sorted alphabetically.'];
+
+
+const live: Topic = ['Live preview', 'While playing in the window, your settings are heard in real time. The effect power switch compares processed and original sound at equal level. Apply writes the result into the document (Edit then Undo takes it back); Cancel or Close discards the current settings.'];
+const richIntro: Record<string, string> = {
+  reverb: 'Places the sound in a space: tight early reflections that convey room size, then a diffuse tail that fades out. Useful to blend a dry voice, add air to a percussion hit or build an ambience. Set the Direct / Reflections / Reverb mix in preview, and keep reverb subtle on speech.',
+  delay: 'Repeats the sound as echoes locked to the tempo. Useful to give a voice space without drowning the lyrics, for a lead, or for a rhythmic effect. Detect the BPM first (Tools or Ctrl+B) so musical divisions are accurate.',
+  eq: 'Rebalances the spectrum with seven parametric bands: bell, shelves, low-cut and high-cut. Useful to remove rumble, clear up a voice, soften harsh highs or make room between instruments. Prefer small moves of 1 to 4 dB.',
+  dynamics: 'Controls level differences. LIMIT pins peaks under a ceiling to gain loudness without clipping; COMP narrows the gap between quiet and loud passages for a steadier result (voice, podcast, mix). Both show gain reduction live.',
+  fade: 'Raises (In) or lowers (Out) the level across the processed area to avoid abrupt starts and ends, or to join two passages without a click. Choose the curve shape for the feel you want.',
+  pitch: 'Changes playback speed and pitch, together or separately depending on the window settings. Useful to fix a voice that is slightly too low or high, match a sample to a key, or slow a passage down to study it.',
+  noise: 'Attenuates constant noise (hiss, hum, fan) from a profile captured on a passage that contains only that noise. Useful to clean a voice or field recording before editing.',
+  chorus: 'Layers slightly delayed copies whose delay oscillates, thickening and widening the sound. Useful on backing vocals, guitars, pads or synth bass. The more Depth and Voices, the more pronounced the effect.',
+  flanger: 'Mixes the sound with a copy whose very short delay is swept, creating a moving, jet-like comb effect. Useful on guitars, drums, synths and transitions. Feedback strengthens the resonances.',
+  stereo: 'Adjusts stereo width separately on four frequency bands. Useful to center the bass, widen the highs of a mix, or give a mono source width with Stereoize while keeping mono compatibility. Watch the correlation meter.',
+  transient: 'Shapes the attack, pump and sustain of transients. Useful to add punch to drums, dry out a room that is too present, soften harsh attacks or revive an instrument flattened by compression.',
+  deesser: 'Attenuates sibilance (S, Sh, T) and harsh highs of a voice, reducing only the targeted band when it exceeds the threshold. Useful after compression or EQ has emphasized the S sounds. Adjust in small steps to avoid a lisp.',
+  reviver: 'Lifts dull or muffled audio by combining gain-compensated harmonic warmth, dynamic low-mid clearing, micro-transient recovery and top-end air. Great on older mixes, stems or dull busses.',
+};
+const extras: Record<string, Topic[]> = {
+  reverb: [
+    ['Starting values', 'Spoken voice: medium Size, Decay 0.8 to 1.5 s, Pre-delay 20 to 40 ms, Reverb 10 to 20%, Low-cut around 200 Hz. Drums: Decay 1 to 2 s with more Reflections. Wide ambience: Decay 3 s and up, High damping lowered.'],
+    ['Common pitfalls', 'Too much reverb blurs speech; a short Pre-delay brings it closer to the listener, a long one separates it. A very long tail on a dense track piles onto other elements: cut the reverb lows to keep the mix clean.'],
+  ],
+  delay: [
+    ['Starting values', 'Voice: Time 1/4 or dotted 1/8, Repeats 2 to 3, Effect volume 10 to 20%. Lead or guitar: dotted 1/8 with Ping-pong. Pronounced rhythmic echo: Repeats 6 or more, Volume 30%.'],
+    ['Common pitfalls', 'Too many or too loud repeats clutter the mix and mask the following words. Without a detected BPM, musical divisions will not match the track.'],
+    live,
+  ],
+  eq: [
+    ['Use cases', 'Voice: low-cut around 80 to 100 Hz to remove rumble, a slight dip around 250 to 400 Hz against boxiness, a high shelf near 10 kHz for air. Drums: kick body around 60 to 100 Hz, snare crack around 3 to 5 kHz. Mix: carve out a little of one instrument to make room for another.'],
+    ['Starting values', 'Start with Q of 1 for a wide, natural move, and Q of 4 to 8 to hunt a precise resonance. Find a resonance by boosting a narrow band strongly, sweep the frequency, then cut where it hurts.'],
+    ['Common pitfalls', 'Big boosts raise the level and may clip: compensate with a negative gain elsewhere. Cutting is often better than boosting. Always compare with the power switch to judge at equal level.'],
+    live,
+  ],
+  dynamics: [
+    ['Starting values', 'Limiter: Ceiling −1 dBFS, Gain to approach the desired loudness without gain reduction exceeding 3 to 6 dB. Voice compressor: Threshold −20 dB, Ratio 3:1 to 4:1, Attack 10 to 30 ms, Release 80 to 150 ms, medium Knee.'],
+    ['Use cases', 'Podcast or voice: gentle compression for a steady level, then a final limiter. Drums: slow attack to keep the snap. Full mix: limiter as the last link, with headroom under 0 dBFS.'],
+    ['Common pitfalls', 'A very short attack squashes transients and flattens the sound; too short a release causes pumping. An over-driven limiter distorts. LIMIT mode does not guarantee true peak: keep headroom before exporting to a compressed format.'],
+    live,
+  ],
+  fade: [
+    ['Starting values', 'For a natural music fade, try S-curve or Exponential over 2 to 5 s. For a voice, a short Linear fade is enough to remove a click. Select exactly the area that should rise or fall.'],
+    ['Common pitfalls', 'The fade spans the whole processed area: with no selection it covers the entire document. Choose In or Out, otherwise Apply stays disabled.'],
+    live,
+  ],
+  pitch: [
+    ['Starting values', 'Voice correction: ±1 to ±2 semitones stay natural. Beyond 4 semitones the timbre turns artificial. To slow a passage down for study, a speed of 0.5× to 0.8× stays intelligible.'],
+    ['Common pitfalls', 'Changing the speed changes the passage length: check the selection after applying. Strong transpositions create artifacts on consonants and transients.'],
+    live,
+  ],
+  noise: [
+    ['Starting values', 'Capture 1 to 2 s of pure noise, with no voice or breathing. Start with an Attenuation of 6 to 12 dB and raise it gradually. Beyond 20 dB, artifacts (metallic voice, watery effect) become likely.'],
+    ['Use cases', 'Podcast voice with mic hiss, field recording with hum, digitized old tape. For clicks, use Pop/Click first, before capturing the profile.'],
+    ['Common pitfalls', 'A profile that contains a little useful signal will destroy it when applied. Varying noise (passing car, wind) is not handled well. Listen to the result and compare with the original using the power switch.'],
+    live,
+  ],
+  chorus: [
+    ['Starting values', 'Subtle thickening: Rate 0.5 Hz, Depth 30%, Delay 15 ms, Voices 2, Width 50%, Mix 25%. Wide pad effect: Voices 4, Depth 60%, Mix 40%. Slow, dreamy effect: Rate 0.2 Hz.'],
+    ['Common pitfalls', 'A high Mix on a voice makes it distant or unstable. On a mono track, Stereo width has no effect. Check mono compatibility: copies in opposition can hollow the sound.'],
+    live,
+  ],
+  flanger: [
+    ['Starting values', 'Classic flanger: Rate 0.3 Hz, Depth 70%, Delay 2 ms, Feedback 50%, Mix 50%. Subtle effect: Feedback 0 to 20%, Mix 25%. Tape jet: enable Through-zero.'],
+    ['Common pitfalls', 'High feedback creates sharp resonances and a rising level: watch the peaks. A 50% Mix gives a very strong comb effect that sounds artificial on speech.'],
+    live,
+  ],
+  stereo: [
+    ['Starting values', 'Mix to widen: Lows −100% (mono), Mids 0 to +20%, Upper mids +20 to +40%, Highs +30 to +60%. Mono source: enable Stereoize with Amount 30 to 50%.'],
+    ['Common pitfalls', 'Excessive width hollows the sound in mono (phone, Bluetooth speaker): listen in mono before confirming and keep the correlation meter positive. Bass should stay centered for a solid mix.'],
+    live,
+  ],
+  transient: [
+    ['Starting values', 'Drums: Attack +30 to +50%, Sustain −10 to −30%. Room too present: negative Sustain. Harsh acoustic guitar: Attack −30%. Keep Mix at 100% except for parallel processing.'],
+    ['Common pitfalls', 'A strong positive attack raises peaks: keep Clip on or lower Output. A very negative Sustain cuts the end of notes. On a full mix the settings act on everything; prefer isolated tracks.'],
+    live,
+  ],
+  deesser: [
+    ['Starting values', 'Male voice: Mid-Hi or High band. Female or whispered voice: High. Cymbals or air: Hi-End. Start with Processing near 30%, Intensity 50%, then raise until gain reduction reacts only on the S sounds.'],
+    ['Recommended method', 'Switch to Filter mode to find the right band, then to Diff to hear what is removed: if you hear consonants or vowels, reduce the processing. Return to Normal before confirming.'],
+    ['Common pitfalls', 'Excessive processing causes a lisp. S sounds still strong after a compressor are better fixed by de-essing before the compression.'],
+    live,
+  ],
+  reviver: [
+    ['Starting values', 'Muffled track: Input ~35%, Shape ~55%, Life ~55%, 4x OS active. Full mix: keep Shape and Life around 25 to 45% for balanced clarity.'],
+    ['Common pitfalls', 'Pushing Shape and Life to 100% on an already bright mix can sound harsh: reduce Mix or engage 4x OS for smoother highs.'],
+    live,
+  ],
+};
+const popExtras: Topic[] = [
+  ['Starting values', 'Noisy vinyl: Standard with Maximum size 5 to 10 ms. Fine crackle: Sensitive. Large isolated defects: Maximum size 15 to 20 ms with Gentle so as not to touch the music.'],
+  ['Preview and confirmation', 'Listen to the selection before confirming. Apply replaces the detected defects in the document; Edit then Undo takes it back. With no selection, the Pop/Click button stays disabled.'],
+  ['Common pitfalls', 'Too strong a level may take dry attacks (snare, finger snaps) for clicks: shorten the selection or lower the sensitivity. A very long selection slows the calculation.'],
+];
 
 export function getEffectHelpEn(title: string): { title: string; topics: Topic[] } {
   const kind = kindOf(normalize(title));
   const copy = (list: Topic[]): Topic[] => list.map(([a, b]) => [a, b]);
-  if (kind === 'popclick') return { title, topics: copy([...popClick, gestures, catalog]) };
-  if (kind === 'reverb') return { title, topics: copy([[introLabel, intro.reverb], ...reverb, zone, gestures, catalog]) };
-  return { title, topics: copy([[introLabel, intro[kind] ?? introDefault], ...(entries[kind] ?? []), zone, gestures, catalog]) };
+  if (kind === 'popclick') return { title, topics: copy([...popClick.slice(0, -1), ...popExtras, ...popClick.slice(-1), gestures]) };
+  if (kind === 'reverb') return { title, topics: copy([[introLabel, richIntro.reverb], ...reverb, ...extras.reverb, zone, gestures]) };
+  return { title, topics: copy([[introLabel, richIntro[kind] ?? intro[kind] ?? introDefault], ...(entries[kind] ?? []), ...(extras[kind] ?? []), zone, gestures]) };
 }

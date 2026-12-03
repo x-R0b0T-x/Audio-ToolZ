@@ -2,17 +2,49 @@ import {NeonWave} from './NeonWave';
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {desktop} from '../../utils/desktop';
+import {useI18n} from '../../i18n';
 import {nextSecretClick} from './clickCounter.mjs';
 import './easterEgg.css';
 import {ParticleField} from './ParticleField';
-import {useEasterMedia,EASTER_MEDIA} from './useEasterMedia';
+import {useEasterMedia} from './useEasterMedia';
+import {discoverEasterEgg} from '../../utils/easterEggTracker.mjs';
 const CHANNEL='https://www.youtube.com/@AldenMagiX';
+const COPY={
+ fr:{
+  close:'Fermer',
+  bravo:'BRAVO !!!',
+  found:'Vous avez trouvé la cachette secrète de ZØNYX.',
+  gift:'En cadeau, voici un lien YouTube à visiter d’urgence.',
+  alt:'ZØNYX, le robot violet aux yeux verts',
+  ytTag:'Chaîne YouTube officielle',
+  ytName:'Alden MagiX',
+  ytCta:'Ouvrir YouTube',
+  errLink:'Impossible d’ouvrir le navigateur.',
+  errArt:'Illustration indisponible.',
+  retry:'Réessayer la lecture',
+ },
+ en:{
+  close:'Close',
+  bravo:'BRAVO!!!',
+  found:'You found ZØNYX’s secret hideout.',
+  gift:'As a gift, here is a YouTube link you need to visit right away.',
+  alt:'ZØNYX, the purple robot with green eyes',
+  ytTag:'Official YouTube channel',
+  ytName:'Alden MagiX',
+  ytCta:'Open YouTube',
+  errLink:'Unable to open browser.',
+  errArt:'Artwork unavailable.',
+  retry:'Retry playback',
+ },
+} as const;
 export function EasterEggHost(p:{enabled:boolean;children:React.ReactNode}){
  const clicks=useRef(0),[open,setOpen]=useState(false);
  useEffect(()=>{if(!p.enabled){clicks.current=0;setOpen(false);}},[p.enabled]);
- return <div className="zonyx-grid-readable" onClickCapture={e=>{if(!p.enabled||open||e.button!==0||e.detail===0||!(e.target instanceof Element)||!e.target.closest('.zonyx-brand-logo'))return;clicks.current=nextSecretClick(clicks.current,true);if(clicks.current===30){clicks.current=0;setOpen(true);}}}>{p.children}{open&&p.enabled&&<EasterEgg onClose={()=>{clicks.current=0;setOpen(false);}}/>}</div>;
+ return <div className="zonyx-grid-readable" onClickCapture={e=>{if(!p.enabled||open||e.button!==0||e.detail===0||!(e.target instanceof Element)||!e.target.closest('.zonyx-brand-logo'))return;clicks.current=nextSecretClick(clicks.current,true);if(clicks.current===30){clicks.current=0;discoverEasterEgg('logo-party');setOpen(true);}}}>{p.children}{open&&p.enabled&&<EasterEgg onClose={()=>{clicks.current=0;setOpen(false);}}/>}</div>;
 }
 function EasterEgg(p:{onClose:()=>void}){
+ const {lang}=useI18n();
+ const T=COPY[lang];
  const dialog=useRef<HTMLDivElement>(null),close=useRef<HTMLButtonElement>(null),link=useRef<HTMLAnchorElement>(null),callback=useRef(p.onClose);callback.current=p.onClose;
  const [error,setError]=useState('');
  const media=useEasterMedia();
@@ -24,15 +56,31 @@ function EasterEgg(p:{onClose:()=>void}){
   return()=>{window.removeEventListener('keydown',key,true);if(root){root.inert=wasInert;root.style.visibility=wasVisibility;}if(previous instanceof HTMLElement&&previous.isConnected)previous.focus();};
  },[]);
 
-
  return createPortal(<div ref={dialog} tabIndex={-1} className="zonyx-party" role="dialog" aria-modal="true" aria-labelledby="zonyx-party-title">
   <ParticleField/>
   <NeonWave samples={media.samples} pulse={media.pulse}/>
-  <button ref={close} className="zonyx-party-close" type="button" aria-label="Fermer" onClick={()=>callback.current()}>×</button>
-  <div className="zonyx-party-content"><h1 id="zonyx-party-title"><svg className="zonyx-party-bravo" viewBox="0 0 900 185" aria-hidden="true"><text x="450" y="145" fill="white" stroke="#a347ff" strokeWidth="11" paintOrder="stroke fill">Bravo !!!</text><text x="450" y="145" fill="none" stroke="#39ff14" strokeWidth="8" className="zonyx-party-streak" aria-hidden="true">Bravo !!!</text><text x="450" y="145" fill="white" aria-hidden="true">Bravo !!!</text></svg><span>Bravo, vous avez trouvé un easter egg</span></h1>
-   <img ref={media.robot} className="zonyx-party-media" src={EASTER_MEDIA.robot} alt="ZØNYX, le robot violet aux yeux verts" onError={()=>media.reportError('Illustration indisponible.')}/>
-   <div className="zonyx-party-channel"><svg viewBox="0 0 90 40" aria-hidden="true"><defs><linearGradient id="party-arrow"><stop stopColor="#b34dff"/><stop offset="1" stopColor="#39ff14"/></linearGradient></defs><path d="M5 30Q35 0 75 20M62 7L78 20L62 32" fill="none" stroke="url(#party-arrow)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></svg><a ref={link} href={CHANNEL} target="_blank" rel="noopener noreferrer" onClick={async e=>{const api=desktop();if(api?.openExternalUrl){e.preventDefault();try{await api.openExternalUrl(CHANNEL);callback.current();}catch{setError('Impossible d’ouvrir le navigateur.');}}else{callback.current();}}}>Alden MagiX</a></div>
-   {error&&<p role="alert">{error}</p>}{media.problem&&<div role="alert"><p>{media.problem}</p><button type="button" onClick={media.retry}>Réessayer la lecture</button></div>}
+  <button ref={close} className="zonyx-party-close" type="button" aria-label={T.close} onClick={()=>callback.current()}>×</button>
+  <div className="zonyx-party-content">
+   <h1 id="zonyx-party-title" className="zonyx-party-heading">
+    <span className="zonyx-party-lasers" aria-hidden="true"/>
+    <span className="zonyx-party-bravo-text">{T.bravo}</span>
+    <span className="zonyx-party-subtitle">{T.found}</span>
+   </h1>
+   {media.robotSrc&&<img ref={media.robot} className="zonyx-party-media" src={media.robotSrc} alt={T.alt} onError={()=>media.reportError(T.errArt)}/>}
+   <div className="zonyx-party-gift-wrap">
+    <p className="zonyx-party-gift">{T.gift}</p>
+    <a ref={link} className="zonyx-party-yt-card" href={CHANNEL} target="_blank" rel="noopener noreferrer" onClick={async e=>{const api=desktop();if(api?.openExternalUrl){e.preventDefault();try{await api.openExternalUrl(CHANNEL);callback.current();}catch{setError(T.errLink);}}else{callback.current();}}}>
+     <span className="zonyx-party-yt-icon" aria-hidden="true">
+      <svg viewBox="0 0 36 26"><rect x="1" y="1" width="34" height="24" rx="7" fill="#ff1e42"/><polygon points="15,8 25,13 15,18" fill="#ffffff"/></svg>
+     </span>
+     <span className="zonyx-party-yt-copy">
+      <small>{T.ytTag}</small>
+      <strong>{T.ytName}</strong>
+     </span>
+     <span className="zonyx-party-yt-cta">{T.ytCta} →</span>
+    </a>
+   </div>
+   {error&&<p role="alert">{error}</p>}{media.problem&&<div role="alert"><p>{media.problem}</p><button type="button" onClick={media.retry}>{T.retry}</button></div>}
   </div>
  </div>,document.body);
 }

@@ -1,7 +1,7 @@
 import React,{useEffect,useId,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import helpImage from '../medias/help.png?url';
-import proImage from '../medias/pro.png?url';
+import helpImage from '../medias/help.webp?url';
+import proImage from '../medias/pro.webp?url';
 import {getEffectHelp} from './effectHelpClicks.mjs';
 import {presentEffectHelp} from './effectHelpPresentation.mjs';
 import {EffectName} from './EffectName';
@@ -19,6 +19,7 @@ export function EffectHelp({panelRef}:{panelRef:React.RefObject<HTMLElement|null
  const show=()=>{clearTimeout(timer.current);setOffer(null);setExpanded(new Set());setContent(helpFor(panelRef.current?.querySelector('h2')?.textContent??U.fallback,lang));const {w,h}=size();setPosition({left:Math.max(8,(innerWidth-w)/2),top:Math.max(8,(innerHeight-h)/2)});setOpen(true);};
  const close=()=>{setOpen(false);trigger.current?.focus();};
  useEffect(()=>()=>clearTimeout(timer.current),[]);useEffect(()=>{if(open)dialog.current?.focus({preventScroll:true});},[open]);
+ useEffect(()=>{if(open)setContent(helpFor(panelRef.current?.querySelector('h2')?.textContent??U.fallback,lang));},[lang,open]);
  useEffect(()=>{const resize=()=>{const {w,h}=size();setPosition(p=>({left:Math.max(8,Math.min(innerWidth-w-8,p.left)),top:Math.max(8,Math.min(innerHeight-h-8,p.top))}));setOffer(null);};window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
  const {w,h}=size();
  return <><span className="zonyx-effect-help" onMouseEnter={showOffer} onMouseLeave={hideOffer}><button ref={trigger} type="button" className="zonyx-help-trigger" aria-label={U.trigger} aria-haspopup="dialog" aria-expanded={open} onFocus={showOffer} onBlur={hideOffer} onClick={()=>open?close():show()}>?</button></span>

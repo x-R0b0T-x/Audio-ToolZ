@@ -28,7 +28,7 @@ export const DEFAULT_UI_STATE: PersistedUiState = {
   controlPos: null,
   controlOpen: true,
   controlCollapsed: false,
-  visualMode: 'oscilloscope',
+  visualMode: 'colored-waveform',
   selectedInputDeviceId: '',
   selectedOutputDeviceId: '',
   recordingSettings: { ...DEFAULT_RECORDING_SETTINGS },

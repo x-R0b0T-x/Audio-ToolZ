@@ -1,10 +1,10 @@
 import {rewriteMascotText} from './mascotIdentity.mjs';
 import {execFileSync} from 'node:child_process';
-import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 const tracked=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
 const files=tracked.filter(p=>/\.(?:[cm]?js|tsx?|css|html|json|rs|toml|md|ya?ml)$/i.test(p)&&!/(?:^|\/)(?:node_modules|target|dist)\//.test(p)&&!/(?:package-lock\.json|Cargo\.lock)$/.test(p)).filter(p=>!p.startsWith('.github/')&&!/(?:^|\/)(?:vendor|third_party)\//.test(p));
 const robotTypos=[],colors=[];
-for(const path of files){const lines=readFileSync(path,'utf8').split(/\r?\n/);for(let i=0;i<lines.length;i++){if(rewriteMascotText(lines[i])!==lines[i])robotTypos.push({path,line:i+1,text:lines[i].trim()});if(/\.(?:css|tsx?|[cm]?js)$/.test(path)){const values=[...lines[i].matchAll(/#(?:[a-f\d]{8}|[a-f\d]{6}|[a-f\d]{4}|[a-f\d]{3})\b/gi)].map(m=>m[0].toLowerCase());if(values.length)colors.push({path,line:i+1,values:[...new Set(values)]});}}}
+for(const path of files){if(!existsSync(path))continue;const lines=readFileSync(path,'utf8').split(/\r?\n/);for(let i=0;i<lines.length;i++){if(rewriteMascotText(lines[i])!==lines[i])robotTypos.push({path,line:i+1,text:lines[i].trim()});if(/\.(?:css|tsx?|[cm]?js)$/.test(path)){const values=[...lines[i].matchAll(/#(?:[a-f\d]{8}|[a-f\d]{6}|[a-f\d]{4}|[a-f\d]{3})\b/gi)].map(m=>m[0].toLowerCase());if(values.length)colors.push({path,line:i+1,values:[...new Set(values)]});}}}
 mkdirSync('audit-output',{recursive:true});
 const report={filesScanned:files.length,robotTypos,colors,note:'Color inventory for review; analyzer, meter, warning and record colors are not automatically replaced.'};
 writeFileSync('audit-output/review-audit.json',JSON.stringify(report,null,2));

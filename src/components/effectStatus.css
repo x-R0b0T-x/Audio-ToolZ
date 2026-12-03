@@ -37,9 +37,9 @@
 /* Fader buttons at rest: no halo (the white ring and halo come from zonyxHalo.css, only under the pointer or while dragged). */
 #root#root#root .zonyx-gain input[type=range]::-webkit-slider-thumb{box-shadow:none!important;border-color:#13151c!important}
 #root#root#root .zonyx-gain input[type=range]::-moz-range-thumb{box-shadow:none!important;border-color:#13151c!important}
-#root#root#root input.zonyx-pitcher-horizontal::-webkit-slider-thumb{box-shadow:none!important}
-#root#root#root input.zonyx-pitcher-horizontal::-moz-range-thumb{box-shadow:none!important}
+#root#root#root input.zonyx-pitcher-horizontal::-webkit-slider-thumb{box-shadow:none!important;border-color:#10240d!important}
+#root#root#root input.zonyx-pitcher-horizontal::-moz-range-thumb{box-shadow:none!important;border-color:#10240d!important}
 #root#root#root .zonyx-rv-faders input::-webkit-slider-thumb{box-shadow:none!important;border-color:#10240d!important}
 #root#root#root .zonyx-rv-faders input::-moz-range-thumb{box-shadow:none!important;border-color:#10240d!important}
-#root#root#root .zonyx-rv-fader-track:not(:has(input:active)) .zonyx-rv-exact{display:none}
-#root#root#root .zonyx-rv-fader-track:has(input:active) .zonyx-rv-exact{display:block}
+#root#root#root .zonyx-rv-fader-track:not(:has(input:is(:active,[data-thumb-active=true]))) .zonyx-rv-exact{display:none}
+#root#root#root .zonyx-rv-fader-track:has(input:is(:active,[data-thumb-active=true])) .zonyx-rv-exact{display:block}

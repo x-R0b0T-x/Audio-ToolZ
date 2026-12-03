@@ -2,123 +2,223 @@ import {DynamicsPeakGraph} from './DynamicsPeakGraph';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { audioEngine, type PreviewBand } from '../audio/engine';
 import type { AudioDocument } from '../audio/types';
-import {targetRange,hasGain} from '../audio/effectsModel.mjs';
+import {targetRange,hasGain,sections} from '../audio/effectsModel.mjs';
 import {formatEqFrequency} from '../utils/effectReview.mjs';
-import { bandsDefault, colors, dynamicsDefault, CEILING_RANGE, type Band, type Dynamics, type Trace } from '../audio/advancedDsp';
+import { bandsDefault, colors, dynamics, equalize, CEILING_RANGE, type Band, type Dynamics, type Trace } from '../audio/advancedDsp';
+import { ADVANCED_WORKLET_CODE, ADVANCED_WORKLET_NAME, type DynamicsWorkletPacket } from '../audio/advancedWorklet';
 import { EffectPanel } from './EffectPanel';
 import { EffectGain, EffectParameter } from './EffectParameter';
 import { DetailedEffectGraph } from './DetailedEffectGraph';
 import {FilterShape} from './FilterShape';
+import { useEffectPower } from '../utils/effectPower';
+import { useTheme } from '../utils/theme';
+import { useI18n } from '../i18n';
 import './advancedEffects.css';
-const neutralDynamics=(mode:Dynamics['mode']):Dynamics=>({...dynamicsDefault(mode),ratio:1});
-const WINDOW_SECONDS=10;
+const MATRIX_BAND_COLORS = ['#00ff41', '#3dff70', '#7dffa0', '#b8ff57', '#00e676', '#00c853', '#69f0ae'];
+const neutralDynamics=(mode:Dynamics['mode']):Dynamics=>({mode,input:0,ceiling:0,threshold:0,ratio:1,knee:0,attack:0,release:10,makeup:0});
 type Props = {
   document: AudioDocument; effect: 'eq' | 'filter' | 'compressor'; onClose: () => void;
   onStartPreview: (channels: Float32Array[], rate: number, gain?: number, bands?: PreviewBand[]) => void;
   onApply: (channels: Float32Array[], label: string) => void;
 };
-type RenderRequest = { id: number; kind: 'eq'; bands: Band[]; from: number; to: number } | { id: number; kind: 'dynamics'; params: Dynamics; from: number; to: number };
 export function AdvancedEffects(props: Props) {
+  const { theme } = useTheme();
+  const { lang } = useI18n(), en = lang === 'en', T = (f: string, e: string) => en ? e : f;
+  const activeColors = theme === 'matrix' ? MATRIX_BAND_COLORS : colors;
+  const power = useEffectPower();
   const doc = props.document, eq = props.effect === 'eq';
   const range=useMemo(()=>{const r=targetRange(doc.selection,doc.channels[0]?.length??0);return {startSample:r.start,endSample:r.end};},[doc]);
   const source = useMemo(() => doc.channels.map(ch => ch.subarray(range.startSample, range.endSample)), [doc, range]);
+  const total = source[0]?.length ?? 0;
   const [bands, setBands] = useState(() => bandsDefault(doc.sampleRate));
   const [frequencyBand,setFrequencyBand]=useState<number|null>(null);
+  const [litBand, setLitBand] = useState<number | null>(null);
   const [params, setParams] = useState(() => neutralDynamics(props.effect === 'compressor' ? 'compressor' : 'limiter'));
   const [scroll,setScroll]=useState(0);
-  const [pending, setPending] = useState(true), [applying, setApplying] = useState(false), [error, setError] = useState('');
+  const [applying, setApplying] = useState(false), [error, setError] = useState('');
+  const [workletFallback, setWorkletFallback] = useState(false);
   const [output, setOutput] = useState<Float32Array[] | null>(null), [trace, setTrace] = useState<Trace | null>(null);
-  const worker = useRef<Worker | null>(null), serial = useRef(0), busy = useRef(false), desired = useRef<RenderRequest | null>(null);
-  const applyId = useRef(-1), win = useRef({ from: 0, to: 0 }), live = useRef({ eq, bands, params });
-  live.current = { eq, bands, params };
+  const workletRef = useRef<AudioWorkletNode | null>(null);
+  const applyWorkerRef = useRef<Worker | null>(null);
+  const liveDynamicsQueueRef = useRef<DynamicsWorkletPacket[]>([]);
+  const live = useRef({ eq, bands, params, powerOn: power.on, sampleRate: doc.sampleRate });
+  live.current = { eq, bands, params, powerOn: power.on, sampleRate: doc.sampleRate };
   const callbacks = useRef(props); callbacks.current = props;
-  const label = eq ? 'Z-Égaliseur' : params.mode === 'limiter' ? 'Limiteur' : 'Compresseur';
-  const commit = useRef((channels: Float32Array[]) => {});
-  commit.current = channels => callbacks.current.onApply(channels.map((segment, i) => {
-    const full = new Float32Array(doc.channels[i]); full.set(segment, range.startSample); return full;
-  }), label);
-  const dispatch = (request: RenderRequest) => {
-    desired.current = request;
-    if (worker.current && !busy.current) { busy.current = true; worker.current.postMessage(request); }
+  const label = eq ? T('Z-Égaliseur', 'Z-Equalizer') : params.mode === 'limiter' ? T('Limiteur', 'Limiter') : T('Compresseur', 'Compressor');
+  const commit = useRef((channels: Float32Array[]) => { void channels; });
+  commit.current = channels => {
+    audioEngine.setLiveInsert(null);
+    if (workletRef.current) {
+      try { workletRef.current.port.postMessage({ dispose: true }); } catch { /* closed */ }
+      workletRef.current.port.onmessage = null;
+      workletRef.current = null;
+    }
+    callbacks.current.onApply(channels.map((segment, i) => {
+      const full = new Float32Array(doc.channels[i]); full.set(segment, range.startSample); return full;
+    }), label);
   };
-  const makeRequest = (id: number, from: number, to: number): RenderRequest => {
+  const postLiveParams = (node: AudioWorkletNode) => {
     const l = live.current;
-    return l.eq ? { kind: 'eq', id, bands: l.bands, from, to } : { kind: 'dynamics', id, params: l.params, from, to };
+    if (l.eq) {
+      const flat = l.bands.flatMap((b) => sections(b, l.sampleRate));
+      node.port.postMessage({ kind: 'eq', sections: flat, bypass: !l.powerOn });
+    } else {
+      node.port.postMessage({ kind: 'dynamics', params: l.params, bypass: !l.powerOn });
+    }
   };
-  const windowAround = () => {
-    const rate = doc.sampleRate, total = source[0]?.length ?? 0, at = Math.max(0, Math.min(total, Math.floor(audioEngine.getCurrentSample() - range.startSample)));
-    return { from: Math.max(0, at - Math.round(rate * .5)), to: Math.min(total, at + rate * WINDOW_SECONDS) };
-  };
+  // Mount real-time AudioWorkletNode directly into audioEngine (~2.6 ms latency, zero buffer swaps)
   useEffect(() => {
-    if (!source[0]?.length) return;
-    let w: Worker;
-    try { w = new Worker(new URL('../audio/advanced.worker.ts', import.meta.url), { type: 'module' }); }
-    catch (e) { setError(String(e)); return; }
-    worker.current = w; busy.current = false; setOutput(null); setTrace(null);
-    const copy = source.map(ch => new Float32Array(ch));
-    w.postMessage({ kind: 'init', channels: copy, rate: doc.sampleRate }, copy.map(ch => ch.buffer));
-    w.onerror = () => { busy.current = false; setError('Échec du traitement audio. Fermez puis rouvrez cet effet.'); setPending(false); setApplying(false); };
-    w.onmessage = (e: MessageEvent<{ id: number; channels: Float32Array[]; trace: Trace | null; from?: number; to?: number; error?: string }>) => {
-      busy.current = false; const result = e.data;
-      if (result.id !== serial.current) { if (desired.current) { busy.current = true; w.postMessage(desired.current); } return; }
-      if (result.error) { setError(result.error); setPending(false); setApplying(false); return; }
-      win.current = { from: result.from ?? 0, to: result.to ?? (source[0]?.length ?? 0) };
-      setOutput(result.channels); setTrace(result.trace); setPending(false); setError('');
-      if (result.id === applyId.current) commit.current(result.channels);
-      else callbacks.current.onStartPreview(result.channels, doc.sampleRate);
-    };
-    return () => { w.terminate(); worker.current = null; busy.current = false; };
-  }, [source, doc.sampleRate]);
-  useEffect(() => {
-    if (!source[0]?.length || applyId.current >= 0) return;
-    const id = ++serial.current; setPending(true);
-    desired.current = makeRequest(id, windowAround().from, windowAround().to);
-    const timer = window.setTimeout(() => { if (desired.current) dispatch(desired.current); }, 40);
-    return () => window.clearTimeout(timer);
-  }, [eq, source, doc.sampleRate, bands, params]);
-  useEffect(() => {
-    const total = source[0]?.length ?? 0;
     if (!total) return;
-    const timer = window.setInterval(() => {
-      const w = win.current;
-      if (!audioEngine.isPlaying || busy.current || applyId.current >= 0 || (w.from <= 0 && w.to >= total)) return;
-      const at = audioEngine.getCurrentSample() - range.startSample, span = w.to - w.from;
-      if (span > 0 && (at >= w.from + span * .5 || at < w.from - 1)) { const win2 = windowAround(); dispatch(makeRequest(++serial.current, win2.from, win2.to)); }
-    }, 400);
-    return () => window.clearInterval(timer);
-  }, [source, range.startSample, doc.sampleRate]);
+    let cancelled = false;
+    let localNode: AudioWorkletNode | null = null;
+    const mountWorklet = async () => {
+      const node = await audioEngine.createWorkletNode(ADVANCED_WORKLET_NAME, ADVANCED_WORKLET_CODE, {
+        numberOfInputs: 1,
+        numberOfOutputs: 1,
+        outputChannelCount: [2],
+        channelCount: 2,
+        channelCountMode: 'explicit',
+        channelInterpretation: 'speakers',
+      });
+      if (cancelled) {
+        if (node) {
+          try { node.port.postMessage({ dispose: true }); } catch { /* ignore */ }
+          try { node.disconnect(); } catch { /* ignore */ }
+        }
+        return;
+      }
+      if (!node) {
+        setWorkletFallback(true);
+        return;
+      }
+      localNode = node;
+      workletRef.current = node;
+      node.port.onmessage = (event: MessageEvent<DynamicsWorkletPacket>) => {
+        const pkt = event.data;
+        if (!pkt || typeof pkt.seconds !== 'number') return;
+        const q = liveDynamicsQueueRef.current;
+        q.push(pkt);
+        if (q.length > 64) q.splice(0, q.length - 64);
+      };
+      postLiveParams(node);
+      audioEngine.setLiveInsert(node);
+    };
+    void mountWorklet();
+    return () => {
+      cancelled = true;
+      audioEngine.setLiveInsert(null);
+      if (localNode) {
+        localNode.port.onmessage = null;
+        try { localNode.port.postMessage({ dispose: true }); } catch { /* ignore */ }
+        try { localNode.disconnect(); } catch { /* ignore */ }
+      }
+      if (workletRef.current === localNode) workletRef.current = null;
+      if (applyWorkerRef.current) {
+        applyWorkerRef.current.terminate();
+        applyWorkerRef.current = null;
+      }
+      liveDynamicsQueueRef.current.length = 0;
+    };
+  }, [total]);
+  // Zero-delay live parameter push straight to AudioWorklet (~2.6 ms response)
+  useEffect(() => {
+    const node = workletRef.current;
+    if (node) {
+      postLiveParams(node);
+      return;
+    }
+    if (!workletFallback || !total) return;
+    const timer = window.setTimeout(() => {
+      try {
+        if (!power.on) {
+          setOutput(source);
+          setTrace(null);
+          callbacks.current.onStartPreview(source, doc.sampleRate);
+        } else if (eq) {
+          const ch = equalize(source, doc.sampleRate, bands);
+          setOutput(ch);
+          setTrace(null);
+          callbacks.current.onStartPreview(ch, doc.sampleRate);
+        } else {
+          const res = dynamics(source, doc.sampleRate, params);
+          setOutput(res.channels);
+          setTrace(res.trace);
+          callbacks.current.onStartPreview(res.channels, doc.sampleRate);
+        }
+      } catch (e) {
+        setError(String(e));
+      }
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [eq, bands, params, power.on, workletFallback, total, source, doc.sampleRate]);
   const update = (i: number, patch: Partial<Band>) => {if(patch.frequency!==undefined)setFrequencyBand(i);setBands(old => old.map((b, j) => j === i ? { ...b, ...patch } : b));};
   const apply = () => {
-    const total = source[0]?.length ?? 0;
-    if (pending || applying || !total) return;
+    if (applying || !total || error) return;
     setApplying(true);
-    const id = ++serial.current; applyId.current = id; dispatch(makeRequest(id, 0, total));
+    setError('');
+    try {
+      const w = new Worker(new URL('../audio/advanced.worker.ts', import.meta.url), { type: 'module' });
+      applyWorkerRef.current = w;
+      const copy = source.map(ch => new Float32Array(ch));
+      w.postMessage({ kind: 'init', channels: copy, rate: doc.sampleRate }, copy.map(ch => ch.buffer));
+      w.onmessage = (e: MessageEvent<{ channels?: Float32Array[]; error?: string }>) => {
+        w.terminate();
+        if (applyWorkerRef.current === w) applyWorkerRef.current = null;
+        if (e.data.error || !e.data.channels) {
+          setError(e.data.error ?? T('Échec du traitement audio.', 'Audio processing failed.'));
+          setApplying(false);
+          return;
+        }
+        commit.current(e.data.channels);
+      };
+      w.onerror = () => {
+        w.terminate();
+        if (applyWorkerRef.current === w) applyWorkerRef.current = null;
+        try {
+          const l = live.current;
+          commit.current(l.eq ? equalize(source, doc.sampleRate, l.bands) : dynamics(source, doc.sampleRate, l.params).channels);
+        } catch (err) {
+          setError(String(err));
+          setApplying(false);
+        }
+      };
+      const l = live.current;
+      w.postMessage(l.eq ? { kind: 'eq', id: 1, bands: l.bands, from: 0, to: total } : { kind: 'dynamics', id: 1, params: l.params, from: 0, to: total });
+    } catch {
+      try {
+        const l = live.current;
+        commit.current(l.eq ? equalize(source, doc.sampleRate, l.bands) : dynamics(source, doc.sampleRate, l.params).channels);
+      } catch (e) {
+        setError(String(e));
+        setApplying(false);
+      }
+    }
   };
   const control = (key: keyof Omit<Dynamics, 'mode'>, caption: string, min: number, max: number, step: number, fine: number, digits: number, unit = '') =>
     <EffectParameter label={caption} value={params[key]} initial={neutralDynamics(params.mode)[key]} spec={{ min, max, step, fine, digits }} unit={unit} onChange={value => setParams(old => ({ ...old, [key]: value }))}/>;
-  const graph = eq ? <DetailedEffectGraph eq={eq} bands={bands} source={source} output={output} rate={doc.sampleRate} params={params} trace={trace} scroll={scroll} onBandChange={update}/> : <DynamicsPeakGraph original={doc.channels} output={output} offset={range.startSample} rate={doc.sampleRate} params={params} trace={trace} scroll={scroll} onParamsChange={patch => setParams(old => ({ ...old, ...patch }))}/>;
+  const graph = eq ? <DetailedEffectGraph eq={eq} bands={bands} source={source} fullSource={doc.channels} selectionStart={range.startSample} output={output} rate={doc.sampleRate} params={params} trace={trace} scroll={scroll} highlightedBand={litBand} onBandHover={setLitBand} onBandChange={update}/> : <DynamicsPeakGraph original={doc.channels} output={output} offset={range.startSample} rate={doc.sampleRate} params={params} trace={trace} scroll={scroll} liveQueueRef={liveDynamicsQueueRef} onParamsChange={patch => setParams(old => ({ ...old, ...patch }))}/>;
   return <div className="zonyx-advanced-backdrop"><EffectPanel className={`zonyx-advanced ${eq ? 'zonyx-equalizer' : 'zonyx-dynamics'}`} minWidth={eq ? 900 : 760} minHeight={eq ? 560 : 400} role="dialog" aria-modal="true" aria-labelledby="advanced-title">
-    <header><h2 id="advanced-title">{eq ? label : 'Z-Limit/Comp'}</h2><button type="button" aria-label="Fermer" onClick={props.onClose}>×</button></header>
+    <header><h2 id="advanced-title">{eq ? label : 'Z-Limit/Comp'}</h2><button type="button" aria-label={T('Fermer', 'Close')} onClick={props.onClose}>×</button></header>
     <main><fieldset className="zonyx-effect-body" disabled={applying} inert={applying}>
-      {eq ? <><div className="zonyx-eq-layout">{graph}<div className="zonyx-eq-rack" role="group" aria-label="Sept bandes de l’égaliseur">
-        {bands.map((b, i) => <div className="zonyx-band" key={i} style={{ color: colors[i], borderColor: colors[i] }} role="group" aria-label={`Bande de ${b.frequency} Hz`}>
+      {eq ? <><div className="zonyx-eq-layout">{graph}<div className="zonyx-eq-rack" role="group" aria-label={T('Sept bandes de l’égaliseur', 'Seven equalizer bands')}>
+        {bands.map((b, i) => <div className="zonyx-band" key={i} data-band-lit={litBand === i ? 'true' : undefined} style={{ color: activeColors[i], borderColor: activeColors[i] }} role="group" aria-label={T(`Bande de ${b.frequency} Hz`, `${b.frequency} Hz band`)} onPointerEnter={() => setLitBand(i)} onPointerLeave={() => setLitBand(cur => cur === i ? null : cur)} onPointerDown={() => setLitBand(i)}>
           <strong>{Math.round(b.frequency)} Hz</strong>
           <div className="zonyx-filter-type">
             <FilterShape value={b.type??'peaking'} index={i} initial={bandsDefault(doc.sampleRate)[i]?.type??'peaking'} onChange={type=>update(i,{type})}/>
-            <select aria-label={`Bande ${i+1} : pente`} disabled={!['highpass','lowpass','lowshelf','highshelf'].includes(b.type??'peaking')} value={b.order??2} onDoubleClick={()=>update(i,{order:bandsDefault(doc.sampleRate)[i]?.order??2})} onChange={e=>update(i,{order:Number(e.target.value) as Band['order']})}>{[1,2,4,6,8].map(n=><option key={n} value={n}>{n*6} dB/oct{n===1?' Gentle':n>=4?' Steep':''}</option>)}</select>
+            <select aria-label={T(`Bande ${i+1} : pente`, `Band ${i+1}: slope`)} disabled={!['highpass','lowpass','lowshelf','highshelf'].includes(b.type??'peaking')} value={b.order??2} onDoubleClick={()=>update(i,{order:bandsDefault(doc.sampleRate)[i]?.order??2})} onChange={e=>update(i,{order:Number(e.target.value) as Band['order']})}>{[1,2,4,6,8].map(n=><option key={n} value={n}>{n*6} dB/oct{n===1?T(' Douce', ' Gentle'):n>=4?T(' Raide', ' Steep'):''}</option>)}</select>
           </div>
           <EffectGain disabled={!hasGain(b)} label={`${b.frequency} Hz : gain`} value={b.gainDb} onChange={gainDb => update(i, { gainDb })}/>
         </div>)}
-      </div></div><output className="zonyx-hint zonyx-eq-frequency" aria-live="off" aria-label="Fréquence de la bande sélectionnée">{formatEqFrequency(frequencyBand===null?null:bands[frequencyBand].frequency)}</output></> : <>
+      </div></div><output className="zonyx-hint zonyx-eq-frequency" aria-live="off" aria-label={T('Fréquence de la bande sélectionnée', 'Selected band frequency')}>{formatEqFrequency(frequencyBand===null?null:bands[frequencyBand].frequency)}</output></> : <>
         {graph}<div className="zonyx-dynamics-controls">
           <div className="zonyx-control-group zonyx-mode" role="group" aria-label="Mode" onDoubleClick={() => setParams(old => ({ ...old, mode: props.effect === 'compressor' ? 'compressor' : 'limiter' }))}><span>MODE</span>{(['limiter', 'compressor'] as const).map(mode => <button type="button" key={mode} aria-pressed={params.mode === mode} onClick={() => setParams(old => ({ ...old, mode }))}>{mode === 'limiter' ? 'LIMIT' : 'COMP'}</button>)}</div>
-          <div className="zonyx-control-group" role="group" aria-label="Niveau">{control('input', 'Gain', -24, 24, .5, .1, 1, 'dB')}{control('ceiling','Plafond',CEILING_RANGE.min,CEILING_RANGE.max,.5,.1,1,'dBFS')}{params.mode==='compressor'&&control('threshold','Seuil',-60,0,.5,.1,1,'dBFS')}</div>
-          {params.mode === 'compressor' && <div className="zonyx-control-group" role="group" aria-label="Compression">{control('ratio', 'Ratio', 1, 20, .5, .1, 1, ':1')}{control('knee', 'Coude', 0, 24, .5, .1, 1, 'dB')}{control('makeup', 'Compens.', -24, 24, .5, .1, 1, 'dB')}</div>}
-          <div className="zonyx-control-group" role="group" aria-label="Enveloppe">{control('attack', 'Attaque', 0, 100, 1, .1, 1, 'ms')}{control('release', 'Relâch.', 10, 2000, 20, 1, 0, 'ms')}</div>
-          <div className="zonyx-control-group" role="group" aria-label="Défilement"><EffectParameter label="Défilement" value={scroll} initial={0} spec={{min:-3,max:3,step:.25,fine:.05,digits:2}} onChange={setScroll}/></div>
-        </div><p className="zonyx-hint">Sortie : clair → orange pour les niveaux forts · Réduction de gain : violet · Ligne verte : seuil/plafond en direct · Limiteur sur crêtes d’échantillons, pas true peak</p>
+          <div className="zonyx-control-group" role="group" aria-label={T('Niveau', 'Level')}>{control('input', 'Gain', -24, 24, .5, .1, 1, 'dB')}{control('ceiling',T('Plafond', 'Ceiling'),CEILING_RANGE.min,CEILING_RANGE.max,.5,.1,1,'dBFS')}{params.mode==='compressor'&&control('threshold',T('Seuil', 'Threshold'),-60,0,.5,.1,1,'dBFS')}</div>
+          {params.mode === 'compressor' && <div className="zonyx-control-group" role="group" aria-label="Compression">{control('ratio', 'Ratio', 1, 20, .5, .1, 1, ':1')}{control('knee', T('Coude', 'Knee'), 0, 24, .5, .1, 1, 'dB')}{control('makeup', T('Compens.', 'Makeup'), -24, 24, .5, .1, 1, 'dB')}</div>}
+          <div className="zonyx-control-group" role="group" aria-label={T('Enveloppe', 'Envelope')}>{control('attack', T('Attaque', 'Attack'), 0, 100, 1, .1, 1, 'ms')}{control('release', T('Relâch.', 'Release'), 10, 2000, 20, 1, 0, 'ms')}</div>
+          <div className="zonyx-control-group" role="group" aria-label={T('Défilement', 'Scroll')}><EffectParameter label={T('Défilement', 'Scroll')} value={scroll} initial={0} spec={{min:-3,max:3,step:.25,fine:.05,digits:2}} onChange={setScroll}/></div>
+        </div><p className="zonyx-hint">{T('Sortie : clair → orange pour les niveaux forts · Réduction de gain : violet · Ligne verte : seuil/plafond en direct · Limiteur sur crêtes d’échantillons, pas true peak', 'Output: bright -> orange for loud levels · Gain reduction: cyan/green · Green line: live threshold/ceiling · Sample-peak limiter, not true peak')}</p>
       </>}
     </fieldset>{error && <p role="alert">{error}</p>}</main>
-    <footer><span role="status">{applying ? 'Application…' : ''}</span><button type="button" onClick={props.onClose}>Annuler</button><button type="button" onClick={apply} disabled={!source[0]?.length || pending || applying || !!error}>Appliquer</button></footer>
+    <footer><span role="status">{applying ? T('Application…', 'Applying…') : ''}</span><button type="button" onClick={props.onClose}>{T('Annuler', 'Cancel')}</button><button type="button" onClick={apply} disabled={!total || applying || !!error}>{T('Appliquer', 'Apply')}</button></footer>
   </EffectPanel></div>;
 }

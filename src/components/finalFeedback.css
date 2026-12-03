@@ -9,24 +9,24 @@
 #root#root#root button.zonyx-resize-grip:is(:hover,:focus-visible,:active,.is-resizing){color:#39ff14!important;filter:drop-shadow(0 0 3px #39ff14) drop-shadow(0 0 7px #39ff1480)!important}
 #root#root#root .zonyx-pitcher .zonyx-legacy-controls{display:flex;flex-direction:column;gap:28px;width:min(680px,100%);margin:auto;padding:10px 24px 18px;box-sizing:border-box}
 #root#root#root .zonyx-pitcher-fader{display:flex;flex-direction:column;gap:8px;width:100%;color:white}
-.zonyx-pitcher-fader-title{text-align:center;font-size:14px;font-weight:700}
+#root#root#root .zonyx-pitcher .zonyx-pitcher-fader-title{text-align:center;font-size:14px;font-weight:700;color:#39ff14!important;text-shadow:0 0 6px rgba(57,255,20,.45)}
 .zonyx-pitcher-scale{height:38px;position:relative;margin:0 13px;font:11px/1.3 monospace;color:white}
 .zonyx-pitcher-scale>span{position:absolute;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;white-space:nowrap}
 .zonyx-pitcher-scale i{display:block;height:10px;width:2px;background:white}
 #root#root#root input.zonyx-pitcher-horizontal{appearance:none;-webkit-appearance:none;writing-mode:horizontal-tb;direction:ltr;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;accent-color:#39ff14}
 #root#root#root input.zonyx-pitcher-horizontal::-webkit-slider-runnable-track{height:7px;border-radius:6px;background:#9a4dff;border:1px solid #bd93f9}
-#root#root#root input.zonyx-pitcher-horizontal::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#39ff14;border:2px solid #c2ffb6;box-shadow:0 0 7px #39ff14,0 0 13px #39ff1466}
+#root#root#root input.zonyx-pitcher-horizontal::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#39ff14;border:2px solid #10240d;box-shadow:none;transition:border-color .14s ease,box-shadow .14s ease}
 #root#root#root input.zonyx-pitcher-horizontal::-moz-range-track{height:7px;border-radius:6px;background:#9a4dff}
-#root#root#root input.zonyx-pitcher-horizontal::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#39ff14;border:2px solid #c2ffb6;box-shadow:0 0 7px #39ff14}
+#root#root#root input.zonyx-pitcher-horizontal::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#39ff14;border:2px solid #10240d;box-shadow:none;transition:border-color .14s ease,box-shadow .14s ease}
 #root#root#root .zonyx-pitcher-fader>output{text-align:center;color:white!important;font:600 13px monospace}
 .zonyx-pitcher-progress{display:none}
 @media(max-width:600px){.zonyx-pitcher-scale{font-size:9px}}
 
-/* Halo des faders : uniquement sur la poignee (le bouton), de la couleur du fader. */
+/* Halo des faders : uniquement sur la poignee (le bouton), entourage blanc puis halo de la couleur du fader. */
 #root#root#root input[type=range]{--zonyx-fader-glow:#39ff14;overflow:visible;filter:none}
 #root#root#root .zonyx-gain input[type=range]{--zonyx-fader-glow:var(--zonyx-control-color,#39ff14)}
-#root#root#root input[type=range]:not(:disabled):is(:active,:focus-visible)::-webkit-slider-thumb,#root#root#root input[type=range]:not(:disabled)::-webkit-slider-thumb:hover,#root#root#root .zonyx-gain.is-adjusting input[type=range]:not(:disabled)::-webkit-slider-thumb{box-shadow:0 0 4px var(--zonyx-fader-glow),0 0 10px var(--zonyx-fader-glow),0 0 20px var(--zonyx-fader-glow)!important}
-#root#root#root input[type=range]:not(:disabled):is(:active,:focus-visible)::-moz-range-thumb,#root#root#root input[type=range]:not(:disabled)::-moz-range-thumb:hover{box-shadow:0 0 4px var(--zonyx-fader-glow),0 0 10px var(--zonyx-fader-glow),0 0 20px var(--zonyx-fader-glow)!important}
+#root#root#root input[type=range]:not(:disabled):is(:active,[data-thumb-hover=true],[data-thumb-grab=true],[data-thumb-active=true])::-webkit-slider-thumb{border:3px solid #fff!important;border-color:#fff!important;background:var(--zonyx-fader-glow,#39ff14)!important;box-shadow:0 0 6px var(--zonyx-fader-glow),0 0 14px var(--zonyx-fader-glow),0 0 26px var(--zonyx-fader-glow),0 0 42px var(--zonyx-fader-glow)!important}
+#root#root#root input[type=range]:not(:disabled):is(:active,[data-thumb-hover=true],[data-thumb-grab=true],[data-thumb-active=true])::-moz-range-thumb{border:3px solid #fff!important;border-color:#fff!important;background:var(--zonyx-fader-glow,#39ff14)!important;box-shadow:0 0 6px var(--zonyx-fader-glow),0 0 14px var(--zonyx-fader-glow),0 0 26px var(--zonyx-fader-glow),0 0 42px var(--zonyx-fader-glow)!important}
 
 /* Bouton d'aide ? : sans cadre, vert lumineux au survol. */
 #root#root#root button.zonyx-help-trigger{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;color:#fff!important;text-shadow:none!important}

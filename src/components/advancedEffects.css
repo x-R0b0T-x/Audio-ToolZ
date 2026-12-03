@@ -32,24 +32,25 @@
 .zonyx-advanced button.zonyx-eq-point{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;width:24px;height:24px;min-width:24px;max-width:24px;padding:0;border:2px solid;border-radius:50%;background:#21182c;color:#fff;font:600 12.5px system-ui,sans-serif;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:move}
 
 .zonyx-eq-rack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:4px;min-height:0;background:var(--bg-canvas);border:1px solid var(--border-subtle);padding:6px}
-.zonyx-band{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:0;border-top:3px solid;padding-top:5px;font-size:13px}
+.zonyx-band{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:0;border-top:3px solid;padding-top:5px;font-size:13px;--zonyx-fader-glow:var(--zonyx-control-color,#bd93f9)}
 .zonyx-band strong{font-size:13px;white-space:nowrap;font-weight:600;color:#fff}
-.zonyx-band:nth-child(1){--zonyx-control-color:#a65de0}
-.zonyx-band:nth-child(2){--zonyx-control-color:#df69b3}
-.zonyx-band:nth-child(3){--zonyx-control-color:#df8762}
-.zonyx-band:nth-child(4){--zonyx-control-color:#d6cb65}
-.zonyx-band:nth-child(5){--zonyx-control-color:#84c866}
-.zonyx-band:nth-child(6){--zonyx-control-color:#61bcb5}
-.zonyx-band:nth-child(7){--zonyx-control-color:#6499df}
+.zonyx-band:nth-child(1){--zonyx-control-color:#a65de0;--zonyx-fader-glow:#a65de0}
+.zonyx-band:nth-child(2){--zonyx-control-color:#df69b3;--zonyx-fader-glow:#df69b3}
+.zonyx-band:nth-child(3){--zonyx-control-color:#df8762;--zonyx-fader-glow:#df8762}
+.zonyx-band:nth-child(4){--zonyx-control-color:#d6cb65;--zonyx-fader-glow:#d6cb65}
+.zonyx-band:nth-child(5){--zonyx-control-color:#84c866;--zonyx-fader-glow:#84c866}
+.zonyx-band:nth-child(6){--zonyx-control-color:#61bcb5;--zonyx-fader-glow:#61bcb5}
+.zonyx-band:nth-child(7){--zonyx-control-color:#6499df;--zonyx-fader-glow:#6499df}
 
-/* Faders de gain : halo vert au survol et pendant l'utilisation (souris, molette, clavier) */
+/* Faders de gain : piste coloree par bande, halo porte uniquement par le bouton rond dans zonyxHalo.css */
 .zonyx-gain{flex:1 1 0;min-height:110px;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;color:#fff}
 .zonyx-fader-track{position:relative;display:block;flex:1 1 0;min-height:0;width:44px}
-.zonyx-gain input{position:absolute;right:0;top:0;height:100%;width:24px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;writing-mode:vertical-lr;direction:rtl;cursor:pointer;touch-action:none;transition:filter .15s ease}
+.zonyx-gain input{position:absolute;right:0;top:0;height:100%;width:24px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;writing-mode:vertical-lr;direction:rtl;cursor:pointer;touch-action:none}
 /* Piste explicite : couleur de la bande sous le curseur, gris uniforme au-dessus (Chrome éclaircit sinon la piste de certaines couleurs) */
 .zonyx-gain input::-webkit-slider-runnable-track{width:8px;border-radius:5px;background:linear-gradient(to top,var(--zonyx-control-color,#bd93f9) calc(10px + (100% - 20px) * var(--zonyx-f,.5)),#3b4054 calc(10px + (100% - 20px) * var(--zonyx-f,.5)))}
-.zonyx-gain input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-left:-6px;border-radius:50%;background:var(--zonyx-control-color,#bd93f9);border:2px solid #13151c}
-.zonyx-gain:hover input,.zonyx-gain.is-adjusting input,.zonyx-gain input:focus-visible{filter:drop-shadow(0 0 3px #39ff14) drop-shadow(0 0 8px rgba(57,255,20,.75))}
+.zonyx-gain input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-left:-6px;border-radius:50%;background:var(--zonyx-control-color,#bd93f9);border:2px solid #13151c;transition:border-color .14s ease,box-shadow .14s ease}
+.zonyx-gain input::-moz-range-track{width:8px;border-radius:5px;background:linear-gradient(to top,var(--zonyx-control-color,#bd93f9) calc(10px + (100% - 20px) * var(--zonyx-f,.5)),#3b4054 calc(10px + (100% - 20px) * var(--zonyx-f,.5)))}
+.zonyx-gain input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--zonyx-control-color,#bd93f9);border:2px solid #13151c;transition:border-color .14s ease,box-shadow .14s ease}
 .zonyx-gain output{font:13px system-ui,sans-serif;color:#fff}
 .zonyx-fader-ticks{position:absolute;left:6px;top:10px;bottom:10px;width:11px;pointer-events:none}
 .zonyx-fader-ticks i{position:absolute;right:0;width:5px;height:1px;background:#fff9}
@@ -101,7 +102,7 @@
 .zonyx-advanced footer [role=status]{display:block;max-width:55%;font-size:12px}
 .zonyx-dynamics .zonyx-graph-caption{display:none}
 
-.zonyx-advanced{border-color:#39ff1480;box-shadow:0 0 0 1px #39ff1430,0 0 14px #39ff1470,0 0 36px #39ff1438,0 24px 48px #000b}
+.zonyx-advanced{border-color:#39ff14;box-shadow:inset 0 0 0 1px rgba(57,255,20,.3),0 0 12px 2px rgba(34,197,14,.65),0 0 28px 4px rgba(20,150,10,.42),0 24px 48px #000c}
 .zonyx-advanced footer [role=status]{min-height:18px}
 
 
@@ -134,11 +135,18 @@
 #root .zonyx-dynamics-controls{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;padding-top:8px}
 #root .zonyx-dynamics-controls>.zonyx-control-group{flex:none;gap:6px;padding-left:7px;padding-right:7px}
 
-#root .zonyx-dynamics-controls .zonyx-control-group[aria-label="Défilement"] .zonyx-parameter>button{width:54px;height:54px}
+#root .zonyx-dynamics-controls .zonyx-control-group:is([aria-label="Défilement"],[aria-label="Scroll"]) .zonyx-parameter>button{width:54px;height:54px}
 
-#root .zonyx-dynamics-controls .zonyx-control-group[aria-label="Défilement"]{margin-left:auto;border-right:0;padding-right:0;order:99}
+#root .zonyx-dynamics-controls .zonyx-control-group:is([aria-label="Défilement"],[aria-label="Scroll"]){margin-left:auto;border-right:0;padding-right:0;order:99}
 
 /* Controls remain accessible without a horizontal scrollbar. */
 #root .zonyx-dynamics-controls{overflow:visible!important;flex-wrap:wrap!important;row-gap:8px;align-items:flex-start}
 #root .zonyx-dynamics-controls .zonyx-control-group:not(:has(>span)){padding-top:0}
-#root .zonyx-dynamics-controls .zonyx-control-group[aria-label="Défilement"]{margin-left:auto;order:99;border-right:0;padding-right:0}
+#root .zonyx-dynamics-controls .zonyx-control-group:is([aria-label="Défilement"],[aria-label="Scroll"]){margin-left:auto;order:99;border-right:0;padding-right:0}
+
+/* Mode GPU : halos lumineux des elements graphiques (les boules EQ ne s'illuminent qu'au survol ou au clic) */
+html[data-gpu="on"] #root .zonyx-band::before{height:4px;box-shadow:0 0 8px var(--zonyx-control-color),0 0 18px color-mix(in srgb,var(--zonyx-control-color) 65%,transparent)}
+html[data-gpu="on"] #root .zonyx-filter-shape summary svg{filter:saturate(1.6) brightness(1.35) drop-shadow(0 0 5px var(--zonyx-control-color,#39ff14))}
+html[data-gpu="on"] #root .zonyx-rv-room svg circle{filter:drop-shadow(0 0 6px #39ff14) drop-shadow(0 0 14px rgba(57,255,20,.65))}
+html[data-gpu="on"] #root .zonyx-fade-editor{filter:drop-shadow(0 0 4px rgba(57,255,20,.25))}
+html[data-gpu="on"] #root .zonyx-dn-scope,html[data-gpu="on"] #root .zonyx-mod-scope{filter:drop-shadow(0 0 6px rgba(179,77,255,.28))}

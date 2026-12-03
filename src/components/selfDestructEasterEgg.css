@@ -1,0 +1,393 @@
+/* Fullscreen realistic PC crash -> BSOD -> signal loss -> slow REBOOT Easter Egg */
+
+.zonyx-self-destruct-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483005;
+  pointer-events: all;
+  cursor: none !important;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+
+.zonyx-self-destruct-layer * {
+  cursor: none !important;
+}
+
+.zonyx-self-destruct-layer.is-restoring {
+  opacity: 0;
+}
+
+.zonyx-self-destruct-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Phase 3: Realistic Windows-style critical BSOD screen */
+.zonyx-bsod-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(28px, 8vw, 110px);
+  background: #0058b8;
+  color: #ffffff;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  animation: zonyx-bsod-flicker 0.14s steps(2, end) 2;
+}
+
+.zonyx-bsod-screen::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.06) 0px,
+    rgba(0, 0, 0, 0.06) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.zonyx-bsod-inner {
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.zonyx-bsod-sad {
+  font-size: clamp(72px, 11vw, 128px);
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.zonyx-bsod-title {
+  margin: 0;
+  font-size: clamp(20px, 2.5vw, 29px);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.zonyx-bsod-body {
+  margin: 0;
+  font-size: clamp(15px, 1.8vw, 21px);
+  font-weight: 300;
+  line-height: 1.45;
+  opacity: 0.94;
+}
+
+.zonyx-bsod-pct {
+  margin: 4px 0 10px;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.zonyx-bsod-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.zonyx-bsod-qr {
+  width: 76px;
+  height: 76px;
+  flex: none;
+  background:
+    repeating-conic-gradient(#ffffff 0% 25%, #0058b8 0% 50%) 0 0 / 12px 12px;
+  border: 6px solid #ffffff;
+  box-sizing: border-box;
+}
+
+.zonyx-bsod-codes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.92;
+  font-family: Consolas, ui-monospace, monospace;
+}
+
+/* Phase 4: Hard power-off black screen + fading monitor OSD */
+.zonyx-nosignal-screen {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+}
+
+.zonyx-nosignal-osd {
+  position: fixed;
+  top: 28px;
+  right: 34px;
+  padding: 10px 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(18, 22, 28, 0.9);
+  color: rgba(255, 255, 255, 0.88);
+  font-family: Consolas, ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  animation: zonyx-nosignal-fade 0.95s ease-out forwards;
+}
+
+/* Phase 5: Slow suspenseful 5.7-second POST / REBOOT screen */
+.zonyx-reboot-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: #040607;
+  color: #d6e4da;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.zonyx-reboot-terminal {
+  width: min(680px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 28px;
+  border: 1px solid rgba(57, 255, 20, 0.24);
+  border-radius: 6px;
+  background: rgba(8, 12, 10, 0.95);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.9);
+}
+
+.zonyx-reboot-header {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: rgba(214, 228, 218, 0.65);
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.zonyx-reboot-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(18px, 2.4vw, 24px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.zonyx-reboot-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zonyx-reboot-bar-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(57, 255, 20, 0.45);
+  background: #0a100c;
+  overflow: hidden;
+}
+
+.zonyx-reboot-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1ea82d 0%, #39ff14 100%);
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.65);
+  transition: width 120ms linear;
+}
+
+.zonyx-reboot-bar-readout {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #39ff14;
+  font-variant-numeric: tabular-nums;
+}
+
+.zonyx-reboot-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 112px;
+  padding-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(216, 232, 222, 0.88);
+}
+
+.zonyx-reboot-log-line {
+  animation: zonyx-log-in 0.18s ease-out both;
+}
+
+/* Phase 6: Relief punchline */
+.zonyx-self-destruct-jk {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 28px;
+  border-radius: 10px;
+  border: 2px solid #39ff14;
+  background: rgba(6, 12, 8, 0.98);
+  color: #39ff14;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  text-align: center;
+  box-shadow:
+    0 0 28px rgba(57, 255, 20, 0.5),
+    0 18px 46px rgba(0, 0, 0, 0.92);
+  animation: zonyx-jk-pop 0.24s cubic-bezier(0.2, 1.35, 0.35, 1) both;
+}
+
+.zonyx-self-destruct-jk-main {
+  font-size: clamp(15px, 2.2vw, 22px);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.zonyx-self-destruct-jk-sub {
+  color: #f3f7f4;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.zonyx-self-destruct-cursor {
+  display: inline-block;
+  margin-left: 4px;
+  animation: zonyx-jk-blink 0.55s steps(1, end) infinite;
+}
+
+@keyframes zonyx-bsod-flicker {
+  0% {
+    filter: brightness(1.6) contrast(1.4);
+  }
+  50% {
+    filter: brightness(0.4);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+@keyframes zonyx-nosignal-fade {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes zonyx-log-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zonyx-jk-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes zonyx-jk-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Celebratory floating banner shown right after the app restores */
+.zonyx-sixth-banner {
+  position: fixed;
+  top: 62px;
+  left: 50%;
+  z-index: 2147483004;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 2px solid #39ff14;
+  background: linear-gradient(180deg, rgba(18, 11, 30, 0.97) 0%, rgba(10, 18, 12, 0.97) 100%);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.8),
+    0 0 22px rgba(57, 255, 20, 0.45),
+    inset 0 0 12px rgba(179, 77, 255, 0.24);
+  pointer-events: none;
+  user-select: none;
+  animation: zonyx-sixth-banner-in 0.34s cubic-bezier(0.2, 1.3, 0.35, 1) both;
+}
+
+.zonyx-sixth-banner-title {
+  color: #39ff14;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.55);
+}
+
+.zonyx-sixth-banner-sub {
+  color: #f4f7f5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@keyframes zonyx-sixth-banner-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zonyx-self-destruct-layer,
+  .zonyx-bsod-screen,
+  .zonyx-nosignal-osd,
+  .zonyx-reboot-log-line,
+  .zonyx-self-destruct-jk,
+  .zonyx-self-destruct-cursor,
+  .zonyx-sixth-banner {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,5 +1,7 @@
 .zonyx-denoiser .zonyx-dn{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0}
+.zonyx-denoiser .zonyx-dn-scope-wrap{position:relative;width:100%}
 .zonyx-denoiser .zonyx-dn-scope{display:block;width:100%;height:auto;border-radius:6px}
+.zonyx-denoiser .zonyx-scope-bloom{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:6px}
 .zonyx-denoiser .zonyx-dn-legend{display:flex;justify-content:center;gap:22px;font-size:11px;color:#fff}
 .zonyx-denoiser .zonyx-dn-legend span{display:inline-flex;align-items:center;gap:7px}
 .zonyx-denoiser .zonyx-dn-legend i{display:inline-block;width:18px;height:3px;border-radius:2px}

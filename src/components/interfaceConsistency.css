@@ -16,25 +16,41 @@ html:root{--bg-canvas:#17131f;--bg-surface:#21192b;--bg-elevated:#2b2038;--bg-ho
 #root .zonyx-delay-panel>footer>span{display:none}
 .zonyx-welcome-vinyl{animation:zonyx-welcome-vinyl-spin 1.8s linear infinite;transform-origin:center;pointer-events:none}
 @keyframes zonyx-welcome-vinyl-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.zonyx-settings-panel{width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-surface);color:var(--text-primary);font-size:12px}
+.zonyx-settings-panel{width:min(580px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-surface);color:var(--text-primary);font-size:12.5px;box-shadow:0 24px 64px rgba(0,0,0,.72)}
 .zonyx-settings-panel>header{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border-subtle);background:var(--bg-elevated)}
-.zonyx-settings-panel h2{margin:0;text-align:center;font-size:14px;font-weight:700}
-.zonyx-settings-panel>main{overflow:auto;padding:16px;display:grid;gap:16px}
-.zonyx-settings-panel section{display:grid;gap:9px;padding:12px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--bg-input)}
-.zonyx-settings-panel h3{display:flex;align-items:center;gap:8px;margin:0;color:var(--accent-secondary);font-weight:700}
-.zonyx-settings-panel p{margin:0;line-height:1.5;color:var(--text-secondary)}
+.zonyx-settings-panel h2{margin:0;text-align:center;font-size:14px;font-weight:700;letter-spacing:.01em}
+.zonyx-settings-panel>main{overflow:auto;padding:14px 16px;display:grid;gap:12px}
+.zonyx-settings-panel section{display:grid;gap:10px;padding:13px 14px;border:1px solid var(--border-subtle);border-radius:10px;background:var(--bg-input)}
+.zonyx-settings-panel h3{display:flex;align-items:center;gap:8px;margin:0;color:var(--accent-secondary);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.zonyx-settings-panel p{margin:0;line-height:1.45;color:var(--text-secondary)}
+.zonyx-settings-hint{font-size:11.5px;color:var(--text-secondary)}
+.zonyx-settings-status{padding:7px 10px;border-radius:7px;border:1px solid rgba(57,255,20,.32);background:rgba(57,255,20,.08);color:var(--text-primary)!important;font-size:12px}
 .zonyx-settings-icon{width:16px;height:16px;flex:none;color:var(--accent-secondary)!important}
-.zonyx-settings-panel button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:32px;padding:6px 12px;border:1px solid var(--zonyx-purple);border-radius:7px;background:var(--zonyx-button-bg);color:var(--text-primary);font-weight:600;cursor:pointer}
+.zonyx-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.zonyx-settings-field{display:grid;gap:5px;min-width:0}
+.zonyx-settings-field>span{font-size:11.5px;font-weight:600;color:var(--text-secondary)}
+.zonyx-settings-panel button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:6px 13px;border:1px solid var(--border-subtle);border-radius:7px;background:var(--bg-elevated);color:var(--text-primary);font-size:12px;font-weight:600;cursor:pointer;transition:border-color 140ms ease,background-color 140ms ease,box-shadow 140ms ease,color 140ms ease}
+.zonyx-settings-panel button:not(:disabled):is(:hover,:focus-visible){border-color:var(--accent-secondary,#39ff14);background:var(--bg-hover);box-shadow:0 0 0 1px rgba(57,255,20,.32),0 0 10px rgba(57,255,20,.22);outline:none}
 .zonyx-settings-panel button svg{width:15px;height:15px;flex:none}
-.zonyx-settings-panel button:disabled{opacity:.5;cursor:default}
-.zonyx-settings-panel .zonyx-settings-close{width:32px;padding:0;background:transparent}
-.zonyx-settings-panel select{width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:7px;background:var(--bg-surface);color:var(--text-primary)}
-.zonyx-settings-panel select:disabled{opacity:.5}
-.zonyx-settings-actions{display:flex;flex-wrap:wrap;gap:8px}
-.zonyx-settings-devices{display:grid;gap:5px;max-height:160px;overflow:auto}
-.zonyx-settings-devices>button{justify-content:space-between;text-align:left}
-.zonyx-settings-devices>button[aria-pressed=true]{border-color:var(--accent-secondary);box-shadow:inset 0 0 0 1px var(--accent-secondary)}
-.zonyx-settings-check{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.zonyx-settings-check input{accent-color:var(--accent-secondary)}
+.zonyx-settings-panel button:disabled{opacity:.48;cursor:default}
+.zonyx-settings-panel .zonyx-settings-close{width:30px;min-height:30px;padding:0;background:transparent;border-color:transparent;color:var(--text-secondary)}
+.zonyx-settings-panel .zonyx-settings-close:hover{color:var(--text-primary);border-color:var(--accent-secondary,#39ff14);background:var(--bg-hover)}
+.zonyx-settings-panel .zonyx-settings-icon-btn{width:34px;padding:0;flex:0 0 34px}
+.zonyx-settings-panel select{width:100%;min-height:34px;padding:6px 10px;border:1px solid var(--border-subtle);border-radius:7px;background:var(--bg-surface);color:var(--text-primary);font-size:12px;cursor:pointer;transition:border-color 140ms ease,box-shadow 140ms ease}
+.zonyx-settings-panel select:not(:disabled):is(:hover,:focus-visible){border-color:var(--accent-secondary,#39ff14);box-shadow:0 0 0 1px rgba(57,255,20,.25);outline:none}
+.zonyx-settings-panel select:disabled{opacity:.5;cursor:default}
+.zonyx-settings-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.zonyx-settings-devices{display:grid;gap:6px;max-height:150px;overflow:auto;padding-right:2px}
+.zonyx-settings-devices>button{justify-content:space-between;text-align:left;width:100%;background:var(--bg-surface);font-weight:500}
+.zonyx-settings-devices>button[aria-pressed=true]{border-color:var(--accent-secondary,#39ff14);background:rgba(57,255,20,.08);box-shadow:inset 0 0 0 1px rgba(57,255,20,.35)}
+.zonyx-settings-check-mark{color:var(--accent-secondary,#39ff14)}
+.zonyx-settings-checks{display:grid;gap:4px}
+.zonyx-settings-check{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px;border-radius:7px;border:1px solid transparent;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease}
+.zonyx-settings-check:hover{background:rgba(255,255,255,.03);border-color:rgba(57,255,20,.28)}
+.zonyx-settings-check input{width:15px;height:15px;accent-color:var(--accent-secondary);cursor:pointer}
+.zonyx-settings-tuto-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.zonyx-settings-tuto-row>p{flex:1 1 220px}
 .zonyx-settings-panel>footer{display:flex;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--border-subtle);background:var(--bg-elevated)}
+.zonyx-settings-ok{min-width:108px;border-color:var(--border-strong)!important}
+.zonyx-settings-ok:hover{border-color:var(--accent-secondary,#39ff14)!important}
 @media(prefers-reduced-motion:reduce){.zonyx-welcome-vinyl{animation:none}}

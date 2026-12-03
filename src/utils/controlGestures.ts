@@ -108,14 +108,21 @@ function resetChoice(target: Element): boolean {
 export function installControlGestures(root: HTMLElement): () => void {
   const accumulated = new WeakMap<Element, number>();
   const wheel = (event: WheelEvent) => {
-    if (!(event.target instanceof Element) || event.ctrlKey || !event.deltaY) return;
+    const rawDelta = event.deltaY || event.deltaX;
+    if (!(event.target instanceof Element) || event.ctrlKey || !rawDelta) return;
+    if (event.target.closest('.zonyx-gain, .zonyx-st-band-col')) return;
     const stereo = event.target.closest('.zonyx-rv-stereo');
     if (stereo && event.target.closest('.zonyx-value-entry input')) return;
-    const field = event.target.closest('input[type="range"], input[type="number"], [role="slider"]') ?? stereo?.querySelector('[role="slider"]');
+    const faderBand = event.target.closest(
+      '.zonyx-pitcher-fader, .zonyx-rv-fader-track, .zonyx-rv-faders > label, [data-zonyx-fader-band]'
+    );
+    const field =
+      event.target.closest('input[type="range"], input[type="number"], [role="slider"]') ??
+      faderBand?.querySelector('input[type="range"]') ?? stereo?.querySelector('[role="slider"]');
     if (!(field instanceof HTMLElement) || !root.contains(field) || field.matches(':disabled, [aria-disabled="true"]')) return;
     if (field instanceof HTMLInputElement && field.readOnly) return;
     event.preventDefault(); event.stopPropagation();
-    const delta = event.deltaMode === 0 ? event.deltaY : event.deltaY * 40;
+    const delta = event.deltaMode === 0 ? rawDelta : rawDelta * 40;
     const old = accumulated.get(field) ?? 0;
     const sum = (Math.sign(old) === Math.sign(delta) ? old : 0) + delta;
     if (Math.abs(sum) < 40) { accumulated.set(field, sum); return; }

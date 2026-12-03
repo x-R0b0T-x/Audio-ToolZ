@@ -26,7 +26,10 @@ export const settingsFr: Record<string, string> = {
   "settings.listFail": "Je n’ai pas pu lire la liste des périphériques. Vous pouvez réessayer.",
   "settings.found": "J’ai retrouvé vos cartes son et microphones.",
   "settings.noMic": "Je n’ai pas accès au microphone : vérifiez son autorisation et son branchement.",
-  "settings.micFail": "Je n’ai pas pu accéder au microphone. Vous pouvez réessayer."
+  "settings.micFail": "Je n’ai pas pu accéder au microphone. Vous pouvez réessayer.",
+  "settings.angryMsg": "Easter Egg Pasta débloqué !",
+  "settings.angryClose": "Pardon ZØNYX...",
+  "settings.angryAlt": "ZØNYX furieux aux yeux rouges vous fixe dans un cercle rouge"
 };
 
 export const settingsEn: Record<string, string> = {
@@ -57,5 +60,8 @@ export const settingsEn: Record<string, string> = {
   "settings.listFail": "I couldn't read the device list. You can try again.",
   "settings.found": "I found your sound cards and microphones.",
   "settings.noMic": "I can't access the microphone: check its permission and connection.",
-  "settings.micFail": "I couldn't access the microphone. You can try again."
+  "settings.micFail": "I couldn't access the microphone. You can try again.",
+  "settings.angryMsg": "Creepypasta Easter Egg unlocked!",
+  "settings.angryClose": "Sorry ZØNYX...",
+  "settings.angryAlt": "Angry red-eyed ZØNYX glaring directly at you inside a glowing red circle"
 };

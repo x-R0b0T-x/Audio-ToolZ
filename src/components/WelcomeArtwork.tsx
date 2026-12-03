@@ -1,20 +1,37 @@
 import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
-import waitImage from '../medias/wait.png?url';
+import waitImage from '../medias/wait.webp?url';
 import {FileOpeningMessage} from './FileOpeningOverlay';
 import {subscribeFileOpening,getOpeningSnapshot,registerWelcomeArtwork} from '../utils/fileOpening.mjs';
-import artwork from '../medias/mix.png?url';
+import defaultArtwork from '../medias/mix.webp?url';
+import {useMascotMood} from '../utils/zonyxMood';
+import {useI18n} from '../i18n';
+import './zonyxMood.css';
 type Bounds={x:number;y:number;width:number;height:number};
 export function WelcomeArtwork(){
  const loading=useSyncExternalStore(subscribeFileOpening,getOpeningSnapshot,()=>0)>0;
+ const {lang}=useI18n();
+ const mood=useMascotMood();
+ const presentation=useRef<HTMLDivElement>(null);
  useLayoutEffect(registerWelcomeArtwork,[]);
+ const artwork=mood.image??defaultArtwork;
  const source=loading?waitImage:artwork;
- return <div className="zonyx-welcome-presentation" aria-busy={loading}><ArtworkFrame key={source} source={source} description={loading?'ZØNYX patiente pendant le chargement':'ZØNYX vous souhaite la bienvenue'}/>{loading&&<FileOpeningMessage/>}</div>;
+ const description=loading?'ZØNYX patiente pendant le chargement':mood.alt[lang];
+ const showThought=!loading;
+ const syncLayout=(width:number,offset:number)=>{
+  const el=presentation.current;
+  if(!el)return;
+  el.style.setProperty('--zonyx-art-width',`${Math.round(width)}px`);
+  el.style.setProperty('--zonyx-art-offset',`${offset.toFixed(1)}px`);
+ };
+ return <div ref={presentation} className="zonyx-welcome-presentation" aria-busy={loading}>{showThought&&<p className="zonyx-mood-thought">{mood.thought[lang]}</p>}<ArtworkFrame key={source} source={source} description={description} onLayout={syncLayout}/>{loading&&<FileOpeningMessage/>}</div>;
 }
-function ArtworkFrame({source,description}:{source:string;description:string}){
+function ArtworkFrame({source,description,onLayout}:{source:string;description:string;onLayout?:(width:number,offset:number)=>void}){
   const stage=useRef<HTMLDivElement>(null),image=useRef<HTMLImageElement>(null);
-  const bounds=useRef<Bounds|null>(null),current=useRef({width:340,height:180,offset:0});
+  const bounds=useRef<Bounds|null>(null),current=useRef({width:340,height:180,offset:0}),layoutCb=useRef(onLayout);
+  layoutCb.current=onLayout;
   const [layout,setLayout]=useState(current.current);
   const refresh=useRef<()=>void>(()=>{});
+  useLayoutEffect(()=>{layoutCb.current?.(layout.width,layout.offset);},[layout.width,layout.offset]);
   useEffect(()=>{
     const node=stage.current;if(!node)return;
     let frame=0;
@@ -49,5 +66,5 @@ function ArtworkFrame({source,description}:{source:string;description:string}){
     return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('resize',schedule);refresh.current=()=>{};};
   },[]);
   const crop=bounds.current,scale=crop?layout.width/crop.width:1;
-  return <div ref={stage} data-zonyx-fitted-welcome style={{position:'relative',flexShrink:0,width:layout.width,height:layout.height,overflow:'hidden',transform:`translateX(${layout.offset}px)`}}><img ref={image} src={source} alt={description} draggable={false} onLoad={()=>refresh.current()} style={crop?{position:'absolute',maxWidth:'none',width:(image.current?.naturalWidth||crop.width)*scale,left:-crop.x*scale,top:-crop.y*scale}:{width:'100%',height:'100%',objectFit:'contain'}}/></div>;
+  return <div ref={stage} data-zonyx-fitted-welcome style={{position:'relative',flexShrink:0,width:layout.width,height:layout.height,overflow:'hidden',transform:`translateX(${layout.offset}px)`}}><img ref={image} src={source} alt={description} draggable={false} referrerPolicy="no-referrer" onLoad={()=>refresh.current()} style={crop?{position:'absolute',maxWidth:'none',width:(image.current?.naturalWidth||crop.width)*scale,left:-crop.x*scale,top:-crop.y*scale}:{width:'100%',height:'100%',objectFit:'contain'}}/></div>;
 }

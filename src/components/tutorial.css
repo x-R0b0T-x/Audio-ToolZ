@@ -1,33 +1,48 @@
 .zonyx-tuto-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:12px;background:radial-gradient(ellipse at 20% 20%,#a532ff40,transparent 55%),#080615e6;opacity:1;transition:opacity 1.4s ease}
 .zonyx-tuto-backdrop.is-closing{opacity:0;pointer-events:none}
-.zonyx-tuto-backdrop .zonyx-party-wave{position:absolute;left:0;top:20%;width:100%;height:60%;opacity:.9;pointer-events:none;z-index:0}
-.zonyx-tuto{position:relative;z-index:1;display:flex;flex-direction:column;box-sizing:border-box;width:min(920px,100%);height:min(600px,100%);overflow:hidden;color:#f8f8f2;background:rgba(25,19,32,.76);border:1px solid #b34dff;border-radius:14px;box-shadow:-6px 0 18px #39ff1455,6px 0 18px #b34dff66,0 20px 60px #000a;font-family:system-ui,sans-serif;outline:none}
+.zonyx-tuto-backdrop>.zonyx-party-wave{position:absolute;left:0;top:20%;width:100%;height:60%;opacity:.9;pointer-events:none;z-index:0}
+.zonyx-tuto{position:relative;z-index:2;display:flex;flex-direction:column;box-sizing:border-box;width:min(920px,100%);height:min(600px,100%);overflow:hidden;color:#f8f8f2;background:#191320;border:1px solid #b34dff;border-radius:14px;box-shadow:-6px 0 18px #39ff1455,6px 0 18px #b34dff66,0 20px 60px #000a;font-family:system-ui,sans-serif;outline:none}
 .zonyx-tuto-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #b34dff44}
-.zonyx-tuto-head h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.zonyx-tuto-head h2{margin:0;display:inline-flex;position:relative;isolation:isolate;overflow:hidden;align-items:center;padding:4px 16px;border-radius:11px;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.4;filter:drop-shadow(0 0 7px rgba(57,255,20,.85)) drop-shadow(0 0 9px rgba(179,77,255,.88)) drop-shadow(0 0 18px rgba(57,255,20,.42))}
+.zonyx-tuto-head h2::before{content:"";position:absolute;z-index:-2;width:160%;aspect-ratio:1;left:50%;top:50%;background:conic-gradient(from 0deg,rgba(179,77,255,.25) 0deg 25deg,#39ff14 55deg 120deg,rgba(57,255,20,.25) 150deg 200deg,#b34dff 235deg 300deg,rgba(179,77,255,.25) 330deg 360deg);animation:zonyx-tuto-brand-turn 7s linear infinite}
+.zonyx-tuto-head h2::after{content:"";position:absolute;z-index:-1;inset:3px;border-radius:8px;background:#191320}
 .zonyx-tuto-head small{margin-left:10px;font-size:12px;font-weight:500;color:#cfc8dc}
-.zonyx-tuto-w{color:#f8f8f2}.zonyx-tuto-g{color:#39ff14}.zonyx-tuto-v{color:#b34dff}
+.zonyx-tuto-w{color:#f8f8f2;white-space:pre}.zonyx-tuto-g{color:#39ff14}.zonyx-tuto-v{color:#b34dff}
+@keyframes zonyx-tuto-brand-turn{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 .zonyx-tuto-close{width:32px;height:32px;padding:0;font-size:22px;line-height:1;color:#39ff14;background:transparent;border:1px solid #39ff1480;border-radius:7px;cursor:pointer}
 .zonyx-tuto-close:hover{box-shadow:0 0 8px #39ff1488}
 .zonyx-tuto-main{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.zonyx-tuto-art{min-height:0;min-width:0;display:grid;place-items:center;padding:14px 8px 14px 18px}
-.zonyx-tuto-art img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 0 8px #39ff14aa) drop-shadow(0 0 18px #b34dff88);animation:zonyx-tuto-in .35s ease both;user-select:none}
-.zonyx-tuto-copy{min-height:0;min-width:0;overflow-y:auto;box-sizing:border-box;padding:14px 22px 14px 8px;text-align:left;scrollbar-width:thin;scrollbar-color:#39ff14 #191320;animation:zonyx-tuto-in .35s ease both}
-.zonyx-tuto-copy:focus-visible{outline:2px solid #39ff14;outline-offset:-2px}
-.zonyx-tuto-copy h3{margin:0 0 8px;font-size:22px;line-height:1.2;color:#39ff14}
+.zonyx-tuto-art{position:relative;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:14px 8px 14px 18px}
+.zonyx-tuto-mascot-name{position:relative;z-index:1;flex:none;display:flex;align-items:center;justify-content:center;gap:12px;width:min(88%,300px);user-select:none}
+.zonyx-tuto-mascot-name::before,.zonyx-tuto-mascot-name::after{content:"";flex:1;height:1.5px;border-radius:2px;box-shadow:0 0 6px rgba(57,255,20,.5)}
+.zonyx-tuto-mascot-name::before{background:linear-gradient(90deg,transparent,rgba(179,77,255,.5),#39ff14)}
+.zonyx-tuto-mascot-name::after{background:linear-gradient(90deg,#39ff14,rgba(179,77,255,.5),transparent)}
+.zonyx-tuto-mascot-word{display:inline-block;font-size:clamp(24px,3vw,32px);font-weight:900;letter-spacing:.16em;line-height:1.05;padding-left:.16em;background:linear-gradient(180deg,#ffffff 0%,#f0e4ff 45%,#b34dff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 10px rgba(57,255,20,.42)) drop-shadow(0 0 22px rgba(179,77,255,.45))}
+.zonyx-tuto-art img{position:relative;z-index:1;flex:1;min-height:0;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 0 3px rgba(255,255,255,.4)) drop-shadow(0 0 10px rgba(57,255,20,.95)) drop-shadow(0 0 24px rgba(179,77,255,.88)) drop-shadow(0 0 38px rgba(57,255,20,.42));animation:zonyx-tuto-in .35s ease both;user-select:none}
+.zonyx-tuto-copy{min-height:0;min-width:0;display:flex;flex-direction:column;overflow:visible;box-sizing:border-box;padding:14px 20px 14px 18px;text-align:left;animation:zonyx-tuto-in .35s ease both}
+.zonyx-tuto-copy>h3{flex:none;margin:0 0 12px;text-align:center;font-size:clamp(16px,1.9vw,20px);font-weight:800;line-height:1.2;text-transform:uppercase;letter-spacing:.04em;color:#39ff14}
+.zonyx-tuto-bubble{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.zonyx-tuto-bubble::before{content:"";position:absolute;left:-14px;top:48px;width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;border-right:14px solid rgba(179,77,255,.68);pointer-events:none;z-index:2;filter:drop-shadow(-3px 0 6px rgba(179,77,255,.28))}
+.zonyx-tuto-bubble::after{content:"";position:absolute;left:-12px;top:50px;width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-right:13px solid #0f0b16;pointer-events:none;z-index:3}
+.zonyx-tuto-card{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;box-sizing:border-box;padding:16px 20px;border:1px solid rgba(179,77,255,.58);border-radius:12px;background:#0f0b16;box-shadow:inset 0 2px 10px rgba(0,0,0,.5),0 0 12px rgba(179,77,255,.18);scrollbar-width:thin;scrollbar-color:#39ff14 #0f0b16}
+.zonyx-tuto-card>*{flex-shrink:0}
+.zonyx-tuto-card:focus-visible{outline:2px solid #39ff14;outline-offset:-2px}
 .zonyx-tuto-copy p{margin:0 0 8px;font-size:14px;line-height:1.55}
+.zonyx-tuto-copy[data-step="0"] p{font-size:13.5px;line-height:1.48}
 .zonyx-tuto-copy h4{margin:12px 0 4px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#b34dff}
 .zonyx-tuto-copy ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
 .zonyx-tuto-copy li{margin:0 0 4px}
 .zonyx-tuto-copy li::marker{color:#b34dff}
 .zonyx-tuto-copy strong{color:#e6c9ff}
-.zonyx-tuto-copy .zonyx-tuto-outro{margin-top:12px;font-weight:600;color:#39ff14}
+#zonyx-tutorial-root .zonyx-tuto-copy strong.zonyx-tuto-key,.zonyx-tuto-copy strong.zonyx-tuto-key{font-weight:800;color:#fff}
+.zonyx-tuto-copy .zonyx-tuto-outro{margin-top:auto;margin-bottom:0;padding-top:14px;align-self:flex-end;text-align:right;font-weight:700;color:#39ff14;text-shadow:0 0 8px rgba(57,255,20,.45)}
 .zonyx-tuto-links{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .zonyx-tuto-foot{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-top:1px solid #b34dff44}
 .zonyx-tuto-skip{display:inline-flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}
 .zonyx-tuto-skip input{width:16px;height:16px;accent-color:#39ff14;cursor:pointer}
-.zonyx-tuto-dots{display:flex;gap:7px}
-.zonyx-tuto-dots span{width:8px;height:8px;border-radius:50%;background:#b34dff55}
-.zonyx-tuto-dots span[data-active]{background:#39ff14;box-shadow:0 0 7px #39ff14}
+.zonyx-tuto-dots{display:flex;align-items:center;gap:8px}
+.zonyx-tuto-dots span{width:8px;height:8px;border-radius:50%;background:#b34dff55;transition:transform .2s ease,background-color .2s ease,box-shadow .2s ease}
+.zonyx-tuto-dots span[data-active]{background:radial-gradient(circle,#d8ffd0 0%,#39ff14 68%);transform:scale(1.2);box-shadow:0 0 4px #ffffffaa,0 0 8px #39ff14,0 0 16px rgba(57,255,20,.85),0 0 26px rgba(57,255,20,.45)}
 .zonyx-tuto-nav{display:flex;gap:8px}
 .zonyx-tuto-nav button,.zonyx-tuto-link{display:inline-flex;align-items:center;justify-content:center;padding:7px 14px;font-size:13px;color:#fff;text-decoration:none;background:#b34dff2e;border:1px solid #b34dff;border-radius:7px;cursor:pointer;transition:box-shadow .16s ease,border-color .16s ease}
 .zonyx-tuto-nav button:hover:not(:disabled),.zonyx-tuto-link:hover,.zonyx-tuto-link:focus-visible{border-color:#39ff14;box-shadow:0 0 9px #39ff14aa,0 0 18px #39ff1455}
@@ -35,16 +50,17 @@
 .zonyx-tuto-nav .zonyx-tuto-primary{background:#b34dff59}
 .zonyx-tuto :is(button,input,a):focus-visible{outline:2px solid #39ff14;outline-offset:2px}
 @keyframes zonyx-tuto-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(max-width:720px){.zonyx-tuto-main{grid-template-columns:1fr;grid-template-rows:minmax(0,170px) minmax(0,1fr)}.zonyx-tuto-art{padding:8px 16px 0}.zonyx-tuto-copy{padding:10px 18px}}
-@media(prefers-reduced-motion:reduce){.zonyx-tuto-art img,.zonyx-tuto-copy{animation:none}.zonyx-tuto-nav button,.zonyx-tuto-link{transition:none}}
-.zonyx-tuto{background:#191320;border-color:#39ff14;box-shadow:0 0 8px #39ff14aa,0 0 24px #39ff1466,0 0 42px #39ff142b,0 20px 60px #000a}
+@media(max-width:720px){.zonyx-tuto-main{grid-template-columns:1fr;grid-template-rows:minmax(0,170px) minmax(0,1fr)}.zonyx-tuto-art{padding:8px 16px 0;gap:4px}.zonyx-tuto-mascot-name{width:min(86%,240px);gap:10px}.zonyx-tuto-mascot-word{font-size:20px}.zonyx-tuto-copy{padding:8px 14px 12px}.zonyx-tuto-copy>h3{margin-bottom:14px;font-size:15px}.zonyx-tuto-bubble::before{left:50%;top:-11px;transform:translateX(-50%);border-left:10px solid transparent;border-right:10px solid transparent;border-top:0;border-bottom:11px solid rgba(179,77,255,.68)}.zonyx-tuto-bubble::after{left:50%;top:-9px;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-top:0;border-bottom:10px solid #0f0b16}.zonyx-tuto-card{padding:12px 16px}}
+@media(prefers-reduced-motion:reduce){.zonyx-tuto-art img,.zonyx-tuto-copy,.zonyx-tuto-mascot-name{animation:none}.zonyx-tuto-head h2::before{animation:none;transform:translate(-50%,-50%)}.zonyx-tuto-dots span,.zonyx-tuto-nav button,.zonyx-tuto-link{transition:none}}
+.zonyx-tuto{background:#191320;border-color:#39ff14;box-shadow:inset 0 0 0 1px rgba(57,255,20,.3),0 0 12px 2px rgba(34,197,14,.65),0 0 28px 4px rgba(20,150,10,.42),0 20px 60px #000a}
 
 /* v1.6 final tutorial community buttons. */
 .zonyx-tuto-links{display:flex;flex-wrap:wrap;gap:12px;padding:5px}
 .zonyx-tuto-links .zonyx-tuto-link{border:1px solid #39ff14;border-radius:8px;color:#fff!important;background:#191320;box-shadow:0 0 4px #39ff1480,0 0 9px #b34dff60;transition:box-shadow .18s ease}
 .zonyx-tuto-links .zonyx-tuto-link:hover,.zonyx-tuto-links .zonyx-tuto-link:focus-visible{outline:2px solid #b34dff;outline-offset:2px;box-shadow:0 0 7px #39ff14bb,0 0 13px #b34dff99}
 /* v1.6 compact equal community buttons */
-.zonyx-tuto .zonyx-tuto-links{display:flex;flex-wrap:wrap;gap:8px;padding:4px}
-.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 100px;width:100px;min-width:100px;max-width:100px;height:32px;min-height:32px;max-height:32px;padding:0 8px;white-space:nowrap;font-size:13px;color:#fff!important;background:#7928b5!important;border:1px solid #b34dff;border-radius:7px;outline:none;box-shadow:0 0 5px #b34dff66;transition:border-color .16s ease,box-shadow .16s ease}
+.zonyx-tuto .zonyx-tuto-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:4px}
+.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link svg{width:15px;height:15px;flex:none}
+.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 118px;width:118px;min-width:118px;max-width:118px;height:32px;min-height:32px;max-height:32px;padding:0 10px;white-space:nowrap;font-size:13px;color:#fff!important;background:#7928b5!important;border:1px solid #b34dff;border-radius:7px;outline:none;box-shadow:0 0 5px #b34dff66;transition:border-color .16s ease,box-shadow .16s ease}
 .zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link:hover,.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link:focus-visible{background:#7928b5!important;border-color:#39ff14;color:#fff!important;outline:none;box-shadow:0 0 0 1px #39ff14,0 0 8px #39ff1488}
 @media(prefers-reduced-motion:reduce){.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link{transition:none}}

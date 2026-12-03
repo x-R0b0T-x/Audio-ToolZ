@@ -1,0 +1,223 @@
+/* Discreet neon Easter Egg counter badge in the top menu bar */
+
+.zonyx-egg-counter-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+}
+
+.zonyx-egg-badge {
+  height: 26px;
+  padding: 0 8px 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(179, 77, 255, 0.65);
+  background: linear-gradient(180deg, rgba(20, 12, 32, 0.92) 0%, rgba(10, 16, 12, 0.94) 100%);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.6),
+    0 0 8px rgba(179, 77, 255, 0.25);
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+}
+
+.zonyx-egg-badge:hover,
+.zonyx-egg-badge:focus-visible {
+  border-color: #39ff14;
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.45);
+  outline: none;
+}
+
+.zonyx-egg-badge.is-ready-final {
+  border-color: #39ff14;
+  animation: zonyx-egg-ready-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes zonyx-egg-ready-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 8px rgba(57, 255, 20, 0.35),
+      inset 0 0 6px rgba(57, 255, 20, 0.14);
+  }
+  50% {
+    box-shadow:
+      0 0 16px rgba(57, 255, 20, 0.72),
+      inset 0 0 10px rgba(179, 77, 255, 0.25);
+  }
+}
+
+.zonyx-egg-badge.is-complete {
+  border-color: #39ff14;
+  box-shadow:
+    0 0 12px rgba(57, 255, 20, 0.48),
+    inset 0 0 10px rgba(57, 255, 20, 0.2);
+}
+
+.zonyx-egg-badge.is-fresh {
+  animation: zonyx-egg-pop 0.68s cubic-bezier(0.2, 1.38, 0.35, 1);
+}
+
+@keyframes zonyx-egg-pop {
+  0% {
+    transform: scale(0.75);
+    box-shadow: 0 0 0 rgba(57, 255, 20, 0);
+  }
+  40% {
+    transform: scale(1.16);
+    box-shadow: 0 0 18px rgba(57, 255, 20, 0.78);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.zonyx-egg-icon {
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 4px rgba(179, 77, 255, 0.45));
+}
+
+#root#root .zonyx-egg-badge .zonyx-egg-count {
+  color: #39ff14 !important;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(57, 255, 20, 0.45);
+}
+
+.zonyx-egg-popover {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 7px);
+  z-index: 60;
+  width: 256px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  border: 1.5px solid #39ff14;
+  background: linear-gradient(180deg, rgba(16, 11, 26, 0.98) 0%, rgba(10, 15, 12, 0.98) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(57, 255, 20, 0.28),
+    0 0 12px 1px rgba(34, 197, 14, 0.62),
+    0 0 24px 3px rgba(20, 150, 10, 0.38),
+    0 14px 30px rgba(0, 0, 0, 0.82);
+}
+
+.zonyx-egg-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid rgba(179, 77, 255, 0.35);
+}
+
+#root#root .zonyx-egg-popover-title {
+  color: #e9ddff !important;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+#root#root .zonyx-egg-popover-score {
+  color: #39ff14 !important;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.zonyx-egg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.zonyx-egg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.25;
+  opacity: 0.55;
+}
+
+.zonyx-egg-row.is-found {
+  opacity: 1;
+}
+
+#root#root .zonyx-egg-row .zonyx-egg-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+  border: 1px solid rgba(179, 77, 255, 0.55);
+  color: #b34dff !important;
+}
+
+#root#root .zonyx-egg-row.is-found .zonyx-egg-dot {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.14);
+  color: #39ff14 !important;
+}
+
+.zonyx-egg-name {
+  font-weight: 600;
+}
+
+.zonyx-egg-replay-btn {
+  margin-top: 9px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(179, 77, 255, 0.55);
+  background: rgba(179, 77, 255, 0.16);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.zonyx-egg-replay-btn:hover {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.14);
+}
+
+.zonyx-egg-reset-btn {
+  margin-top: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.zonyx-egg-reset-btn:hover,
+.zonyx-egg-reset-btn:focus-visible {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.14);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zonyx-egg-badge,
+  .zonyx-egg-badge.is-ready-final,
+  .zonyx-egg-badge.is-fresh {
+    animation: none;
+    transition: none;
+  }
+}

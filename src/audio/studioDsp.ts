@@ -551,6 +551,28 @@ export function invertPhase(
   return out;
 }
 
+export function reverseSelection(
+  channels: Float32Array[],
+  startSample: number,
+  endSample: number
+): Float32Array[] {
+  const out = cloneChannels(channels);
+  const total = out[0]?.length ?? 0;
+  const { startSample: s, endSample: e } = clampSelection({ startSample, endSample }, total);
+  const len = e - s;
+  if (len <= 1) return out;
+  const half = len >> 1;
+  for (let c = 0; c < out.length; c++) {
+    const ch = out[c];
+    for (let i = 0; i < half; i++) {
+      const tmp = ch[s + i];
+      ch[s + i] = ch[e - 1 - i];
+      ch[e - 1 - i] = tmp;
+    }
+  }
+  return out;
+}
+
 export function swapStereoChannels(channels: Float32Array[]): Float32Array[] {
   if (channels.length < 2) return cloneChannels(channels);
   return [

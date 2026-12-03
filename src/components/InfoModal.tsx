@@ -1,21 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import robotUrl from '../features/q7m4n2/333.png?url';
+import robotRawUrl from '../vault/x9c4j6p2?url';
 import { RELEASE_ADDITIONS, RELEASE_FIXES } from '../releaseNotes';
 import { aboutText, RELEASE_ADDITIONS_EN, RELEASE_FIXES_EN } from '../i18n/about';
 import { useI18n } from '../i18n';
+import { useVaultUrl } from '../utils/vault';
 import { AboutRobot } from './AboutRobot';
+import { AboutMusicWave } from './AboutMusicWave';
+import { IconGithub, IconPaypal, IconTelegram } from './BrandIcons';
+import { useMascotMood } from '../utils/zonyxMood';
 import './aboutPresentation.css';
 import './aboutLayout.css';
 import './aboutFx.css';
+import './zonyxMood.css';
 
 interface InfoModalProps { open: boolean; onClose: () => void; }
 export const APP_VERSION = 'v2.0';
 const DEFAULT_WIDTH = 500;
-const WAVE_PATH = Array.from({ length: 4 }, (_, i) => { const o = i * 200; return `M${o} 50 H${o + 55} L${o + 65} 46 L${o + 75} 50 L${o + 85} 50 L${o + 93} 14 L${o + 105} 88 L${o + 115} 36 L${o + 123} 50 H${o + 200}`; }).join(' ');
 
 export const InfoModal: React.FC<InfoModalProps> = ({ open, onClose }) => {
   const { lang } = useI18n();
+  const mood = useMascotMood();
+  const robotUrl = useVaultUrl(robotRawUrl, 'image/webp');
   const T = aboutText[lang];
   const additions = lang === 'en' ? RELEASE_ADDITIONS_EN : RELEASE_ADDITIONS;
   const fixes = lang === 'en' ? RELEASE_FIXES_EN : RELEASE_FIXES;
@@ -71,22 +77,29 @@ export const InfoModal: React.FC<InfoModalProps> = ({ open, onClose }) => {
   if (!open) return null;
   return <div role="dialog" aria-modal="true" aria-labelledby="about-title" className="zonyx-about-dialog fixed z-50 rounded-xl border border-[var(--border-strong)] shadow-2xl flex flex-col overflow-hidden bg-[var(--bg-surface)] text-[var(--text-primary)]" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
     <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] cursor-grab select-none" onMouseDown={(e) => { if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return; drag.current = { x: e.clientX - box.x, y: e.clientY - box.y }; }}>
-      <h2 id="about-title" className="text-sm font-semibold"><span data-zonyx-brand="audio">Audio </span><span data-zonyx-brand="tool">Tool</span><span data-zonyx-brand="z">Z</span> {APP_VERSION.split(' ')[0]}</h2>
+      <h2 id="about-title" className="text-lg font-display font-bold"><span data-zonyx-brand="audio">Audio </span><span data-zonyx-brand="tool">Tool</span><span data-zonyx-brand="z">Z</span> <span className="zonyx-about-version">{APP_VERSION.split(' ')[0]}</span></h2>
       <button type="button" aria-label={T.close} onClick={onClose}><X size={18} /></button>
     </div>
     <div className="zonyx-about-body">
       <div className="zonyx-about-brand">
-        <div className="zonyx-about-hero"><div className="zonyx-about-fx" aria-hidden="true"><span className="zonyx-about-fx-wave"><svg viewBox="0 0 800 100" preserveAspectRatio="none" focusable="false"><path d={WAVE_PATH} vectorEffect="non-scaling-stroke" /></svg></span></div><AboutRobot src={robotUrl} /><div className="zonyx-about-actions">
-          <a className="zonyx-about-community" href="https://t.me/Audio_ToolZ" target="_blank" rel="noopener noreferrer" onClick={openCommunity}>{T.telegram}</a>
-          <a className="zonyx-about-community" href="https://github.com/x-R0b0T-x/Audio-ToolZ" target="_blank" rel="noopener noreferrer" onClick={openCommunity}>{T.github}</a>
-          <a className="zonyx-about-community" href="https://www.paypal.com/ncp/payment/GAUJE54VM28T8" target="_blank" rel="noopener noreferrer" onClick={openCommunity}>{T.donate}</a>
-        </div></div>
+        <p className="zonyx-about-mood-phrase">{mood.thought[lang]}</p>
+        <div className="zonyx-about-hero">
+          <div className="zonyx-about-stage">
+            <div className="zonyx-about-fx" aria-hidden="true"><span className="zonyx-about-fx-wave"><AboutMusicWave /></span></div>
+            {(mood.image ?? robotUrl) && <AboutRobot src={(mood.image ?? robotUrl)!} alt={mood.alt[lang]} />}
+          </div>
+          <div className="zonyx-about-actions">
+            <a className="zonyx-about-community" href="https://t.me/Audio_ToolZ" target="_blank" rel="noopener noreferrer" aria-label={T.telegram} title={T.telegram} onClick={openCommunity}><IconTelegram /><span>Telegram</span></a>
+            <a className="zonyx-about-community" href="https://github.com/x-R0b0T-x/Audio-ToolZ" target="_blank" rel="noopener noreferrer" aria-label={T.github} title={T.github} onClick={openCommunity}><IconGithub /><span>GitHub</span></a>
+            <a className="zonyx-about-community" href="https://www.paypal.com/ncp/payment/GAUJE54VM28T8" target="_blank" rel="noopener noreferrer" aria-label={T.donate} title={T.donate} onClick={openCommunity}><IconPaypal /><span>PayPal</span></a>
+          </div>
+        </div>
         {communityError && <p className="zonyx-about-community-error" role="alert">{T.linkError}</p>}
       </div>
       <section aria-labelledby="about-changelog-title" className="zonyx-about-changes">
         <h3 id="about-changelog-title" className="text-sm font-bold">{T.since}</h3>
         <div className="zonyx-about-scroll" role="region" aria-labelledby="about-changelog-title" tabIndex={0}>
-          {([[T.additions, additions], [T.fixes, fixes]] as [string, string[]][]).map(([heading, items]) => <section key={heading}><h4 className="font-semibold mb-2 text-[var(--accent-secondary)]">{heading}</h4><ul className="list-disc pl-4 space-y-2">{items.map((item) => <li key={item}>{item}</li>)}</ul></section>)}
+          {([[T.additions, additions], [T.fixes, fixes]] as [string, string[]][]).map(([heading, items]) => <section key={heading}><h4 className="font-bold text-center mb-2 text-[var(--accent-secondary)]">{heading}</h4><ul className="list-disc pl-4 space-y-2">{items.map((item) => <li key={item}>{item}</li>)}</ul></section>)}
         </div>
       </section>
     </div>

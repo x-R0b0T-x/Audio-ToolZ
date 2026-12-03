@@ -1,0 +1,314 @@
+/* Z-Transient : Shaper de transitoires inspire de Kilohearts Transient Shaper */
+.zonyx-advanced.zonyx-transient {
+  width: min(896px, calc(100vw - 32px));
+  height: min(595px, calc(100vh - 32px));
+  background: linear-gradient(180deg, #1a1126 0%, #140d1e 100%);
+}
+
+.zonyx-transient > header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 8px 12px;
+  background: #1b1228;
+}
+
+.zonyx-transient > header > h2 {
+  grid-column: 2;
+  justify-self: center;
+  margin: 0;
+  padding: 3px 16px 4px;
+  border-radius: 11px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  background: linear-gradient(#1b1228, #1b1228) padding-box,
+    linear-gradient(90deg, #b34dff 0%, #39ff14 52%, #b34dff 100%) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 0 12px rgba(179, 77, 255, 0.45), 0 0 14px rgba(57, 255, 20, 0.35);
+}
+
+.zonyx-transient > header > .zonyx-effect-header-actions {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.zonyx-transient > main {
+  padding: 10px 14px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.zonyx-tr-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.zonyx-tr-topbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.zonyx-tr-hud {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.zonyx-tr-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  box-sizing: border-box;
+  height: 25px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid #43325c;
+  background: #120b1d;
+  color: #f3ecff;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.zonyx-tr-badge.is-atk {
+  width: 112px;
+}
+
+.zonyx-tr-badge.is-pump {
+  width: 118px;
+}
+
+.zonyx-tr-badge.is-sus {
+  width: 112px;
+}
+
+.zonyx-tr-badge.is-clip-pill {
+  width: 56px;
+  justify-content: center;
+  gap: 5px;
+}
+
+.zonyx-tr-badge.is-clip-pill.is-off {
+  opacity: 0.48;
+}
+
+.zonyx-tr-badge-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.zonyx-tr-badge-val {
+  text-align: right;
+  flex: 1 0 auto;
+}
+
+.zonyx-tr-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.zonyx-tr-badge.is-clip {
+  border-color: #ff1a2e;
+  background: rgba(255, 26, 46, 0.22);
+  box-shadow: 0 0 8px rgba(255, 26, 46, 0.65);
+  opacity: 1;
+}
+
+/* Large visual oscilloscope that smoothly fills available height without ever causing a scrollbar */
+.zonyx-tr-scope-box {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 170px;
+  border: 1px solid #43325c;
+  border-radius: 6px;
+  background: #0d0815;
+  overflow: hidden;
+}
+
+.zonyx-tr-scope-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Slim, compact 3-compartment control bar (zero wasted vertical space) */
+.zonyx-tr-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1.06fr) 108px;
+  gap: 9px;
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.zonyx-tr-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #43325c;
+  border-radius: 6px;
+  background: #120b1d;
+  min-width: 0;
+}
+
+#root#root .zonyx-tr-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #39ff14 !important;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.zonyx-tr-knobs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  flex: 1;
+}
+
+.zonyx-tr-knob-slot {
+  --zonyx-control-color: #39ff14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.zonyx-tr-knob-slot.is-violet {
+  --zonyx-control-color: #b34dff;
+}
+
+/* Match Z-Deesser's ultra-readable raised knob labels and crisp centered values */
+.zonyx-transient .zonyx-parameter.compact {
+  gap: 7px;
+}
+
+.zonyx-transient .zonyx-parameter.compact > span:first-child {
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f6f0ff;
+  margin-bottom: 5px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.zonyx-transient .zonyx-parameter.compact > button {
+  width: 50px;
+  height: 50px;
+}
+
+.zonyx-transient .zonyx-parameter.compact .zonyx-value-entry {
+  min-width: 0;
+  min-height: 20px;
+  margin-top: 1px;
+}
+
+.zonyx-transient .zonyx-parameter.compact .zonyx-value-entry output {
+  min-width: 0;
+  padding: 1px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Dedicated compact Clip compartment */
+.zonyx-tr-clip-card {
+  align-items: center;
+  padding: 8px 10px;
+}
+
+.zonyx-tr-clip-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.zonyx-tr-clip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 78px;
+  height: 36px;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid #594474 !important;
+  background: #191124 !important;
+  color: #fff !important;
+  font-size: 12.5px !important;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.zonyx-tr-clip-btn:hover,
+.zonyx-tr-clip-btn:focus-visible {
+  border-color: #39ff14 !important;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.55);
+  outline: none;
+}
+
+.zonyx-tr-clip-btn[aria-pressed='true'] {
+  border-color: #ff1a2e !important;
+  background: rgba(255, 26, 46, 0.2) !important;
+  box-shadow: inset 0 0 8px rgba(255, 26, 46, 0.35), 0 0 12px rgba(255, 26, 46, 0.55);
+}
+
+.zonyx-tr-clip-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #54456b;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.zonyx-tr-clip-btn[aria-pressed='true'] .zonyx-tr-clip-led {
+  background: #ff1a2e;
+  box-shadow: 0 0 8px #ff1a2e;
+}
+
+.zonyx-tr-clip-hint {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #dfd4f5;
+  text-align: center;
+}
+
+@media (max-width: 750px) {
+  .zonyx-tr-deck {
+    grid-template-columns: 1fr;
+  }
+}

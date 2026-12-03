@@ -2,33 +2,58 @@
 
 ## 2.0
 
-Cette version regroupe les changements depuis la 1.9. Le numéro technique reste 1.9.0 dans `package.json` et `tauri.conf.json` ; la version affichée est 2.0.
+Cette version majeure regroupe toutes les nouveautés et optimisations depuis la 1.9 : nouveaux effets studio (Z-Transient, Z-Deesser, Z-Stéréo), refonte de Z-Chorus/Z-Flanger, moteur audio temps réel sans latence (`AudioWorkletNode`), rendu 60 FPS généralisé et accélération GPU WebGL2. Le numéro technique reste 1.9.0 dans `package.json` et `tauri.conf.json` ; la version affichée est 2.0.
 
 ### Nouveautés et changements
 
-#### Langue
+#### Nouveaux effets studio et refontes
 
-- Écran de choix de la langue au premier lancement : deux boutons, English et Français, sous l'illustration. WELCOME s'affiche en vert, la phrase d'accueil apparaît en anglais puis en français, avec un halo vert autour de la fenêtre.
-- Didacticiel, vérification de la configuration (étape 2) et fiches d'aide des effets traduits en anglais.
+- **Z-Reviver** : nouveau modeleur de coffre, d'éclat et de chaleur harmonique temps réel (`AudioWorkletNode` + mode HQ suréchantillonné 4x), avec forme d'onde verte haute précision, halo lumineux violet et télémétrie en direct.
+- **Z-Transient** : nouveau modeleur de transitoires temps réel (Attaque, Pump, Sustain, Vitesse, Clip doux, Mix, Sortie) avec oscilloscope bipolaire haute précision 60 FPS défilant en direct sur grille blanche fine.
+- **Z-Deesser** : nouveau dé-esseur multibande temps réel avec sélection de bande ciblée, spectre triangulaire vert à halo lumineux, pics atténués en violet, modes d'écoute Normal / Filtre / Diff et vumètre GR dédié ultra-réactif.
+- **Z-Stéréo** : nouvel imageur stéréo 4 bandes Linkwitz-Riley M/S avec coupures déplaçables sur toute la hauteur du spectre, faders par bande, vectorscope polaire et Lissajous, corrélomètre de phase, historique de corrélation et Stereoize modes I et II.
+- **Z-Chorus et Z-Flanger** : refonte complète en 3 compartiments alignés (Oscillateur, Modulation, Stéréo & Mix), oscilloscope LFO pleine largeur à halo Bloom et bouton Tempo sans redimensionnement de fenêtre.
+- **Édition → Inverser** : nouvelle action retournant temporellement la plage sélectionnée, avec historique complet `Ctrl+Z` / `Ctrl+Y`.
+- **Ouverture à zéro** : toutes les fenêtres d'effet s'ouvrent désormais en position neutre / zéro afin de laisser l'utilisateur construire ses réglages dès le départ.
 
-#### Apparence
+#### Moteur audio temps réel et performances 60 FPS
 
-- Thème Matrix (noir et vert phosphore) à choisir dans les Paramètres, mémorisé entre les lancements. Boutons noirs et verts, textes blancs et potards verts. Les faders, les bandes et les points de l'égaliseur gardent leurs couleurs d'origine.
-- Forme d'onde : dégradés violet et vert avec plus de nuances, lignes de temps à 10 % et repères de kicks verts.
-- Fenêtre de contrôle : la forme d'onde colorée (position 3) est plus précise et plus rapide.
-- Fenêtres d'effet : un interrupteur vert ou rouge désactive l'effet et grise la fenêtre.
-- Le logo rond (`src/medias/logo.png`) devient l'icône de l'exécutable et du dossier.
-- Version 2.0 affichée dans le titre de la fenêtre, dans À propos, dans le journal et dans le nom du ZIP (`Audio ToolZ v2.0.zip`).
+- **Moteur `AudioWorkletNode` (~2,6 ms)** : Z-Égaliseur, Z-Limit/Comp, Z-Transient, Z-Deesser, Z-Chorus, Z-Flanger et Z-Stéréo traitent l'audio en direct sur le thread audio sans délai de calcul ni coupure pendant le déplacement des réglages ; les Web Workers ne tournent plus qu'à l'application finale.
+- **60 FPS généralisé** : mise en cache hors-écran (`offscreen canvas`) de la forme d'onde principale et de la barre d'aperçu pendant la lecture, suppression des plafonds 33 FPS (Z-Égaliseur) et 45 FPS (onde À propos), et mise en cache des variables CSS dans Contrôle et les vumètres.
+- **Accélération GPU WebGL2 (Bloom néon)** : détection matérielle automatique, badge GPU dans la barre supérieure et halos lumineux activables dans les Paramètres et le didacticiel.
+
+#### Langue et premier lancement
+
+- Écran de choix de la langue au premier lancement : ZØNYX invite immédiatement à choisir entre **Français** et **English** en précisant clairement que la langue peut être changée à tout moment dans les Paramètres.
+- Didacticiel, vérification de la configuration (étape 2), paramètres et fiches d'aide des effets traduits en anglais.
+
+#### Apparence, ergonomie et vie du studio
+
+- **Accueil épuré** : bulles BD de ZØNYX en texte blanc sur fond noir à contour vert néon et retrait des boutons redondants « Sélectionner un fichier » et « Enregistrer » (accessibles depuis Fichier).
+- **Didacticiel Souris & Boucles** : nouvelle page illustrée avec ZØNYX expliquant la création et le déplacement des boucles au bouton gauche, bouton droit et molette.
+- **Fenêtre Contrôle** : **Waveforme colorée** par défaut en position 1, alimentée directement par les canaux haute précision de la piste chargée.
+- **Paramètres audio & Périphériques** : interface uniformisée avec boutons neutres à encadré vert au survol, alignement en grille des sélecteurs Langue et Thème et liste de périphériques clarifiée.
+- **Thème Matrix** (noir et vert phosphore) sélectionnable dans les Paramètres et mémorisé entre les lancements.
+- **Forme d'onde** : dégradés violet et vert enrichis, lignes de temps à 10 % et repères de kicks verts.
+- **Fenêtres d'effet** : interrupteur marche/arrêt vert ou rouge permettant de comparer avec/sans effet en un clic.
+- **Vie du studio** : horloge temps réel, cycle d'humeurs 24h de ZØNYX et 7 easter eggs secrets à découvrir (dont une séquence d'auto-destruction revisitée avec faux crash PC et redémarrage lent), protégés dans un coffre chiffré sans extension.
+- Logo rond (`src/medias/logo.png`) utilisé comme icône de l'exécutable et du dossier, version 2.0 affichée partout.
 
 #### Distribution
 
-- Le dossier livré contient uniquement `Audio ToolZ.exe` et `Desktop.ini`.
+- Archive ZIP portable allégée (< 10 Mo) contenant uniquement `Audio ToolZ.exe` et `Desktop.ini` (sans installeur), avec compression WebP haute qualité sans perte visuelle.
 
 ### Corrections
 
-- Icône de l'exécutable et du dossier : le carré avec un rond dedans est remplacé par le logo rond transparent, construit uniquement à partir de `src/medias/logo.png`.
-- Forme d'onde : attaques des kicks recalées.
-- Textes : tirets longs retirés du titre de la page, des noms de presets, de l'infobulle Volume, du panoramique de Z-Delay et de l'affichage de la fréquence de l'égaliseur.
+- **Latence et fluidité** : suppression des lenteurs et délais de calcul audio sur Z-Transient, Z-Reviver, Z-Deesser, Z-Chorus, Z-Flanger, Z-Égaliseur, Z-Limit/Comp et Z-Stéréo ; défilement temps réel à 60 FPS de l'oscilloscope Z-Transient pendant la lecture.
+- **Z-Égaliseur** : spectre musical coloré rétabli (lecture, pause et sélections) et surbrillance croisée au survol ou clic entre chaque fader et sa pastille numérotée.
+- **Ergonomie des effets** : suppression des préréglages sur Z-Chorus, Z-Flanger, Z-Reviver et Z-Transient avec télémétrie centrée ; boules Bloom sans traits verticaux et repères G/D alignés dans Z-Delay ; barre de lecture blanche sans aperçu dupliqué dans Z-Fondus ; Z-Reverbe réarrangé sans chevauchement avec Panoramique / Stéréo / Mono dynamiques ; Vitesse et Hauteur en vert dans Z-Pitcher.
+- **Mise en page des effets** : suppression du décalage des badges sur Z-Transient, retrait de la barre de défilement inutile, correction de la coupure nette du halo sur Z-Chorus/Z-Flanger et stabilisation de la taille de fenêtre lors du basculement Tempo.
+- **ZØNYX d'inactivité (bas gauche)** : délai porté à 1 minute et masquage strict dès qu'un fichier audio est chargé.
+- **Easter egg d'auto-destruction** : arrêt immédiat de la lecture audio en cours et chargement réaliste de l'écran de redémarrage (~5,7 s).
+- **Icône de l'exécutable et du dossier** : remplacement du carré par le logo rond transparent construit depuis `src/medias/logo.png`.
+- **Forme d'onde** : attaques des kicks recalées avec précision.
+- **Textes** : tirets longs retirés de l'ensemble des textes de l'application.
 
 ### Interne
 

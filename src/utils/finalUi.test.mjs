@@ -52,31 +52,34 @@ test('boom pulses have a fast attack, gradual return and bounded scale on every 
  }
  for(const args of [[0,0,rate],[NaN,120,rate],[0,120,0],[0,Infinity,rate]])assert.equal(robotBeatPulse(...args),0);
 });
-test('About keeps two columns, the robot on the left, and reserves room for its pulse',()=>{
+test('About stacks mood phrase, centered robot, and a row of three purple community buttons to maximize changelog room',()=>{
  const css=readFileSync('src/components/aboutLayout.css','utf8');
- assert.ok(css.includes('grid-template-columns:minmax(0,1.1fr) minmax(150px,1fr)'));
- assert.ok(!css.includes('@container'));assert.ok(!/grid-template-columns:minmax\(0,1fr\)[;}]/.test(css));
- assert.ok(css.includes('padding:var(--zonyx-room,24px) 12px var(--zonyx-room,24px) 40px'));
- assert.ok(css.includes('--zonyx-art-size:var(--zonyx-fit-size,150px)'));
+ const info=readFileSync('src/components/InfoModal.tsx','utf8');
+ assert.ok(info.includes('className="zonyx-about-mood-phrase">{mood.thought[lang]}</p>'));
+ assert.ok(info.indexOf('zonyx-about-mood-phrase') < info.indexOf('<AboutRobot'));
+ assert.ok(info.indexOf('<AboutRobot') < info.indexOf('zonyx-about-actions'));
+ assert.ok(info.includes('<IconTelegram />') && info.includes('<IconGithub />') && info.includes('<IconPaypal />'));
+ assert.ok(css.includes('flex-direction:column'));
+ assert.ok(css.includes('flex-direction:row'));
+ assert.ok(css.includes('--zonyx-art-size:var(--zonyx-fit-size,112px)'));
  assert.ok(css.includes('transform-origin:var(--zonyx-ox,50%) var(--zonyx-oy,50%)'));
- assert.ok(css.includes('left:calc(50% + var(--zonyx-dx,0px))'));assert.ok(css.includes('top:calc(50% + var(--zonyx-dy,50%))')||css.includes('top:calc(50% + var(--zonyx-dy,0px))'));
- assert.ok(css.includes('.zonyx-about-robot{--zonyx-art-size'));assert.ok(css.includes('z-index:0'));assert.ok(css.includes('.zonyx-about-actions{position:relative;z-index:1'));
+ assert.ok(css.includes('left:calc(50% + var(--zonyx-dx,0px))'));
+ assert.ok(css.includes('top:calc(50% + var(--zonyx-dy,0px))'));
  assert.ok(css.includes('overflow-x:hidden;overflow-y:auto'));
 });
-test('robot is fitted to its visible drawing and to the block of three links',()=>{
+test('robot is fitted cleanly to its visible drawing inside the centered stage',()=>{
  const code=readFileSync('src/components/AboutRobot.tsx','utf8');
- assert.ok(code.includes('alphaBounds(ctx.getImageData'));assert.ok(code.includes('fitRobot(bounds,block,'));
- assert.ok(code.includes('last.getBoundingClientRect().bottom-first.getBoundingClientRect().top'));
- assert.ok(code.includes('.zonyx-about-actions'));assert.ok(code.includes('ResizeObserver'));assert.ok(code.includes('--zonyx-fit-size'));assert.ok(code.includes('--zonyx-room'));
+ assert.ok(code.includes('alphaBounds(ctx.getImageData'));assert.ok(code.includes('fitRobot(bounds,targetHeight,'));
+ assert.ok(code.includes('ResizeObserver'));assert.ok(code.includes('--zonyx-fit-size'));assert.ok(code.includes('--zonyx-room'));
  assert.ok(code.includes('<img src={src}'));
 });
-test('About link halos are thinner, sharper and faster',()=>{
+test('About community buttons stay neutral at rest with green contour hover halo',()=>{
  const css=readFileSync('src/components/aboutLayout.css','utf8');
- assert.ok(css.includes('animation:zonyx-about-ring 1.6s linear infinite'));
- const seconds=Number(css.match(/zonyx-about-ring ([0-9.]+)s linear/)?.[1]);assert.ok(seconds>0&&seconds<=2);
- assert.ok(css.includes('conic-gradient(from var(--zonyx-halo-angle)'));assert.ok(css.includes('mask-composite:exclude'));assert.ok(css.includes('inset:-2px;padding:2px'));
- assert.ok(!css.includes('zonyx-about-bright-halo'));assert.ok(!css.includes('drop-shadow(0 0 18px'));assert.ok(css.includes('drop-shadow(0 0 2px rgba(57,255,20,.75))'));
- assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));assert.ok(css.includes('.zonyx-about-actions>a::before{animation:none}'));
+ assert.ok(css.includes('background:#191320!important'));
+ assert.ok(css.includes('box-shadow:none'));
+ assert.ok(css.includes('border-color:#39ff14'));
+ assert.ok(css.includes('rgba(57,255,20,.92)'));
+ assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
 });
 test('Space transport is installed once with the global descriptions and only uses existing controls',()=>{
  const code=readFileSync('src/utils/finalUi.ts','utf8'),space=readFileSync('src/utils/spaceTransport.mjs','utf8');

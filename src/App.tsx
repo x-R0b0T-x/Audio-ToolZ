@@ -19,7 +19,7 @@ import { decodeAudioFallback } from './utils/desktop';
 
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { t, useI18n } from './i18n';
+import { getLang, t, useI18n } from './i18n';
 
 import { detectSilenceCuePoints, splitChannelsByCues } from './audio/autoCueSplit';
 
@@ -34,6 +34,8 @@ import {
   mixPasteAt,
 
   removeDcOffset,
+
+  reverseSelection,
 
   swapStereoChannels,
 
@@ -62,6 +64,7 @@ import {
 } from './audio/dsp';
 
 import { audioEngine } from './audio/engine';
+import { encodeAudioDocument } from './audio/encoders';
 
 import {targetRange,toPreview,fromPreview,splicePreview} from './audio/effectsModel.mjs';
 
@@ -271,6 +274,13 @@ export default function App() {
   const activeDoc = documents.find((d) => d.id === activeDocId) ?? null;
 
   useBeatSync(activeDoc);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-has-audio', documents.length > 0 ? 'true' : 'false');
+    return () => {
+      document.documentElement.removeAttribute('data-has-audio');
+    };
+  }, [documents.length]);
 
 
 
@@ -740,6 +750,24 @@ export default function App() {
 
 
 
+  const handleReverse = useCallback(() => {
+
+    if (!activeDoc) return;
+
+    const { startSample, endSample } = activeDoc.selection;
+
+    if (endSample <= startSample) return;
+
+    const next = reverseSelection(activeDoc.channels, startSample, endSample);
+
+    commitAudioEdit(next, t('act.reverse'), undefined, true);
+
+    showToast(t('toast.reversed'));
+
+  }, [activeDoc, commitAudioEdit, showToast]);
+
+
+
   const handleSwapChannels = useCallback(() => {
 
     if (!activeDoc || activeDoc.channels.length < 2) {
@@ -1189,6 +1217,89 @@ export default function App() {
     showToast(t('toast.cueExported', { name: baseName }));
 
   }, [activeDoc, showToast]);
+
+  const handleQuickSave = useCallback(async () => {
+    if (!activeDoc) return;
+    const extMatch = activeDoc.name.toLowerCase().match(/\.([a-z0-9]+)$/);
+    const rawExt = extMatch?.[1] ?? '';
+    const format: AudioExportFormat =
+      rawExt === 'mp3' || rawExt === 'flac' || rawExt === 'ogg' || rawExt === 'wav'
+        ? rawExt
+        : 'wav';
+    const baseName =
+      (activeDoc.name.replace(/\.[^.]+$/, '') || 'audio').replace(/[\\/:*?"<>|]/g, '_');
+
+    try {
+      const encoded = await encodeAudioDocument(activeDoc.channels, activeDoc.sampleRate, {
+        format,
+        fileName: baseName,
+        wavBitDepth: 16,
+        mp3Bitrate: 192,
+        flacCompression: 2,
+        oggQuality: 6,
+        exportSelectionOnly: false,
+      });
+
+      const finalName = `${baseName}.${encoded.extension}`;
+      const blob = new Blob([encoded.bytes as Uint8Array<ArrayBuffer>], {
+        type: encoded.mimeType,
+      });
+
+      const win = window as unknown as {
+        showSaveFilePicker?: (opts: {
+          suggestedName?: string;
+          startIn?: string;
+          types?: Array<{ description: string; accept: Record<string, string[]> }>;
+        }) => Promise<{
+          createWritable: () => Promise<{
+            write: (data: Blob) => Promise<void>;
+            close: () => Promise<void>;
+          }>;
+        }>;
+      };
+
+      if (typeof win.showSaveFilePicker === 'function') {
+        try {
+          const handle = await win.showSaveFilePicker({
+            suggestedName: finalName,
+            startIn: 'desktop',
+            types: [
+              {
+                description: `Audio ${format.toUpperCase()}`,
+                accept: { [encoded.mimeType]: [`.${encoded.extension}`] },
+              },
+            ],
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          window.dispatchEvent(new Event('audio-toolz:exported'));
+          updateActiveDoc((doc) => ({ ...doc, dirty: false }));
+          showToast(t('toast.exported', { fmt: format.toUpperCase(), name: finalName }));
+          return;
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            return;
+          }
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = finalName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+      window.dispatchEvent(new Event('audio-toolz:exported'));
+      updateActiveDoc((doc) => ({ ...doc, dirty: false }));
+      showToast(t('toast.exported', { fmt: format.toUpperCase(), name: finalName }));
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : (getLang() === 'en' ? 'Error while saving.' : 'Erreur lors de la sauvegarde.'), true);
+    }
+  }, [activeDoc, showToast, updateActiveDoc]);
 
 
 
@@ -1894,7 +2005,7 @@ export default function App() {
 
           id: makeDocId(),
 
-          name: `Enregistrement_${documents.length + 1}.wav`,
+          name: `${getLang() === 'en' ? 'Recording' : 'Enregistrement'}_${documents.length + 1}.wav`,
 
           sampleRate: rec.sampleRate,
 
@@ -1945,6 +2056,18 @@ export default function App() {
     setPlayMode('idle');
 
   }, [documents.length, isRecording, showToast]);
+
+  useEffect(() => {
+    const onForceStop = () => {
+      audioEngine.stop(true);
+      setIsPlaying(false);
+      setIsPaused(false);
+      setIsLooping(false);
+      setPlayMode('idle');
+    };
+    window.addEventListener('zonyx:force-stop-playback', onForceStop);
+    return () => window.removeEventListener('zonyx:force-stop-playback', onForceStop);
+  }, []);
 
 
 
@@ -2166,6 +2289,12 @@ export default function App() {
 
         void handleOpenFile();
 
+      } else if (mod && e.key.toLowerCase() === 's') {
+
+        e.preventDefault();
+
+        if (activeDoc) void handleQuickSave();
+
       } else if (mod && e.key.toLowerCase() === 'e') {
 
         e.preventDefault();
@@ -2219,6 +2348,8 @@ export default function App() {
     handleMixPaste,
 
     handleOpenFile,
+
+    handleQuickSave,
 
     handlePaste,
 
@@ -2390,6 +2521,8 @@ export default function App() {
 
         onOpenFile={() => void handleOpenFile()}
 
+        onQuickSave={() => void handleQuickSave()}
+
         onOpenExport={() => setExportOpen(true)}
 
         onOpenJoinFiles={() => setJoinOpen(true)}
@@ -2417,6 +2550,8 @@ export default function App() {
         onMixPaste={handleMixPaste}
 
         onInvertPhase={handleInvertPhase}
+
+        onReverse={handleReverse}
 
         onSwapChannels={handleSwapChannels}
 
@@ -2562,7 +2697,7 @@ export default function App() {
 
           if (isPlaying && isLooping && sel.endSample > sel.startSample) {
 
-            audioEngine.updateLoopRegion(sel.startSample, sel.endSample, playMode === 'loop' && reason === 'resize-start');
+            audioEngine.updateLoopRegion(sel.startSample, sel.endSample, false);
 
           }
 
@@ -2606,7 +2741,7 @@ export default function App() {
 
           if (isPlaying && isLooping && sel.endSample > sel.startSample) {
 
-            audioEngine.updateLoopRegion(sel.startSample, sel.endSample, playMode === 'loop' && reason === 'resize-start');
+            audioEngine.updateLoopRegion(sel.startSample, sel.endSample, false);
 
           }
 
@@ -2641,6 +2776,10 @@ export default function App() {
         visible={controlOpen}
 
         hasDocument={Boolean(activeDoc)}
+
+        channels={activeDoc?.channels}
+
+        sampleRate={activeDoc?.sampleRate ?? 48000}
 
         isPlaying={isPlaying}
 

@@ -1,0 +1,1041 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { audioEngine, type PreviewBand } from '../audio/engine';
+import type { AudioDocument } from '../audio/types';
+import { targetRange } from '../audio/effectsModel.mjs';
+import {
+  computeDeesserTelemetry,
+  DEESSER_BANDS,
+  getDeesserBandSpec,
+  isDeesserNeutral,
+  measureDeesserInstantGr,
+  renderDeesserSlice,
+  type DeesserBandId,
+  type DeesserListenMode,
+  type DeesserSettings,
+} from '../audio/deesserDsp';
+import {
+  DEESSER_WORKLET_CODE,
+  DEESSER_WORKLET_NAME,
+  type DeesserWorkletPacket,
+} from '../audio/deesserWorklet';
+import { EffectPanel } from './EffectPanel';
+import { EffectParameter } from './EffectParameter';
+import { useI18n } from '../i18n';
+import { useGpuBloom } from '../utils/gpuBloom';
+import { useEffectPower } from '../utils/effectPower';
+import './deesser.css';
+
+const INITIAL_DEESSER_UI: DeesserSettings = {
+  band: 'high',
+  processing: 0,
+  intensity: 0,
+  sharpness: 0,
+  listenMode: 'normal',
+  mix: 0,
+};
+
+type Props = {
+  document: AudioDocument;
+  onStartPreview: (channels: Float32Array[], rate: number, gain?: number, bands?: PreviewBand[]) => void;
+  onApply: (channels: Float32Array[], label: string) => void;
+  onClose: () => void;
+};
+
+const SPEC_MIN_HZ = 60;
+const SPEC_MAX_HZ = 20000;
+const SPEC_TICKS = [100, 500, 1000, 2000, 4000, 5000, 10000, 20000] as const;
+
+function hzToNormX(hz: number): number {
+  const f = Math.max(SPEC_MIN_HZ, Math.min(SPEC_MAX_HZ, hz));
+  return Math.log(f / SPEC_MIN_HZ) / Math.log(SPEC_MAX_HZ / SPEC_MIN_HZ);
+}
+
+function arcPath(cx: number, cy: number, r: number, startDeg: number, endDeg: number): string {
+  if (Math.abs(endDeg - startDeg) < 0.2) return '';
+  const toRad = (deg: number) => ((deg - 90) * Math.PI) / 180;
+  const x0 = cx + r * Math.cos(toRad(startDeg));
+  const y0 = cy + r * Math.sin(toRad(startDeg));
+  const x1 = cx + r * Math.cos(toRad(endDeg));
+  const y1 = cy + r * Math.sin(toRad(endDeg));
+  const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  const sweep = endDeg > startDeg ? 1 : 0;
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} ${sweep} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+
+/** Linearly interpolate spectrum magnitude at exact horizontal pixel `targetX`. */
+function sampleMagAtX(points: Array<{ x: number; mag: number }>, targetX: number): number {
+  if (points.length === 0) return 0;
+  if (targetX <= points[0].x) return points[0].mag;
+  if (targetX >= points[points.length - 1].x) return points[points.length - 1].mag;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (targetX >= a.x && targetX <= b.x) {
+      const spanX = b.x - a.x;
+      const t = spanX > 1e-4 ? (targetX - a.x) / spanX : 0;
+      return a.mag + (b.mag - a.mag) * t;
+    }
+  }
+  return 0;
+}
+
+const PUNCHY_RED = '#ff1a2e';
+
+/** Matrix theme palette switch (read per frame / render; cheap attribute lookup). */
+const mx = (def: string, matrix: string): string =>
+  typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'matrix'
+    ? matrix
+    : def;
+
+interface ProcessingDialProps {
+  value: number;
+  grDb: number;
+  label: string;
+  onChange: (next: number) => void;
+}
+
+function ProcessingDial({ value, grDb, label, onChange }: ProcessingDialProps) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{ startY: number; startX: number; startVal: number } | null>(null);
+  const [active, setActive] = useState(false);
+  const [hovered, setHovered] = useState(false);
+
+  const norm = Math.max(0, Math.min(1, value / 100));
+  const startDeg = -135;
+  const endDeg = 135;
+  const valDeg = startDeg + norm * (endDeg - startDeg);
+  const grNorm = Math.max(0, Math.min(1, grDb / 24));
+  const grSpan = Math.max(8, grNorm * Math.max(24, norm * 270));
+  const grStartDeg = Math.max(startDeg, valDeg - grSpan);
+  const lit = active || hovered;
+
+  useEffect(() => {
+    const node = wrapRef.current;
+    if (!node) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || node.closest('fieldset:disabled,[inert]')) return;
+      const d = e.deltaY || e.deltaX;
+      if (!d) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 0.5 : 3;
+      onChange(Math.max(0, Math.min(100, Number((value + (d < 0 ? step : -step)).toFixed(1)))));
+    };
+    node.addEventListener('wheel', onWheel, { passive: false });
+    return () => node.removeEventListener('wheel', onWheel);
+  }, [value, onChange]);
+
+  const endDrag = () => {
+    dragRef.current = null;
+    setActive(false);
+  };
+
+  const threshDb = -0.48 * value;
+
+  return (
+    <div ref={wrapRef} className="zonyx-de-dial-wrap">
+      <button
+        type="button"
+        role="slider"
+        className={`zonyx-de-dial${active ? ' is-active' : ''}`}
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(value)}
+        aria-valuetext={`${Math.round(value)}%`}
+        onDoubleClick={() => onChange(0)}
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          e.currentTarget.focus();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          dragRef.current = { startY: e.clientY, startX: e.clientX, startVal: value };
+          setActive(true);
+        }}
+        onPointerMove={(e) => {
+          const d = dragRef.current;
+          if (!d) return;
+          const delta = (d.startY - e.clientY) + (e.clientX - d.startX) * 0.5;
+          const scale = e.shiftKey ? 1200 : 180;
+          const next = Math.max(0, Math.min(100, d.startVal + (delta / scale) * 100));
+          onChange(Number(next.toFixed(1)));
+        }}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+        onKeyDown={(e) => {
+          if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+          e.preventDefault();
+          if (e.key === 'Home') {
+            onChange(0);
+            return;
+          }
+          if (e.key === 'End') {
+            onChange(100);
+            return;
+          }
+          const step = e.shiftKey ? 0.5 : 3;
+          const dir = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : -1;
+          onChange(Math.max(0, Math.min(100, Number((value + dir * step).toFixed(1)))));
+        }}
+      >
+        <svg viewBox="0 0 156 156" aria-hidden="true">
+          <defs>
+            <radialGradient id="zonyx-de-body" cx="50%" cy="38%" r="65%">
+              <stop offset="0%" stopColor={mx('#3d245a', '#0f7a2a')} />
+              <stop offset="72%" stopColor={mx('#211334', '#06180b')} />
+              <stop offset="100%" stopColor={mx('#140b21', '#030d06')} />
+            </radialGradient>
+            {/* Bloom halo strictly on green progress arc */}
+            <filter id="zonyx-de-green-bloom" x="-45%" y="-45%" width="190%" height="190%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation={lit ? '3.4' : '2.4'} result="g1" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation={lit ? '7.5' : '5.0'} result="g2" />
+              <feMerge>
+                <feMergeNode in="g2" />
+                <feMergeNode in="g1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            {/* Bloom halo strictly on red gain-reduction contour arc */}
+            <filter id="zonyx-de-red-bloom" x="-45%" y="-45%" width="190%" height="190%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="3.0" result="r1" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="6.8" result="r2" />
+              <feMerge>
+                <feMergeNode in="r2" />
+                <feMergeNode in="r1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          {/* Subtle dark tracks for green & red outer rings */}
+          <path
+            d={arcPath(78, 78, 60, startDeg, endDeg)}
+            fill="none"
+            stroke={mx('#2f2144', '#0b3d17')}
+            strokeWidth="6.5"
+            strokeLinecap="round"
+          />
+          <path
+            d={arcPath(78, 78, 69, startDeg, endDeg)}
+            fill="none"
+            stroke="rgba(255, 26, 46, 0.28)"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+
+          {/* Glowing neon-green progress contour arc */}
+          {norm > 0.005 && (
+            <path
+              d={arcPath(78, 78, 60, startDeg, valDeg)}
+              fill="none"
+              stroke={mx('#39ff14', '#00ff41')}
+              strokeWidth="6.5"
+              strokeLinecap="round"
+              filter="url(#zonyx-de-green-bloom)"
+            />
+          )}
+
+          {/* Glowing punchy red gain-reduction outer contour arc (exact same red as GR meter) */}
+          {grDb > 0.15 && (
+            <path
+              d={arcPath(78, 78, 69, grStartDeg, valDeg)}
+              fill="none"
+              stroke={PUNCHY_RED}
+              strokeWidth="4.4"
+              strokeLinecap="round"
+              filter="url(#zonyx-de-red-bloom)"
+            />
+          )}
+
+          {/* Unlit calm central dial cap (never lights up when moved) */}
+          <circle cx="78" cy="78" r="46" fill="url(#zonyx-de-body)" stroke={mx('#7c56a8', '#00c83a')} strokeWidth="1.8" />
+          <circle cx="78" cy="78" r="40" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+
+          {/* Crisp pointer needle */}
+          <line
+            x1="78"
+            y1="43"
+            x2="78"
+            y2="34"
+            stroke="#ffffff"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            transform={`rotate(${valDeg} 78 78)`}
+          />
+
+          {/* Large high-contrast readout centered inside dial (no space before %) */}
+          <text
+            x="78"
+            y="78"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#ffffff"
+            fontSize="26"
+            fontWeight="700"
+            fontFamily="'JetBrains Mono', ui-monospace, monospace"
+          >
+            {Math.round(value)}%
+          </text>
+        </svg>
+      </button>
+
+      <div className="zonyx-de-dial-meta">
+        <span className="zonyx-de-thresh-tag">
+          {threshDb.toFixed(1)} dBFS
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function DeesserModal(p: Props) {
+  const { lang } = useI18n();
+  const { active: gpuActive } = useGpuBloom();
+  const power = useEffectPower();
+  const doc = p.document;
+  const label = 'Z-Deesser';
+
+  const [settings, setSettings] = useState<DeesserSettings>(() => ({ ...INITIAL_DEESSER_UI }));
+  const [touched, setTouched] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [error, setError] = useState('');
+  const [liveGrDb, setLiveGrDb] = useState(0);
+  const [workletFallback, setWorkletFallback] = useState(false);
+
+  const callbacks = useRef(p);
+  callbacks.current = p;
+
+  const range = useMemo(() => {
+    const r = targetRange(doc.selection, doc.channels[0]?.length ?? 0);
+    return { start: r.start, end: r.end };
+  }, [doc]);
+
+  const source = useMemo(
+    () => doc.channels.map((ch) => ch.subarray(range.start, range.end)),
+    [doc, range]
+  );
+  const n = source[0]?.length ?? 0;
+
+  const latestSettings = useRef(settings);
+  latestSettings.current = settings;
+  const latestPower = useRef(power.on);
+  latestPower.current = power.on;
+  const latestLang = useRef(lang);
+  latestLang.current = lang;
+  const latestGpu = useRef(gpuActive);
+  latestGpu.current = gpuActive;
+
+  const workletRef = useRef<AudioWorkletNode | null>(null);
+  const applyWorkerRef = useRef<Worker | null>(null);
+  const workletGrRef = useRef({ grDb: 0, lastPacketMs: 0 });
+
+  const commit = useRef((channels: Float32Array[]) => {
+    void channels;
+  });
+  commit.current = (channels) => {
+    // Detach live AudioWorklet before committing rendered audio so it is never double-processed
+    audioEngine.setLiveInsert(null);
+    if (workletRef.current) {
+      try { workletRef.current.port.postMessage({ dispose: true }); } catch { /* closed */ }
+      workletRef.current.port.onmessage = null;
+      workletRef.current = null;
+    }
+    const outCount = Math.max(doc.channels.length, channels.length);
+    const fullChannels = Array.from({ length: outCount }, (_, i) => {
+      const orig = doc.channels[i] ?? doc.channels[0];
+      const full = new Float32Array(orig);
+      full.set(channels[i] ?? channels[0], range.start);
+      return full;
+    });
+    callbacks.current.onApply(fullChannels, label);
+  };
+
+  // Mount real-time AudioWorkletNode directly into audioEngine (~2.6 ms latency, zero buffer swaps)
+  useEffect(() => {
+    if (!n) return;
+    let cancelled = false;
+    let localNode: AudioWorkletNode | null = null;
+
+    const mountWorklet = async () => {
+      const node = await audioEngine.createWorkletNode(DEESSER_WORKLET_NAME, DEESSER_WORKLET_CODE, {
+        numberOfInputs: 1,
+        numberOfOutputs: 1,
+        outputChannelCount: [2],
+        channelCount: 2,
+        channelCountMode: 'explicit',
+        channelInterpretation: 'speakers',
+      });
+      if (cancelled) {
+        if (node) {
+          try { node.port.postMessage({ dispose: true }); } catch { /* ignore */ }
+          try { node.disconnect(); } catch { /* ignore */ }
+        }
+        return;
+      }
+      if (!node) {
+        setWorkletFallback(true);
+        return;
+      }
+      localNode = node;
+      workletRef.current = node;
+      node.port.onmessage = (event: MessageEvent<DeesserWorkletPacket>) => {
+        const pkt = event.data;
+        if (!pkt || typeof pkt.grDb !== 'number') return;
+        workletGrRef.current.grDb = pkt.grDb;
+        workletGrRef.current.lastPacketMs = performance.now();
+      };
+      node.port.postMessage({
+        ...latestSettings.current,
+        bypass: !latestPower.current,
+      });
+      audioEngine.setLiveInsert(node);
+    };
+
+    void mountWorklet();
+
+    return () => {
+      cancelled = true;
+      audioEngine.setLiveInsert(null);
+      if (localNode) {
+        localNode.port.onmessage = null;
+        try { localNode.port.postMessage({ dispose: true }); } catch { /* ignore */ }
+        try { localNode.disconnect(); } catch { /* ignore */ }
+      }
+      if (workletRef.current === localNode) workletRef.current = null;
+      if (applyWorkerRef.current) {
+        applyWorkerRef.current.terminate();
+        applyWorkerRef.current = null;
+      }
+    };
+  }, [n]);
+
+  // Zero-delay parameter push straight to the AudioWorklet (~2.6 ms audio response)
+  useEffect(() => {
+    const node = workletRef.current;
+    if (node) {
+      node.port.postMessage({
+        ...settings,
+        bypass: !power.on,
+      });
+      return;
+    }
+    if (!workletFallback || !n || !touched) return;
+    const timer = window.setTimeout(() => {
+      try {
+        const rendered = power.on ? renderDeesserSlice(source, doc.sampleRate, settings) : source;
+        callbacks.current.onStartPreview(rendered, doc.sampleRate);
+      } catch (e) {
+        setError(String(e));
+      }
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [settings, power.on, workletFallback, n, touched, source, doc.sampleRate]);
+
+  // Real-time Frequency Target Band Spectrum + 60fps zero-lag DOM-driven GR meter
+  const monitorCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const grFillRef = useRef<HTMLDivElement | null>(null);
+  const grPeakRef = useRef<HTMLDivElement | null>(null);
+  const grValRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    let raf = 0;
+    let prevNow = performance.now();
+    let lastDialMs = 0;
+    let lastStaticKey = '';
+    let smoothBins = new Float32Array(512);
+    let smoothGrDb = 0;
+    let peakHoldGr = 0;
+    let peakHoldUntilMs = 0;
+    let lastStateGrDb = -1;
+    let pausedGrDb = 0;
+
+    const draw = (now: number) => {
+      const dtSec = Math.min(0.1, Math.max(0.001, (now - prevNow) / 1000));
+      prevNow = now;
+
+      const canvas = monitorCanvasRef.current;
+      if (canvas && n > 0) {
+        const playing = audioEngine.isPlaying;
+        const s = latestSettings.current;
+        const gpuOn = latestGpu.current;
+        const mixScale = s.mix / 100;
+        const staticKey = `${s.band}|${s.processing}|${s.intensity}|${s.sharpness}|${s.mix}`;
+
+        if (playing) {
+          const wGr = workletGrRef.current;
+          let targetGrDb: number;
+          if (now - wGr.lastPacketMs < 350) {
+            // Live sample-accurate GR directly from the AudioWorklet (0.00 ms DSP on main thread!)
+            targetGrDb = wGr.grDb;
+          } else {
+            const cur = Math.max(0, Math.min(n, Math.floor(audioEngine.getCurrentSample() - range.start)));
+            const probe = measureDeesserInstantGr(source, doc.sampleRate, s, cur);
+            targetGrDb = latestPower.current ? Math.max(probe.instantGrDb, probe.peakGrDb * 0.88) * mixScale : 0;
+          }
+
+          // Ultra-reactive ballistics: near-instant attack on sibilants, fast fluid release
+          if (targetGrDb >= smoothGrDb) {
+            smoothGrDb += (targetGrDb - smoothGrDb) * 0.92;
+          } else {
+            smoothGrDb = targetGrDb + (smoothGrDb - targetGrDb) * Math.exp(-dtSec / 0.085);
+          }
+          if (smoothGrDb < 0.02) smoothGrDb = 0;
+
+          if (smoothGrDb >= peakHoldGr) {
+            peakHoldGr = smoothGrDb;
+            peakHoldUntilMs = now + 450;
+          } else if (now > peakHoldUntilMs) {
+            peakHoldGr = Math.max(smoothGrDb, peakHoldGr - dtSec * 18);
+          }
+        } else {
+          if (staticKey !== lastStaticKey) {
+            lastStaticKey = staticKey;
+            const cur = Math.max(0, Math.min(n, Math.floor(audioEngine.getCurrentSample() - range.start)));
+            const winSamples = Math.min(n, Math.round(doc.sampleRate * 1.5));
+            const from = Math.max(0, Math.min(n - winSamples, cur));
+            const to = Math.min(n, from + winSamples);
+            const tel = computeDeesserTelemetry(source, doc.sampleRate, s, from, to, 48);
+            pausedGrDb = tel.peakGrDb * mixScale;
+          }
+          smoothGrDb = pausedGrDb;
+          peakHoldGr = 0;
+        }
+
+        // Direct 60fps DOM updates for the GR meter (zero CSS transition delay, zero React re-render lag)
+        const grPct = Math.max(0, Math.min(100, (smoothGrDb / 24) * 100));
+        if (grFillRef.current) {
+          grFillRef.current.style.height = `${grPct.toFixed(2)}%`;
+        }
+        if (grPeakRef.current) {
+          if (playing && peakHoldGr > 0.35 && peakHoldGr > smoothGrDb + 0.25) {
+            const peakPct = Math.max(0, Math.min(98, (peakHoldGr / 24) * 100));
+            grPeakRef.current.style.top = `${peakPct.toFixed(2)}%`;
+            grPeakRef.current.style.opacity = '1';
+          } else {
+            grPeakRef.current.style.opacity = '0';
+          }
+        }
+        if (grValRef.current) {
+          grValRef.current.textContent = smoothGrDb > 0.05 ? `-${smoothGrDb.toFixed(1)} dB` : '0.0 dB';
+        }
+
+        if (
+          (now - lastDialMs >= 20 && Math.abs(smoothGrDb - lastStateGrDb) >= 0.08) ||
+          (smoothGrDb === 0 && lastStateGrDb !== 0)
+        ) {
+          lastDialMs = now;
+          lastStateGrDb = smoothGrDb;
+          setLiveGrDb(smoothGrDb);
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          const cw = Math.round(rect.width * dpr);
+          const ch = Math.round(rect.height * dpr);
+          if (canvas.width !== cw || canvas.height !== ch) {
+            canvas.width = cw;
+            canvas.height = ch;
+          }
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const w = rect.width;
+            const h = rect.height;
+            const padL = 44;
+            const padR = 14;
+            const padT = 26;
+            const padB = 26;
+            const plotW = Math.max(1, w - padL - padR);
+            const plotH = Math.max(1, h - padT - padB);
+            const baseY = padT + plotH;
+
+            ctx.fillStyle = mx('#0d0815', '#000000');
+            ctx.fillRect(0, 0, w, h);
+
+            // Sharp rectangular highlight of active target frequency band window
+            const bandSpec = getDeesserBandSpec(s.band);
+            const xLow = padL + hzToNormX(bandSpec.lowHz) * plotW;
+            const xHigh = padL + hzToNormX(bandSpec.highHz) * plotW;
+            const bandRight = bandSpec.openTop ? padL + plotW : xHigh;
+            const bandGrad = ctx.createLinearGradient(0, padT, 0, baseY);
+            bandGrad.addColorStop(0, mx('rgba(179, 77, 255, 0.15)', 'rgba(0, 255, 65, 0.15)'));
+            bandGrad.addColorStop(0.65, mx('rgba(179, 77, 255, 0.07)', 'rgba(0, 255, 65, 0.07)'));
+            bandGrad.addColorStop(1, mx('rgba(179, 77, 255, 0.02)', 'rgba(0, 255, 65, 0.02)'));
+            ctx.fillStyle = bandGrad;
+            ctx.fillRect(xLow, padT, Math.max(2, bandRight - xLow), plotH);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(Math.round(xLow) + 0.5, padT);
+            ctx.lineTo(Math.round(xLow) + 0.5, baseY);
+            if (!bandSpec.openTop) {
+              ctx.moveTo(Math.round(xHigh) + 0.5, padT);
+              ctx.lineTo(Math.round(xHigh) + 0.5, baseY);
+            }
+            ctx.stroke();
+
+            // Vertical frequency grid + legible bottom Hz labels
+            ctx.font = '600 11.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            for (const hz of SPEC_TICKS) {
+              const x = Math.round(padL + hzToNormX(hz) * plotW) + 0.5;
+              ctx.strokeStyle = mx('rgba(130, 108, 166, 0.15)', 'rgba(0, 200, 58, 0.18)');
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(x, padT);
+              ctx.lineTo(x, baseY);
+              ctx.stroke();
+              ctx.fillStyle = mx('rgba(240, 232, 255, 0.9)', 'rgba(184, 255, 160, 0.9)');
+              ctx.fillText(hz >= 1000 ? `${hz / 1000}k` : String(hz), x, baseY + 6);
+            }
+
+            // Horizontal dB scale (0, -6, -12, -18, -24 dB)
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (const grTick of [0, 6, 12, 18, 24]) {
+              const y = Math.round(padT + (grTick / 24) * plotH) + 0.5;
+              ctx.strokeStyle = grTick === 0 ? mx('rgba(179, 77, 255, 0.32)', 'rgba(0, 255, 65, 0.32)') : mx('rgba(130, 108, 166, 0.14)', 'rgba(0, 200, 58, 0.16)');
+              ctx.beginPath();
+              ctx.moveTo(padL, y);
+              ctx.lineTo(w - padR, y);
+              ctx.stroke();
+              ctx.fillStyle = mx('rgba(240, 232, 255, 0.9)', 'rgba(184, 255, 160, 0.9)');
+              ctx.fillText(grTick === 0 ? '0 dB' : `-${grTick}`, padL - 6, y);
+            }
+
+            // Live spectrum wave: sharp triangular peaks from 60 Hz -> 20 kHz
+            if (playing) {
+              const spec = audioEngine.readStereoSpectrumSnapshots();
+              const bins = spec.left.length;
+              if (smoothBins.length !== bins) smoothBins = new Float32Array(bins);
+              const nyquist = doc.sampleRate * 0.5;
+
+              for (let k = 0; k < bins; k++) {
+                const raw = Math.max(spec.left[k] ?? 0, spec.right[k] ?? 0) / 255;
+                smoothBins[k] += (raw - smoothBins[k]) * (raw > smoothBins[k] ? 0.62 : 0.24);
+              }
+
+              // True bin-vertex points (pure triangular peaks everywhere, zero staircases)
+              const pts: Array<{ x: number; hz: number; mag: number }> = [];
+              let prevX = -1e9;
+              let bucketMax = 0;
+              let bucketHz = SPEC_MIN_HZ;
+              let bucketX = padL;
+              let hasBucket = false;
+
+              for (let k = 1; k < bins; k++) {
+                const hz = (k / bins) * nyquist;
+                if (hz < SPEC_MIN_HZ * 0.75) continue;
+                if (hz > SPEC_MAX_HZ) break;
+                const x = padL + hzToNormX(Math.max(SPEC_MIN_HZ, hz)) * plotW;
+                const mag = smoothBins[k];
+                if (x - prevX >= 2.6) {
+                  if (hasBucket) {
+                    pts.push({ x: bucketX, hz: bucketHz, mag: bucketMax });
+                    hasBucket = false;
+                  }
+                  pts.push({ x, hz, mag });
+                  prevX = x;
+                } else {
+                  if (!hasBucket || mag > bucketMax) {
+                    bucketMax = mag;
+                    bucketHz = hz;
+                    bucketX = x;
+                    hasBucket = true;
+                  }
+                }
+              }
+              if (hasBucket) pts.push({ x: bucketX, hz: bucketHz, mag: bucketMax });
+
+              if (pts.length >= 2) {
+                const activeGr = s.listenMode === 'normal' ? smoothGrDb : 0;
+                const isDiff = s.listenMode === 'diff';
+
+                // 1. Live wave under-fill (neon green in Normal/Filter, violet in Diff)
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, baseY);
+                for (let i = 0; i < pts.length; i++) {
+                  ctx.lineTo(pts[i].x, baseY - pts[i].mag * plotH * 0.9);
+                }
+                ctx.lineTo(pts[pts.length - 1].x, baseY);
+                ctx.closePath();
+                const waveFill = ctx.createLinearGradient(0, padT, 0, baseY);
+                if (isDiff) {
+                  waveFill.addColorStop(0, mx('rgba(196, 102, 255, 0.38)', 'rgba(184, 255, 87, 0.38)'));
+                  waveFill.addColorStop(1, mx('rgba(140, 42, 240, 0.04)', 'rgba(184, 255, 87, 0.04)'));
+                } else {
+                  waveFill.addColorStop(0, mx('rgba(57, 255, 20, 0.25)', 'rgba(0, 255, 65, 0.25)'));
+                  waveFill.addColorStop(1, mx('rgba(57, 255, 20, 0.02)', 'rgba(0, 255, 65, 0.02)'));
+                }
+                ctx.fillStyle = waveFill;
+                ctx.fill();
+
+                // 2. Treated / de-essed zone in vivid VIOLET strictly hugging the triangular wave inside [xLow, bandRight]
+                // Zero rounded bell curve: sharp mitered peaks directly on top of the attenuated green wave.
+                if (activeGr > 0.08) {
+                  const bandPts: Array<{ x: number; mag: number }> = [];
+                  bandPts.push({ x: xLow, mag: sampleMagAtX(pts, xLow) });
+                  for (let i = 0; i < pts.length; i++) {
+                    if (pts[i].x > xLow && pts[i].x < bandRight) {
+                      bandPts.push({ x: pts[i].x, mag: pts[i].mag });
+                    }
+                  }
+                  bandPts.push({ x: bandRight, mag: sampleMagAtX(pts, bandRight) });
+
+                  if (bandPts.length >= 2) {
+                    const grLift = Math.min(0.62, (activeGr / 24) * 0.85);
+                    const carved = bandPts.map((pt) => {
+                      const presence = pt.mag > 0.008 ? 0.30 + 0.70 * Math.sqrt(pt.mag) : 0;
+                      const origMag = Math.min(0.98, pt.mag + grLift * presence);
+                      return {
+                        x: pt.x,
+                        yLive: baseY - pt.mag * plotH * 0.9,
+                        yOrig: baseY - origMag * plotH * 0.9,
+                      };
+                    });
+
+                    // Violet filled polygon bounded sharply by pre-deessed peaks (top) and green wave (bottom)
+                    ctx.beginPath();
+                    ctx.moveTo(carved[0].x, carved[0].yOrig);
+                    for (let i = 1; i < carved.length; i++) {
+                      ctx.lineTo(carved[i].x, carved[i].yOrig);
+                    }
+                    for (let i = carved.length - 1; i >= 0; i--) {
+                      ctx.lineTo(carved[i].x, carved[i].yLive);
+                    }
+                    ctx.closePath();
+                    const vioFill = ctx.createLinearGradient(0, padT, 0, baseY);
+                    vioFill.addColorStop(0, mx('rgba(216, 128, 255, 0.84)', 'rgba(184, 255, 87, 0.84)'));
+                    vioFill.addColorStop(0.55, mx('rgba(176, 66, 255, 0.58)', 'rgba(150, 230, 60, 0.58)'));
+                    vioFill.addColorStop(1, mx('rgba(136, 36, 232, 0.32)', 'rgba(100, 190, 40, 0.32)'));
+                    ctx.fillStyle = vioFill;
+                    ctx.fill();
+
+                    // Crisp angular upper violet peak outline
+                    ctx.save();
+                    ctx.beginPath();
+                    for (let i = 0; i < carved.length; i++) {
+                      if (i === 0) ctx.moveTo(carved[i].x, carved[i].yOrig);
+                      else ctx.lineTo(carved[i].x, carved[i].yOrig);
+                    }
+                    ctx.lineJoin = 'miter';
+                    ctx.miterLimit = 4;
+                    if (gpuOn) {
+                      ctx.shadowColor = mx('#c86bff', '#b8ff57');
+                      ctx.shadowBlur = 7;
+                    }
+                    ctx.strokeStyle = mx('#dc91ff', '#b8ff57');
+                    ctx.lineWidth = 1.75;
+                    ctx.stroke();
+                    ctx.restore();
+                  }
+                }
+
+                // 3. Crisp live playback wave stroke (neon green + luminous green halo when GPU is active)
+                ctx.save();
+                ctx.beginPath();
+                for (let i = 0; i < pts.length; i++) {
+                  const y = baseY - pts[i].mag * plotH * 0.9;
+                  if (i === 0) ctx.moveTo(pts[i].x, y);
+                  else ctx.lineTo(pts[i].x, y);
+                }
+                ctx.lineJoin = 'miter';
+                ctx.miterLimit = 4;
+                if (gpuOn) {
+                  ctx.strokeStyle = isDiff ? mx('rgba(204, 112, 255, 0.56)', 'rgba(184, 255, 87, 0.56)') : mx('rgba(57, 255, 20, 0.54)', 'rgba(0, 255, 65, 0.54)');
+                  ctx.lineWidth = 3.2;
+                  ctx.shadowColor = isDiff ? mx('#c86bff', '#b8ff57') : mx('#39ff14', '#00ff41');
+                  ctx.shadowBlur = 12;
+                  ctx.stroke();
+                  ctx.shadowBlur = 5;
+                }
+                ctx.strokeStyle = isDiff ? mx('#d484ff', '#b8ff57') : mx('#39ff14', '#00ff41');
+                ctx.lineWidth = 1.85;
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+
+            // Target band label cleanly seated above the 0 dB line
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = mx('#39ff14', '#00ff41');
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            const bandCenter = Math.max(padL + 66, Math.min(w - padR - 66, (xLow + bandRight) * 0.5));
+            ctx.fillText(`${latestLang.current === 'fr' ? bandSpec.labelFr : bandSpec.labelEn} (${bandSpec.rangeText})`, bandCenter, 6);
+
+            ctx.restore();
+          }
+        }
+      }
+      raf = requestAnimationFrame(draw);
+    };
+
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [source, doc.sampleRate, n, range.start]);
+
+  const update = (patch: Partial<DeesserSettings>) => {
+    setTouched(true);
+    setSettings((prev) => ({ ...prev, ...patch }));
+  };
+
+  const setBand = (band: DeesserBandId) => update({ band });
+  const setListenMode = (listenMode: DeesserListenMode) => {
+    setSettings((prev) => ({ ...prev, listenMode }));
+  };
+
+  const apply = () => {
+    if (!n || applying || settings.processing <= 0.05 || settings.mix <= 0.05) return;
+    // Safety: committing to the document ALWAYS uses normal de-essed output (never Filter/Diff audition!)
+    const commitSettings: DeesserSettings = { ...settings, listenMode: 'normal' };
+    setApplying(true);
+    setError('');
+    try {
+      const w = new Worker(new URL('../audio/deesser.worker.ts', import.meta.url), { type: 'module' });
+      applyWorkerRef.current = w;
+      const copy = source.map((c) => new Float32Array(c));
+      w.postMessage(
+        { kind: 'init', channels: copy, sampleRate: doc.sampleRate },
+        copy.map((c) => c.buffer as ArrayBuffer)
+      );
+      w.onmessage = (e: MessageEvent<{ channels?: Float32Array[]; error?: string }>) => {
+        w.terminate();
+        if (applyWorkerRef.current === w) applyWorkerRef.current = null;
+        if (e.data.error || !e.data.channels) {
+          setError(
+            e.data.error ??
+              (latestLang.current === 'fr' ? 'Échec du traitement audio.' : 'Audio processing failed.')
+          );
+          setApplying(false);
+          return;
+        }
+        commit.current(e.data.channels);
+      };
+      w.onerror = () => {
+        w.terminate();
+        if (applyWorkerRef.current === w) applyWorkerRef.current = null;
+        try {
+          commit.current(renderDeesserSlice(source, doc.sampleRate, commitSettings));
+        } catch (err) {
+          setError(String(err));
+          setApplying(false);
+        }
+      };
+      w.postMessage({ kind: 'render', id: 1, settings: commitSettings, from: 0, to: n });
+    } catch {
+      try {
+        commit.current(renderDeesserSlice(source, doc.sampleRate, commitSettings));
+      } catch (e) {
+        setError(String(e));
+        setApplying(false);
+      }
+    }
+  };
+
+  const canApply = Boolean(
+    n && touched && !isDeesserNeutral({ ...settings, listenMode: 'normal' }) && !applying && !error
+  );
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+      <EffectPanel
+        className="zonyx-advanced zonyx-deesser"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="zonyx-deesser-title"
+        minWidth={750}
+        minHeight={520}
+        exactMin
+      >
+        <header>
+          <h2 id="zonyx-deesser-title">{label}</h2>
+          <button
+            type="button"
+            aria-label={`${lang === 'fr' ? 'Fermer' : 'Close'} ${label}`}
+            onClick={p.onClose}
+          >
+            ×
+          </button>
+        </header>
+
+        <main>
+          <fieldset disabled={applying} className="zonyx-de-root">
+            <div className="zonyx-de-monitor-box">
+              <canvas ref={monitorCanvasRef} className="zonyx-de-monitor-canvas" />
+              {settings.listenMode !== 'normal' && (
+                <div className="zonyx-de-audition-banner" role="status">
+                  {settings.listenMode === 'filter'
+                    ? lang === 'fr'
+                      ? 'Écoute Filtre active : bande ciblée seule (Appliquer rendra le mix complet)'
+                      : 'Filter Listen active: target band only (Apply commits full de-essed audio)'
+                    : lang === 'fr'
+                      ? 'Écoute Diff active : sibilances retirées seules (Appliquer rendra le mix complet)'
+                      : 'Diff Listen active: removed sibilance only (Apply commits full de-essed audio)'}
+                </div>
+              )}
+            </div>
+
+            <div className="zonyx-de-hero">
+              {/* Left: Compact Band Selector & Audition */}
+              <section className="zonyx-de-card" aria-label={lang === 'fr' ? 'Plage de fréquences et écoute' : 'Frequency range and listen'}>
+                <span className="zonyx-de-card-title">
+                  {lang === 'fr' ? 'Bande ciblée' : 'Frequency Range'}
+                </span>
+                <div className="zonyx-de-bands" role="group" aria-label={lang === 'fr' ? 'Bandes de fréquences' : 'Frequency bands'}>
+                  {DEESSER_BANDS.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      className="zonyx-de-band-btn"
+                      aria-pressed={settings.band === b.id}
+                      onClick={() => setBand(b.id)}
+                    >
+                      <strong>{lang === 'fr' ? b.labelFr : b.labelEn}</strong>
+                      <small>{b.rangeText}</small>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="zonyx-de-listen-block">
+                  <span className="zonyx-de-card-title">
+                    {lang === 'fr' ? 'Mode d’écoute' : 'Listen Mode'}
+                  </span>
+                  <div className="zonyx-de-listen-group" role="group" aria-label={lang === 'fr' ? 'Mode d’écoute' : 'Listen mode'}>
+                    <button
+                      type="button"
+                      className="zonyx-de-listen-btn"
+                      aria-pressed={settings.listenMode === 'normal'}
+                      onClick={() => setListenMode('normal')}
+                    >
+                      Normal
+                    </button>
+                    <button
+                      type="button"
+                      className="zonyx-de-listen-btn is-audition"
+                      aria-pressed={settings.listenMode === 'filter'}
+                      onClick={() => setListenMode('filter')}
+                    >
+                      {lang === 'fr' ? 'Filtre' : 'Filter'}
+                    </button>
+                    <button
+                      type="button"
+                      className="zonyx-de-listen-btn is-audition"
+                      aria-pressed={settings.listenMode === 'diff'}
+                      onClick={() => setListenMode('diff')}
+                    >
+                      Diff
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* Center: Compact Processing dial (only green & red contours bloom) */}
+              <section className="zonyx-de-card zonyx-de-center" aria-label={lang === 'fr' ? 'Traitement principal' : 'Main processing'}>
+                <span className="zonyx-de-card-title">
+                  {lang === 'fr' ? 'Traitement' : 'Processing'}
+                </span>
+                <ProcessingDial
+                  value={settings.processing}
+                  grDb={liveGrDb}
+                  label={lang === 'fr' ? 'Traitement' : 'Processing'}
+                  onChange={(v) => update({ processing: v })}
+                />
+              </section>
+
+              {/* Card 3: Dedicated Shaping knobs (Intensité, Netteté, Mix) */}
+              <section className="zonyx-de-card zonyx-de-shaping" aria-label={lang === 'fr' ? 'Réglages' : 'Shaping'}>
+                <span className="zonyx-de-card-title">
+                  {lang === 'fr' ? 'Réglages' : 'Shaping'}
+                </span>
+                <div className="zonyx-de-knobs">
+                  <div className="zonyx-de-knob-slot">
+                    <EffectParameter
+                      compact
+                      label={lang === 'fr' ? 'Intensité' : 'Intensity'}
+                      value={settings.intensity}
+                      initial={INITIAL_DEESSER_UI.intensity}
+                      spec={{ min: 0, max: 100, step: 1, fine: 0.5, digits: 0 }}
+                      unit="%"
+                      onChange={(v) => update({ intensity: Math.round(v) })}
+                    />
+                  </div>
+                  <div className="zonyx-de-knob-slot is-violet">
+                    <EffectParameter
+                      compact
+                      label={lang === 'fr' ? 'Netteté' : 'Sharpness'}
+                      value={settings.sharpness}
+                      initial={INITIAL_DEESSER_UI.sharpness}
+                      spec={{ min: 0, max: 100, step: 1, fine: 0.5, digits: 0 }}
+                      unit="%"
+                      onChange={(v) => update({ sharpness: Math.round(v) })}
+                    />
+                  </div>
+                  <div className="zonyx-de-knob-slot">
+                    <EffectParameter
+                      compact
+                      label="Mix"
+                      value={settings.mix}
+                      initial={INITIAL_DEESSER_UI.mix}
+                      spec={{ min: 0, max: 100, step: 1, fine: 0.5, digits: 0 }}
+                      unit="%"
+                      onChange={(v) => update({ mix: Math.round(v) })}
+                    />
+                  </div>
+                </div>
+              </section>
+
+              {/* Card 4: Dedicated ultra-reactive real-time GR meter compartment */}
+              <section
+                className="zonyx-de-card zonyx-de-gr-card"
+                aria-label={lang === 'fr' ? 'Réduction de gain (dB)' : 'Gain reduction (dB)'}
+                title={lang === 'fr' ? 'GR = Réduction de gain en temps réel (dB retirés sur les sibilances)' : 'GR = Real-time Gain Reduction (dB attenuated on sibilance)'}
+              >
+                <span className="zonyx-de-card-title">GR</span>
+                <div className="zonyx-de-gr-meter">
+                  <div className="zonyx-de-gr-scale" aria-hidden="true">
+                    <span>0</span>
+                    <span>-6</span>
+                    <span>-12</span>
+                    <span>-18</span>
+                    <span>-24</span>
+                  </div>
+                  <div className="zonyx-de-gr-track">
+                    <span className="zonyx-de-gr-tick" style={{ top: '25%' }} />
+                    <span className="zonyx-de-gr-tick" style={{ top: '50%' }} />
+                    <span className="zonyx-de-gr-tick" style={{ top: '75%' }} />
+                    <div ref={grFillRef} className="zonyx-de-gr-fill" style={{ height: '0%' }} />
+                    <div ref={grPeakRef} className="zonyx-de-gr-peak" style={{ opacity: 0 }} />
+                  </div>
+                </div>
+                <span ref={grValRef} className="zonyx-de-gr-val">
+                  0.0 dB
+                </span>
+              </section>
+            </div>
+
+            {error && <p role="alert">{error}</p>}
+          </fieldset>
+        </main>
+
+        <footer>
+          <span role="status">
+            {applying ? (lang === 'fr' ? 'Application…' : 'Applying…') : ''}
+          </span>
+          <button type="button" onClick={p.onClose}>
+            {lang === 'fr' ? 'Annuler' : 'Cancel'}
+          </button>
+          <button type="button" onClick={apply} disabled={!canApply}>
+            {lang === 'fr' ? 'Appliquer' : 'Apply'}
+          </button>
+        </footer>
+      </EffectPanel>
+    </div>
+  );
+}

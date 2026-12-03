@@ -5,7 +5,7 @@ import {robotBeatPulse} from '../utils/finalUiMath.mjs';
 /* Le bouton BPM actif passe du vert clair au vert lumineux sur chaque temps de la grille detectee. */
 export function useBpmPulse(active:boolean){
  useEffect(()=>{
-  const button=document.querySelector<HTMLElement>('button[aria-label^="Détecteur de BPM"]');
+  const button=document.querySelector<HTMLElement>('button[aria-label^="Détecteur de BPM"],button[aria-label^="BPM"]');
   if(!button)return;
   if(!active||matchMedia('(prefers-reduced-motion: reduce)').matches){button.style.removeProperty('--zonyx-pulse');return;}
   let frame=0,last=0,avg=0,pulse=0,cool=0;

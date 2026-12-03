@@ -10,9 +10,14 @@ ROOT = Path(__file__).resolve().parents[2]
 folder = ROOT / 'single-staging/Audio ToolZ'
 output = ROOT / 'single-output'
 extracted = ROOT / 'single-extracted'
+import stat
 for path in [folder.parent, output, extracted]:
     if path.exists():
-        shutil.rmtree(path)
+        subprocess.run(['attrib', '-r', '-h', '-s', str(path), '/S', '/D'], check=False)
+        def _clear_ro(fn, target, _exc):
+            os.chmod(target, stat.S_IWRITE)
+            fn(target)
+        shutil.rmtree(path, onexc=_clear_ro)
 folder.mkdir(parents=True)
 output.mkdir()
 executables = list((ROOT / 'src-tauri/target/release').glob('*.exe'))
@@ -21,7 +26,7 @@ if len(executables) != 1:
     raise RuntimeError('Expected exactly one Audio ToolZ executable')
 exe = executables[0]
 shutil.copy2(exe, folder / 'Audio ToolZ.exe')
-ini = '[.ShellClassInfo]\r\nIconResource=Audio ToolZ.exe,0\r\nLocalizedResourceName=Audio ToolZ\r\n'
+ini = '[.ShellClassInfo]\r\nIconResource=Audio ToolZ.exe,0\r\nLocalizedResourceName=Audio ToolZ\r\nFlags=0\r\n'
 (folder / 'Desktop.ini').write_text(ini, encoding='utf-16', newline='')
 for flags, path in [(['+r', '+s'], folder), (['+r', '+h', '+s'], folder / 'Desktop.ini')]:
     subprocess.run(['attrib', *flags, str(path)], check=True)
