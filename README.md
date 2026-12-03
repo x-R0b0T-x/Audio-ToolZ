@@ -98,7 +98,7 @@ Open any processor from the **Effects** menu (or **Pop/Click** on the toolbar). 
 ### 1. Z-Equalizer
 
 <p align="center">
-  <img src="prez/03-z-equalizer.webp" alt="Z-Equalizer 7-Band Parametric EQ" width="840" />
+  <img src="prez/03-z-equalizer.webp" alt="Z-Equalizer 7-Band Parametric EQ" width="800" />
 </p>
 
 **Z-Equalizer &mdash; 7-Band Parametric Equalizer with Colored Live Spectrum**:
@@ -109,7 +109,7 @@ Sculpts tonal balance across 7 precision bands (`Low Shelf`, `Peaking`, `High Sh
 ### 2. Z-Limit/Comp
 
 <p align="center">
-  <img src="prez/04-z-limit-comp.webp" alt="Z-Limit/Comp Dual Compressor and Brickwall Limiter" width="840" />
+  <img src="prez/04-z-limit-comp.webp" alt="Z-Limit/Comp Dual Compressor and Brickwall Limiter" width="800" />
 </p>
 
 **Z-Limit/Comp &mdash; Real-Time Studio Compressor &amp; Brickwall Limiter**:
@@ -120,7 +120,7 @@ Switch between **COMP** (punchy drum & vocal glue with ratio, knee, attack, rele
 ### 3. Z-Transient
 
 <p align="center">
-  <img src="prez/05-z-transient.webp" alt="Z-Transient Real-Time Bipolar Transient Shaper" width="840" />
+  <img src="prez/05-z-transient.webp" alt="Z-Transient Real-Time Bipolar Transient Shaper" width="800" />
 </p>
 
 **Z-Transient &mdash; High-Precision Bipolar Transient Shaper**:
@@ -131,7 +131,7 @@ Independently boost or soften drum **Attack**, **Pump**, and **Sustain** with **
 ### 4. Z-Reviver
 
 <p align="center">
-  <img src="prez/06-z-reviver.webp" alt="Z-Reviver Harmonic Enhancer and Presence Exciter" width="840" />
+  <img src="prez/06-z-reviver.webp" alt="Z-Reviver Harmonic Enhancer and Presence Exciter" width="800" />
 </p>
 
 **Z-Reviver &mdash; Analog Body, Harmonic Warmth &amp; Air Exciter (with 4x HQ Oversampling)**:
@@ -142,7 +142,7 @@ Breathes immediate depth, chest, and crisp high-frequency sheen into flat record
 ### 5. Z-Deesser
 
 <p align="center">
-  <img src="prez/07-z-deesser.webp" alt="Z-Deesser Multiband Vocal Sibilance Controller" width="840" />
+  <img src="prez/07-z-deesser.webp" alt="Z-Deesser Multiband Vocal Sibilance Controller" width="800" />
 </p>
 
 **Z-Deesser &mdash; Surgical Multiband Sibilance &amp; Harshness Tamer**:
@@ -153,7 +153,7 @@ Targets piercing `S`, `T`, and harsh hi-hat frequencies without dulling your voc
 ### 6. Z-Stereo
 
 <p align="center">
-  <img src="prez/08-z-stereo.webp" alt="Z-Stereo 4-Band M/S Imager and Polar Vectorscope" width="840" />
+  <img src="prez/08-z-stereo.webp" alt="Z-Stereo 4-Band M/S Imager and Polar Vectorscope" width="800" />
 </p>
 
 **Z-Stereo &mdash; 4-Band Linkwitz-Riley Mid/Side Stereo Imager**:
@@ -164,7 +164,7 @@ Keep sub-bass mono-tight while expanding highs into an enveloping soundstage. Dr
 ### 7. Z-Reverb
 
 <p align="center">
-  <img src="prez/09-z-reverb.webp" alt="Z-Reverb Acoustic Space Processor" width="840" />
+  <img src="prez/09-z-reverb.webp" alt="Z-Reverb Acoustic Space Processor" width="800" />
 </p>
 
 **Z-Reverb &mdash; Algorithmic Studio Room &amp; Hall Reverb**:
@@ -175,7 +175,7 @@ Build small vocal booths or vast cinematic halls with tempo-syncable **Pre-delay
 ### 8. Z-Delay
 
 <p align="center">
-  <img src="prez/10-z-delay.webp" alt="Z-Delay Tempo-Synced Echo with Ping-Pong Bloom" width="840" />
+  <img src="prez/10-z-delay.webp" alt="Z-Delay Tempo-Synced Echo with Ping-Pong Bloom" width="740" />
 </p>
 
 **Z-Delay &mdash; Tempo-Locked Mono, Stereo &amp; Ping-Pong Echo**:
@@ -186,7 +186,7 @@ Generates rhythmic echoes locked to musical note divisions (`1/64` to `1/1` dott
 ### 9. Z-Chorus
 
 <p align="center">
-  <img src="prez/11-z-chorus.webp" alt="Z-Chorus Multi-Voice Stereo Modulator" width="840" />
+  <img src="prez/11-z-chorus.webp" alt="Z-Chorus Multi-Voice Stereo Modulator" width="800" />
 </p>
 
 **Z-Chorus &mdash; Rich Multi-Voice Stereo Chorus**:
@@ -197,7 +197,7 @@ Thickens guitars, synths, pads, and backing vocals with up to 4 phase-offset mod
 ### 10. Z-Flanger
 
 <p align="center">
-  <img src="prez/12-z-flanger.webp" alt="Z-Flanger Jet and Through-Zero Comb Modulator" width="840" />
+  <img src="prez/12-z-flanger.webp" alt="Z-Flanger Jet and Through-Zero Comb Modulator" width="800" />
 </p>
 
 **Z-Flanger &mdash; Studio Sweeping &amp; Through-Zero Flanger**:
@@ -208,7 +208,7 @@ Delivers classic swirling comb-filter jet sweeps or subtle metallic sheen with *
 ### 11. Z-Fades
 
 <p align="center">
-  <img src="prez/13-z-fades.webp" alt="Z-Fades Interactive Multi-Point Fade In and Out Editor" width="840" />
+  <img src="prez/13-z-fades.webp" alt="Z-Fades Interactive Multi-Point Fade In and Out Editor" width="640" />
 </p>
 
 **Z-Fades &mdash; Multi-Point Fade In / Fade Out Curve Sculptor**:
@@ -219,7 +219,7 @@ Design silky transitions with **Linear**, **Exponential**, and **S-Curve** prese
 ### 12. Z-Pitcher
 
 <p align="center">
-  <img src="prez/14-z-pitcher.webp" alt="Z-Pitcher Independent Speed and Pitch Shifter" width="840" />
+  <img src="prez/14-z-pitcher.webp" alt="Z-Pitcher Independent Speed and Pitch Shifter" width="640" />
 </p>
 
 **Z-Pitcher &mdash; Independent C++ / WASM Time-Stretch &amp; Pitch Shifter**:
@@ -230,7 +230,7 @@ Powered by **Signalsmith Stretch**, shift musical pitch from **-12 to +12 semito
 ### 13. Z-Denoiser
 
 <p align="center">
-  <img src="prez/15-z-denoiser.webp" alt="Z-Denoiser Spectral Noise Reduction" width="840" />
+  <img src="prez/15-z-denoiser.webp" alt="Z-Denoiser Spectral Noise Reduction" width="640" />
 </p>
 
 **Z-Denoiser &mdash; Capture-Guided Spectral Noise Reduction**:
@@ -241,7 +241,7 @@ Sample a slice of room hiss, hum, or vinyl noise floor and cleanly subtract up t
 ### 14. Pop/Click
 
 <p align="center">
-  <img src="prez/16-pop-click.webp" alt="Pop/Click Surgical Vinyl and Transient Repair" width="840" />
+  <img src="prez/16-pop-click.webp" alt="Pop/Click Surgical Vinyl and Transient Repair" width="640" />
 </p>
 
 **Pop/Click &mdash; Surgical Vinyl &amp; Glitch Repair**:
