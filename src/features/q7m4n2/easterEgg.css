@@ -5,17 +5,19 @@
 .zonyx-party>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .zonyx-party canvas.zonyx-party-wave{position:absolute;inset:auto;left:0;top:18%;width:100%;height:64%;opacity:.96;pointer-events:none;z-index:0}
 .zonyx-party-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%;padding:22px 56px;text-align:center}
-.zonyx-party-heading{position:relative;isolation:isolate;margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;animation:zonyx-copy-in .5s .25s both}
+.zonyx-party-heading{position:relative;isolation:isolate;margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;animation:zonyx-copy-in .4s both}
 .zonyx-party-lasers{position:absolute;left:50%;top:42%;width:min(90vw,740px);height:min(40vw,280px);transform:translate(-50%,-50%);pointer-events:none;z-index:-1;overflow:visible}
 .zonyx-party-lasers::before,.zonyx-party-lasers::after{content:'';position:absolute;inset:-40% -15%;border-radius:50%;mix-blend-mode:screen;filter:blur(10px)}
 .zonyx-party-lasers::before{background:conic-gradient(from 0deg,transparent 0deg 22deg,rgba(57,255,20,.65) 36deg 56deg,transparent 74deg 202deg,rgba(57,255,20,.58) 216deg 236deg,transparent 254deg 360deg);animation:zonyx-laser-cw 4.8s linear infinite}
 .zonyx-party-lasers::after{background:conic-gradient(from 90deg,transparent 0deg 20deg,rgba(179,77,255,.72) 34deg 58deg,transparent 76deg 200deg,rgba(179,77,255,.65) 214deg 238deg,transparent 256deg 360deg);animation:zonyx-laser-ccw 6.2s linear infinite}
-.zonyx-party-bravo-text{display:block;font-size:clamp(54px,8.6vw,112px);font-weight:950;line-height:.96;letter-spacing:.04em;color:#ffffff;transform-origin:center;animation:zonyx-bravo-pulse 1.55s ease-in-out infinite;text-shadow:0 0 6px #ffffff,0 0 14px #39ff14,0 0 26px #b34dff,0 0 46px rgba(57,255,20,.75),0 0 74px rgba(179,77,255,.85)}
-.zonyx-party-subtitle{display:inline-block;padding:5px 16px;border-radius:999px;font-size:clamp(14px,1.75vw,19px);font-weight:700;letter-spacing:.03em;color:#f5ffe8;background:rgba(20,9,38,.78);border:1px solid rgba(57,255,20,.65);box-shadow:0 0 12px rgba(57,255,20,.5),0 0 24px rgba(179,77,255,.45)}
+.zonyx-party-bravo-text{display:block;font-size:clamp(54px,8.6vw,112px);font-weight:950;line-height:.96;letter-spacing:.04em;color:#ffffff;transform-origin:center;transition:font-size .55s cubic-bezier(.2,.85,.25,1);animation:zonyx-bravo-boom .6s cubic-bezier(.16,1,.3,1) both,zonyx-bravo-pulse 1.55s .6s ease-in-out infinite;text-shadow:0 0 6px #ffffff,0 0 14px #39ff14,0 0 26px #b34dff,0 0 46px rgba(57,255,20,.75),0 0 74px rgba(179,77,255,.85)}
+.zonyx-party[data-phase="0"] .zonyx-party-bravo-text{font-size:clamp(78px,13vw,160px)}
+.zonyx-party-subtitle{display:inline-block;padding:5px 16px;border-radius:999px;font-size:clamp(14px,1.75vw,19px);font-weight:700;letter-spacing:.03em;color:#f5ffe8;background:rgba(20,9,38,.78);border:1px solid rgba(57,255,20,.65);box-shadow:0 0 12px rgba(57,255,20,.5),0 0 24px rgba(179,77,255,.45);animation:zonyx-reveal-scroll .7s cubic-bezier(.2,.85,.25,1) both}
 .zonyx-party-media{display:block;width:min(40vw,330px);height:40vh;object-fit:contain;will-change:transform,scale;transform-origin:center;filter:drop-shadow(0 0 8px #ffffff66) drop-shadow(0 0 16px #39ff14) drop-shadow(0 0 32px rgba(179,77,255,.85));animation:zonyx-robot-arrive 1s cubic-bezier(.2,.8,.2,1) both}
-.zonyx-party-gift-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:min(92vw,620px);animation:zonyx-copy-in .55s .65s both}
-.zonyx-party-gift{margin:0;font-size:clamp(14px,1.55vw,17px);font-weight:600;color:#f4ecff;text-shadow:0 0 10px rgba(179,77,255,.65)}
-.zonyx-party-yt-card{display:flex;align-items:center;gap:14px;width:min(88vw,500px);padding:12px 18px;border-radius:14px;text-decoration:none;text-align:left;color:#fff!important;background:linear-gradient(135deg,rgba(28,12,48,.92),rgba(14,28,22,.9));border:1px solid rgba(57,255,20,.8);box-shadow:0 0 10px rgba(57,255,20,.5),0 0 26px rgba(179,77,255,.5),inset 0 0 10px rgba(179,77,255,.2);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.zonyx-party-gift-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:min(92vw,620px)}
+.zonyx-party-gift{margin:0;font-size:clamp(14px,1.55vw,17px);font-weight:600;color:#f4ecff;text-shadow:0 0 10px rgba(179,77,255,.65);animation:zonyx-reveal-scroll .65s cubic-bezier(.2,.85,.25,1) both}
+.zonyx-party-yt-card{display:flex;align-items:center;gap:14px;width:min(88vw,500px);padding:12px 18px;border-radius:14px;text-decoration:none;text-align:left;color:#fff!important;background:linear-gradient(135deg,rgba(28,12,48,.92),rgba(14,28,22,.9));border:1px solid rgba(57,255,20,.8);box-shadow:0 0 10px rgba(57,255,20,.5),0 0 26px rgba(179,77,255,.5),inset 0 0 10px rgba(179,77,255,.2);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;animation:zonyx-yt-finale .55s cubic-bezier(.16,1.15,.3,1) both}
+.zonyx-party-yt-card.is-arming{pointer-events:none;cursor:default}
 .zonyx-party-yt-card:hover,.zonyx-party-yt-card:focus-visible{transform:translateY(-2px);border-color:#ffffff;box-shadow:0 0 8px #ffffff,0 0 20px rgba(57,255,20,.92),0 0 38px rgba(179,77,255,.82)}
 .zonyx-party-yt-icon{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:34px;filter:drop-shadow(0 0 8px rgba(255,30,66,.8))}
 .zonyx-party-yt-icon svg{width:40px;height:29px}
@@ -29,7 +31,10 @@
 .zonyx-party .zonyx-party-close{position:fixed;right:18px;top:12px;z-index:3;width:40px;height:40px;padding:0;color:#39ff14;font-size:30px;border-color:#39ff14;background:#130b20}
 @keyframes zonyx-robot-arrive{from{transform:scale(2.6);opacity:0}18%{opacity:1}to{transform:scale(1);opacity:1}}
 @keyframes zonyx-copy-in{from{opacity:0}to{opacity:1}}
+@keyframes zonyx-bravo-boom{0%{transform:scale(.42);opacity:0}65%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes zonyx-bravo-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.065)}}
+@keyframes zonyx-reveal-scroll{from{opacity:0;transform:translateY(16px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:translateY(0);clip-path:inset(0 0 0 0)}}
+@keyframes zonyx-yt-finale{0%{transform:scale(.65);opacity:0;box-shadow:0 0 24px #ffffff,0 0 56px #39ff14}65%{transform:scale(1.07);opacity:1;box-shadow:0 0 18px #ffffff,0 0 42px #ffd166,0 0 58px #39ff14}100%{transform:scale(1);opacity:1;box-shadow:0 0 10px rgba(57,255,20,.5),0 0 26px rgba(179,77,255,.5),inset 0 0 10px rgba(179,77,255,.2)}}
 @keyframes zonyx-laser-cw{to{transform:rotate(360deg)}}
 @keyframes zonyx-laser-ccw{to{transform:rotate(-360deg)}}
 @media(max-width:640px){.zonyx-party-content{padding:18px 16px}.zonyx-party-yt-card{flex-direction:column;text-align:center}.zonyx-party-yt-cta{width:100%;text-align:center}}

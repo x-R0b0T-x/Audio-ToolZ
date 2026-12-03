@@ -1,7 +1,9 @@
 import React,{useEffect,useRef} from 'react';
 const GRID=48;
-export const ParticleField:React.FC=()=>{
+export const ParticleField:React.FC<{fireworksActive?:boolean}>=({fireworksActive=true})=>{
  const canvas=useRef<HTMLCanvasElement>(null);
+ const fireworksRef=useRef(fireworksActive);
+ fireworksRef.current=fireworksActive;
  useEffect(()=>{
   const node=canvas.current,ctx=node?.getContext('2d');if(!node||!ctx)return;
   type Spark={x:number;y:number;vx:number;vy:number;life:number;total:number;color:string;size:number};
@@ -9,7 +11,7 @@ export const ParticleField:React.FC=()=>{
   type GridOrb={x:number;y:number;vx:number;vy:number;color:string;radius:number;trail:Array<[number,number]>};
   const fireworkColors=['#39ff14','#b34dff','#ff5ce1','#ffd166','#ff7b54','#5de8ff'];
   const orbColors=['#ffd166','#ff8c42','#ff5c8a','#ff5ce1','#39ff14','#b34dff','#ffb703'];
-  let sparks:Spark[]=[],rockets:Rocket[]=[],orbs:GridOrb[]=[],w=1,h=1,frame=0,last=0,cornerAt=0,cornerIdx=0;
+  let sparks:Spark[]=[],rockets:Rocket[]=[],orbs:GridOrb[]=[],w=1,h=1,frame=0,last=0,cornerAt=0,cornerIdx=0,grandBurstFired=false,flashAlpha=0;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spawnOrb=(color:string):GridOrb=>{
    const cols=Math.max(2,Math.floor(w/GRID)),rows=Math.max(2,Math.floor(h/GRID));
@@ -97,8 +99,24 @@ export const ParticleField:React.FC=()=>{
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(orb.x,orb.y,orb.radius*.48,0,Math.PI*2);ctx.fill();
    }
 
-   // 2. Feux d'artifice lances depuis les 4 coins de l'ecran
-   if(now>=cornerAt){
+   // 2. Feux d'artifice lances au moment du bouquet final et depuis les 4 coins
+   if(fireworksRef.current&&!grandBurstFired){
+    grandBurstFired=true;
+    flashAlpha=.55;
+    cornerAt=now+260;
+    const salvo:[number,number,string][]=[[.20,.24,'#39ff14'],[.50,.16,'#ffd166'],[.80,.24,'#b34dff'],[.16,.56,'#ff5ce1'],[.84,.56,'#5de8ff'],[.50,.74,'#ff7b54']];
+    for(const [rx,ry,col]of salvo)burst(w*rx,h*ry,col);
+    for(let c=0;c<4;c++)launchCornerRocket(c);
+   }
+   if(flashAlpha>.01){
+    const grad=ctx.createRadialGradient(w*.5,h*.5,10,w*.5,h*.5,Math.max(w,h)*.65);
+    grad.addColorStop(0,`rgba(255,255,255,${flashAlpha.toFixed(3)})`);
+    grad.addColorStop(.35,`rgba(57,255,20,${(flashAlpha*.55).toFixed(3)})`);
+    grad.addColorStop(1,'rgba(179,77,255,0)');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+    flashAlpha=Math.max(0,flashAlpha-dt*1.6);
+   }
+   if(fireworksRef.current&&now>=cornerAt){
     launchCornerRocket(cornerIdx%4);
     launchCornerRocket((cornerIdx+2)%4);
     cornerIdx++;
