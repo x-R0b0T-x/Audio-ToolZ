@@ -1,5 +1,65 @@
 # Journal des modifications
 
+## 2.0
+
+Cette version majeure regroupe l'ensemble des nouveautés, nouveaux effets, outils studio, refontes temps réel et traductions ajoutés depuis la 1.9 : studio **Z-Mastering**, processeurs **Z-Multiband Monster**, **Z-VoX**, **Z-Compressor**, **Z-Limiter**, **Z-Clipper**, **Z-Reviver**, **Z-Transient**, **Z-Deesser**, **Z-Stéréo**, **Z-Pop/Clic**, nouveaux outils **Z-Tag** (Lofty 0.26), **Z-Splitter** et **Z-Ripper**, moteur audio temps réel sans latence (`AudioWorkletNode`), accélération GPU WebGL2 et internationalisation complète en **10 langues**. La version est alignée en `2.0.0` dans `package.json`, `src-tauri/tauri.conf.json` et `Cargo.toml`.
+
+### Nouveautés et changements
+
+#### Studio Z-Mastering et nouveaux processeurs
+- **Z-Mastering** : console de mastering dédiée en 3 colonnes (Piste audio avec fader de précision +6 à -18 dB, trim G/D et largeur M/S Stéréo/Mono ; Rack d'effets réorganisable par glisser-déposer avec presets par module et par chaîne ; bus Master avec limiteur de sécurité brickwall à 0 dBFS, volumètres LED avec mémoire de crête rouge et mesures LUFS / dBFS / RMS / LRA), visualiseur 60 FPS (spectre 3D RMS, oscilloscope stéréo, transport dédié) et trois modules natifs intégrés : **Z-Maximizer**, **Z-Bass Control** et **Z-Unlimiter**.
+- **Z-Multiband Monster** : processeur dynamique multibande configurable en **3 / 4 / 5 bandes** avec fréquences de coupure déplaçables, courbes de dynamique interactives, étage Master indépendant, mesure **True Peak 4x** réelle en direct, 45 presets d'usine, gestion de presets personnels et fiche d'aide ZØNYX dédiée.
+- **Z-VoX** : chaîne vocale complète à 4 colonnes (*Dynamics* compression + de-esser, *Tone* égaliseur vocal avec *AIR+*, *Space* réverbération et délai synchronisé BPM / Ping-Pong, *SFX* avec 8 moteurs créatifs), commandes numériques compactes pilotées à la molette avec illumination progressive assortie à chaque bloc (rose Dynamics, vert foncé Space), presets globaux et indépendants par bloc, et historique Undo/Redo.
+- **Z-Compressor & Z-Limiter** : séparation en deux processeurs dédiés avec courbe de transfert interactive, Lookahead, détection crête/RMS et protection True Peak 4x.
+- **Z-Clipper** : écrêteur musical et saturation douce/dure (modes Soft, Warm, Tight et Hard), suréchantillonnage et alignement exact de la latence hors ligne.
+- **Z-Reviver** : modeleur de coffre, d'éclat et de chaleur harmonique temps réel (`AudioWorkletNode` + mode HQ suréchantillonné 4x), forme d'onde verte haute précision, halo lumineux violet et télémétrie en direct.
+- **Z-Transient** : modeleur de transitoires temps réel (Attaque, Sustain, Relâchement, Mix, Sortie) avec oscilloscope bipolaire haute précision 60 FPS défilant en direct.
+- **Z-Deesser** : dé-esseur multibande temps réel avec sélection de bande ciblée, spectre lumineux, modes d'écoute Normal / Filtre / Diff et vumètre GR dédié.
+- **Z-Stéréo** : imageur stéréo 4 bandes Linkwitz-Riley M/S avec coupures déplaçables, faders par bande, vectorscope polaire et Lissajous, corrélomètre de phase, historique de corrélation et Stereoize modes I et II.
+- **Z-Pop/Clic** : restauration des clics, pops et crépitements vinyle par prédiction linéaire LSAR/LPC, détection stéréo corrélée, écoute Diff et worker dédié.
+- **Z-Delay & Z-Reverb modernisés** : ajout du Wow/Flutter, du Ping-Pong alterné et de la synchronisation rythmique étendue sur Z-Delay ; ajout du mode Spring et du moteur FDN 8x8 Hadamard sur Z-Reverb.
+- **Z-Chorus & Z-Flanger** : refonte complète en 3 compartiments (Oscillateur, Modulation, Stéréo & Mix), mode Through-Zero préservé en phase, oscilloscope LFO à halo Bloom et bouton Tempo stable.
+- **Édition → Inverser** : retourne temporellement la plage sélectionnée, avec historique complet `Ctrl+Z` / `Ctrl+Y`.
+- **Ouverture à zéro** : toutes les fenêtres d'effet s'ouvrent en position neutre afin de construire ses réglages dès le départ.
+
+#### Nouveaux outils studio (CD Audio, métadonnées, CUE, mix et traitement par lots)
+- **Z-Ripper (Extraction CD Audio)** : extraction de CD Audio physiques en pistes individuelles ou en image complète avec feuille `.cue`, encodage direct en WAV, FLAC, MP3 ou OGG, identification automatique par DiscID (MusicBrainz), recherche sur Apple Music / iTunes et Discogs, et récupération intégrée de pochettes HD.
+- **Z-Tag (Éditeur de métadonnées)** : édition complète des tags par lot avec écriture atomique sécurisée, sauvegardes et restauration sur 8 formats (`MP3`, `FLAC`, `WAV`, `AIFF`, `M4A`, `OGG`, `OPUS`, `APE`) propulsé par **Lofty 0.26.0**, champs personnalisés, conversion de casse, numérotation automatique, synchronisation bidirectionnelle noms de fichiers ↔ tags et recherche de pochettes HD.
+- **Z-Splitter (Découpe `.cue` sans perte)** : découpage précis de fichiers audio à partir de feuilles `.cue` simples ou multi-fichiers, gestion des pregaps, détection et extraction des pistes cachées (HTOA), modèles de nommage personnalisables et écriture automatique des métadonnées et pochettes.
+- **Joindre des fichiers (Mix / `.cue`)** : assemblage de plusieurs fichiers audio ou des onglets ouverts en un mix continu avec harmonisation des fréquences d'échantillonnage, réordonnancement des pistes, édition des titres et artistes, aperçu en direct et génération/export automatique du fichier `.cue`.
+- **Auto-Cue et gestion complète `.cue`** : détection automatique des silences (**Auto-Cue**) pour placer les repères de pistes en un clic, import d'un fichier `.cue` sur la piste active, extraction du `.cue` du mix et découpe directe par repères (`.cue → WAV`).
+- **Traitement par lots (Batch)** : application automatisée d'une chaîne DSP sur une file complète de fichiers audio avec export direct en WAV, FLAC, MP3 ou OGG.
+- **Détecteur de BPM et aimant sur les kicks** : analyse précise des attaques de kicks (65 à 300 BPM), affichage de la grille rythmique et magnétisation des sélections sur les temps.
+
+#### Accueil international et traduction complète en 10 langues
+- **Nouvel écran d'accueil ZØNYX** : choix immédiat de la langue au premier lancement via **10 boutons à drapeaux vectoriels SVG couleur** cliquables (`Français`, `English`, `Español`, `Deutsch`, `Italiano`, `Português`, `Nederlands`, `日本語`, `中文`, `한국어`), avec aperçu instantané au survol et changement possible à tout moment dans les Paramètres.
+- **Traduction intégrale de l'interface** : menus, modales d'effets, presets, Z-Mastering, Z-Tag, Z-Splitter, Z-Ripper, Paramètres, didacticiel 9 étapes, vérification matérielle, fiches d'aide ZØNYX, humeurs et bulles BD disponibles dans les 10 langues.
+
+#### Moteur temps réel, performances 60 FPS et identité visuelle
+- **Moteur `AudioWorkletNode` (~2,6 ms)** : traitement temps réel sans coupure pendant le réglage des effets, avec parité vérifiée entre lecture en direct et export hors ligne.
+- **60 FPS généralisé & GPU WebGL2 (Bloom néon)** : mise en cache hors-écran de la forme d'onde, détection matérielle automatique de la carte graphique, badge GPU dans la barre supérieure et halos configurables.
+- **Identité graphique harmonisée** : palette violette métallique unifiée en 6 nuances cohérentes autour du violet signature `#b34dff` (avec préservation de `#40136a` sur les couronnes de potentiomètres et intégrité totale de toutes les couleurs fonctionnelles), titres de tous les effets uniformisés dans un cadre métallique à liseré violet/vert animé, thème **Matrix** (noir et vert phosphore), interrupteur marche/arrêt sur les effets autonomes, fenêtre Contrôle avec **Waveforme colorée** par défaut, didacticiel enrichi (Souris & Boucles).
+- **Vie du studio** : horloge temps réel, cycle d'humeurs 24h de ZØNYX, neige animée en décembre et 8 easter eggs secrets protégés dans un coffre chiffré.
+
+#### Distribution
+- Exécutable Windows portable autonome (`audio-toolz.exe`, ~11,8 Mo, sans installeur) avec nouvelle icône haute définition multi-résolutions intégrant les deux boules blanches, et compression WebP haute qualité sans perte visuelle.
+
+### Corrections
+
+- **Contrat Wet/Dry dans Z-Mastering** : suppression du double mélange sur Z-Delay, Z-Reverb, Z-Chorus et Z-Flanger, conservation exacte de la phase en Flanger Through-Zero et désactivation visuelle explicite des potentiomètres Mix internes en mode rack (« Contrôlé par Mix du slot »).
+- **Parité temps réel / export** : correction de la latence hors ligne de Z-Clipper, correction de l'initialisation des délais sur Z-Delay, bypass sans clic et neutralité bit-exacte à l'état neutre.
+- **Métadonnées & stabilité** : migration vers **Lofty 0.26.0** corrigeant la gestion FLAC, WAV, AIFF, MP4, OGG et ID3v2 tout en vérifiant la préservation bit-exacte des flux audio.
+- **Latence et fluidité** : suppression des lenteurs de calcul sur les effets temps réel, levée des plafonds FPS et défilement fluide à 60 FPS des oscilloscopes et spectres.
+- **Z-Égaliseur** : spectre musical coloré rétabli (lecture, pause et sélections) et surbrillance croisée au survol ou clic entre chaque fader et sa pastille numérotée.
+- **Ergonomie et finitions** : séparation claire des commandes de bypass (pastille sur effets autonomes, bouton dédié dans Z-Mastering), harmonisation des fenêtres de confirmation, mascotte ZØNYX d'inactivité masquée lorsqu'une piste est chargée et recalage précis des attaques de kicks sur la forme d'onde.
+- **Textes** : tirets longs retirés de l'ensemble des textes de l'application.
+
+### Interne
+
+- Suite automatisée étendue (288 tests TypeScript, 231 tests JavaScript et 28 tests Rust) couvrant le DSP, la parité Worklet/export, Lofty 0.26.0, Z-Tag, Z-Splitter et la couverture 10 langues.
+- Suppression complète des modules expérimentaux non retenus afin de conserver un logiciel 100 % clé en main sans dépendance externe.
+- Mise à jour ciblée des dépendances compatibles (`@types/node`, `lofty 0.26.0`, `tokio`, `plist`, `ordered-stream`).
+
 ## 1.8
 
 La version 1.8 ajoute trois nouveaux effets (Z-Chorus, Z-Flanger, Z-Denoiser refondu) et l'outil Pop/Clic pour nettoyer les disques vinyles. Tous les effets se règlent désormais en temps réel pendant la lecture, et l'interface gagne en lumière et en précision de réglage.
@@ -77,7 +137,7 @@ La version 1.8 ajoute trois nouveaux effets (Z-Chorus, Z-Flanger, Z-Denoiser ref
 - Aides des effets : rubriques inutiles retirées et couleurs harmonisées.
 - Libellés Curseur et Sélection de l'écran de chargement en vert.
 
-## 1.6 — Une grosse mise à jour
+## 1.6 : Une grosse mise à jour
 
 La v1.6 marque une évolution importante d’Audio ToolZ : une chaîne de traitement enrichie, un égaliseur paramétrique à sept bandes, une interface retravaillée et un didacticiel accompagné par ZØNYX, la mascotte.
 
