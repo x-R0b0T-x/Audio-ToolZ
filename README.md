@@ -1,6 +1,6 @@
 <div align="center">
   <img src="prez/v2/zonyx-mascot.webp" alt="ZØNYX, the Audio ToolZ Studio Mascot" width="240" />
-  <h1>Audio ToolZ v2.0</h1>
+  <h1>Audio ToolZ</h1>
   <p><strong>The Free, Ultra-Light, 60 FPS Pro Audio Studio for Editing, Sampling, Vocal Production, Restoration &amp; Mastering on Windows.</strong></p>
   <p><em>Zero Electron bloat. Zero installers. 100% offline. ~11.8 MB standalone portable executable powered by Tauri v2, Rust, C++/WASM DSP &amp; Real-Time AudioWorklets.</em></p>
 
