@@ -44,11 +44,11 @@
 
 ---
 
-## Why Audio ToolZ v2.0?
+## Why Audio ToolZ?
 
-**Audio ToolZ v2.0** is engineered from the ground up to be **the fastest, sharpest, and most complete free audio studio available on GitHub**. Whether you are slicing tight drum loops on the kick, producing polished lead vocals, restoring noisy vinyl records, tagging an entire FLAC library, ripping Audio CDs, or finalizing a broadcast-ready **32-bit float** master, every tool lives inside one native-fast portable executable that launches in under a second.
+**Audio ToolZ** is engineered from the ground up to be **the fastest, sharpest, and most complete free audio studio available on GitHub**. Whether you are slicing tight drum loops on the kick, producing polished lead vocals, restoring noisy vinyl records, tagging an entire FLAC library, ripping Audio CDs, or finalizing a broadcast-ready **32-bit float** master, every tool lives inside one native-fast portable executable that launches in under a second.
 
-Most free audio editors either look stuck in 1998, ship as 250+ MB **Electron** bundles, or force you to boot a heavy DAW just to slice a sample and audition an EQ. **Audio ToolZ v2.0 changes the game:**
+Most free audio editors either look stuck in 1998, ship as 250+ MB **Electron** bundles, or force you to boot a heavy DAW just to slice a sample and audition an EQ. **Audio ToolZ changes the game:**
 
 - **All-in-One Studio Powerhouse**: Surgical waveform editing, **Z-Mastering** modular console, **18 real-time pro-grade effects** (including **Z-Multiband Monster** & **Z-VoX**), **Z-Tag** (Rust Lofty 0.26), **Z-Splitter**, **Z-Ripper**, batch folder processing, `.cue` mix assembly, Auto-Cue silence splitting, and live audio recording.
 - **Instant Beat-Locked Workflow**: Built-in **BPM & adaptive kick transient detection** (65 to 300 BPM) snaps your selection handles directly onto kick attacks, while tempo-aware processors stay locked to your groove.
@@ -57,7 +57,7 @@ Most free audio editors either look stuck in 1998, ship as 250+ MB **Electron** 
 - **10 Languages & ZØNYX Built-In Studio Guide**: Instant language selection on first launch across 10 languages, plus a **?** help button inside every effect powered by **ZØNYX**.
 - **60 FPS Fluidity + Optional WebGL2 GPU Bloom**: Offscreen waveform caching, hardware-accelerated neon lighting, and crisp 60 FPS scopes and meters that never starve your audio thread.
 
-| Feature | Audio ToolZ v2.0 | Typical Free Editors | Electron Audio Apps |
+| Feature | Audio ToolZ | Typical Free Editors | Electron Audio Apps |
 | :--- | :--- | :--- | :--- |
 | **Portable Size** | **~11.8 MB standalone EXE** | 40 to 90 MB installer | 140 to 300+ MB |
 | **Runtime** | **Tauri v2 + Rust + WebView2** | Legacy desktop toolkit | Bundled Chromium |
