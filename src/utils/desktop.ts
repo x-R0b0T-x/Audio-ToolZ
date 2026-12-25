@@ -7,6 +7,7 @@ export interface RecentFile {
 export interface DesktopAudioFile {
   token: string;
   name: string;
+  path?: string;
   data: Uint8Array;
 }
 
@@ -17,6 +18,7 @@ export interface DesktopAPI {
   openRecent(id: string): Promise<DesktopAudioFile>;
   confirmOpened(token: string): Promise<void>;
   rememberFile(file: File): Promise<void>;
+  saveAudioFile?(path: string, data: Uint8Array): Promise<void>;
   openExternalUrl?(url: string): Promise<void>;
 }
 
@@ -38,18 +40,20 @@ function createTauriBridge(tauri: TauriInternals): DesktopAPI {
     getRecentFiles: () => tauri.invoke<RecentFile[]>('get_recent_files'),
     clearRecentFiles: () => tauri.invoke<void>('clear_recent_files'),
     pickAudioFiles: async () => {
-      const files = await tauri.invoke<Array<{ token: string; name: string; data: number[] }>>('pick_audio_files');
+      const files = await tauri.invoke<Array<{ token: string; name: string; path?: string; data: number[] }>>('pick_audio_files');
       return files.map((f) => ({
         token: f.token,
         name: f.name,
+        path: f.path,
         data: new Uint8Array(f.data),
       }));
     },
     openRecent: async (id: string) => {
-      const file = await tauri.invoke<{ token: string; name: string; data: number[] }>('open_recent', { id });
+      const file = await tauri.invoke<{ token: string; name: string; path?: string; data: number[] }>('open_recent', { id });
       return {
         token: file.token,
         name: file.name,
+        path: file.path,
         data: new Uint8Array(file.data),
       };
     },
@@ -58,6 +62,8 @@ function createTauriBridge(tauri: TauriInternals): DesktopAPI {
       const maybePath = (file as File & { path?: string }).path;
       return maybePath ? tauri.invoke<void>('remember_file', { path: maybePath }) : Promise.resolve();
     },
+    saveAudioFile: (path: string, data: Uint8Array) =>
+      tauri.invoke<void>('save_audio_file', { path, data: Array.from(data) }),
     openExternalUrl: (url: string) => tauri.invoke<void>('open_community_url', { url }),
   };
 }

@@ -3,7 +3,7 @@
 :root {
   --bg-canvas: var(--canvas); --bg-surface: #1f222d; --bg-elevated: #282c3a;
   --bg-hover: #34394b; --bg-input: #191b24; --bg-panel: #1f222d;
-  --border-subtle: var(--border-line); --border-strong: #645277;
+  --border-subtle: var(--border-line); --border-strong: #533271;
   --text-primary: var(--ink); --text-secondary: #c4c9dc; --text-muted: #9299ad;
   --accent-primary: var(--violet-strong); --accent-primary-hover: var(--violet-hover);
   --accent-secondary: var(--green); --accent-soft: rgba(var(--violet-rgb),.19);
@@ -24,7 +24,7 @@
 :where(button, [role="button"], [role="checkbox"], [role="radio"], label:has(> input[type="file"]), label:has(> input[type="checkbox"]), input[type="checkbox"], input[type="radio"], select) {
   transition:box-shadow 150ms ease, border-color 150ms ease, background-color 150ms ease;
 }
-:where(button, [role="button"], [role="checkbox"], [role="radio"], label:has(> input[type="file"]), label:has(> input[type="checkbox"]), input[type="checkbox"], input[type="radio"], select):not(:disabled):not([aria-disabled="true"]):not(:has(input:disabled)):not(.zonyx-doc-tab-btn):hover {
+:where(button, [role="button"], [role="checkbox"], [role="radio"], label:has(> input[type="file"]), label:has(> input[type="checkbox"]), input[type="checkbox"], input[type="radio"], select):not(:disabled):not([aria-disabled="true"]):not(:has(input:disabled)):not(.zonyx-doc-tab-btn):not(.zonyx-help-offer):hover {
   box-shadow:inset 0 0 0 1px var(--halo-green-line), inset 0 0 7px var(--halo-green-inner), 0 0 12px 2px var(--halo-green-outer) !important;
 }
 button:not(:disabled):hover > svg { filter:drop-shadow(0 0 2px var(--halo-green-icon)); }.zonyx-doc-tab { transition:box-shadow 150ms ease, border-color 150ms ease, background-color 150ms ease; }.zonyx-doc-tab:hover { box-shadow:inset 0 0 0 1px var(--halo-green-line), inset 0 0 7px var(--halo-green-inner), 0 0 12px 2px var(--halo-green-outer) !important; }.zonyx-doc-tab > button.zonyx-doc-tab-btn:hover, .zonyx-doc-tab > button.zonyx-doc-tab-btn:focus-visible { box-shadow:none !important; outline:none !important; }.zonyx-doc-tab > button.zonyx-doc-tab-btn:hover > svg { filter:none; }
@@ -46,6 +46,10 @@ input[type="range"].studio-slider { -webkit-appearance:none; appearance:none; ba
 input[type="range"].studio-slider::-webkit-slider-runnable-track { height:6px; border-radius:999px; background:var(--border-line); }
 input[type="range"].studio-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:16px; height:16px; border-radius:999px; background:var(--accent-secondary); border:2px solid var(--canvas); margin-top:-5px; transition:transform .1s ease; }
 input[type="range"].studio-slider::-webkit-slider-thumb:hover { transform:scale(1.2); }
+[data-zonyx-fader-band] input[type="range"].studio-slider { height:20px; }
+[data-zonyx-fader-band] input[type="range"].studio-slider::-webkit-slider-runnable-track { height:6px; border-radius:999px; background:var(--border-strong, #533271); }
+[data-zonyx-fader-band] input[type="range"].studio-slider::-moz-range-track { height:6px; border-radius:999px; background:var(--border-strong, #533271); }
+[data-zonyx-fader-band] input[type="range"].studio-slider::-moz-range-thumb { width:16px; height:16px; border-radius:999px; background:var(--accent-secondary); border:2px solid var(--canvas); cursor:pointer; }
 input[type="range"].studio-fader-vertical { -webkit-appearance:none; appearance:none; writing-mode:vertical-lr; direction:rtl; height:150px; width:26px; background:transparent; cursor:pointer; }
 input[type="range"].studio-fader-vertical::-webkit-slider-runnable-track { width:8px; border-radius:6px; background:var(--accent-primary); border:1px solid var(--violet-icon); }
 input[type="range"].studio-fader-vertical::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:26px; height:14px; border-radius:4px; background:var(--accent-secondary); border:2px solid var(--canvas-wave); box-shadow:0 0 8px var(--halo-green-thumb); margin-left:-9px; cursor:pointer; transition:transform .1s ease; }
@@ -58,6 +62,9 @@ input[type="range"].studio-fader-vertical::-webkit-slider-thumb:hover { transfor
 meter.zonyx-effect-meter { display:block; writing-mode:vertical-lr; direction:rtl; width:9px; height:86px; }
 meter.zonyx-effect-meter::-webkit-meter-bar { background:var(--bg-input); border:1px solid var(--border-strong); }
 meter.zonyx-effect-meter::-webkit-meter-optimum-value { background:linear-gradient(to top,var(--green),var(--yellow) 78%,var(--red)); }
+@keyframes zonyx-vinyl-spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+.zonyx-brand-logo-spin { animation:zonyx-vinyl-spin 1.8s linear infinite; will-change:transform; }
 @media (prefers-reduced-motion:reduce) {
   button,[role="button"],[role="checkbox"],[role="radio"],label,input[type="range"]::-webkit-slider-thumb { transition:none !important; }
+  .zonyx-brand-logo-spin { animation:none !important; }
 }

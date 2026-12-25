@@ -1,8 +1,8 @@
 <div align="center">
   <img src="prez/v2/zonyx-mascot.webp" alt="ZØNYX, the Audio ToolZ Studio Mascot" width="240" />
   <h1>Audio ToolZ</h1>
-  <p><strong>The Free, Ultra-Light, 60 FPS Pro Audio Studio for Editing, Sampling, Vocal Production, Restoration &amp; Mastering on Windows.</strong></p>
-  <p><em>Zero Electron bloat. Zero installers. 100% offline. ~11.8 MB standalone portable executable powered by Tauri v2, Rust, C++/WASM DSP &amp; Real-Time AudioWorklets.</em></p>
+  <p><strong>The Free, Lightweight, Portable Windows Audio Workstation (DAW) &amp; Pro Music Editor for Editing, Sampling, Vocal Processing, Audio Restoration &amp; Mastering, in 10 Languages.</strong></p>
+  <p><em>Open-source (GPL-3.0) with 100% local offline audio processing (optional online metadata &amp; cover art lookup in Z-Tag / Z-Ripper). Zero Electron bloat. Zero installers. ~11.8 MB standalone portable Windows executable powered by Tauri v2, Rust, 14 AudioWorklet processors, Web Workers &amp; C++/WASM DSP.</em></p>
 
   <p>
     <a href="https://github.com/x-R0b0T-x/Audio-ToolZ/releases/latest"><img alt="Download Portable Windows EXE" src="https://img.shields.io/badge/DOWNLOAD_v2.0-PORTABLE_WINDOWS-39FF14?style=for-the-badge&logo=windows&logoColor=0B0B0B&labelColor=0D0D14"></a>
@@ -30,11 +30,11 @@
   </p>
 
   <p>
-    <a href="#why-audio-toolz-v20">Why Audio ToolZ</a> &bull;
+    <a href="#why-audio-toolz">Why Audio ToolZ</a> &bull;
     <a href="#10-languages--instant-studio-onboarding">10 Languages</a> &bull;
     <a href="#interface-bpm-kick-magnet--matrix-theme">Interface &amp; Themes</a> &bull;
     <a href="#z-mastering-studio">Z-Mastering</a> &bull;
-    <a href="#all-18-real-time-studio-effects--processors">18 Studio Effects</a> &bull;
+    <a href="#all-18-built-in-dsp-effects--processors">18 DSP Effects</a> &bull;
     <a href="#complete-studio-utilities-z-tag-z-splitter-z-ripper--more">Studio Utilities</a> &bull;
     <a href="#supported-audio-formats">Audio Formats</a> &bull;
     <a href="#architecture--portable-distribution">Architecture &amp; Download</a> &bull;
@@ -46,15 +46,15 @@
 
 ## Why Audio ToolZ?
 
-**Audio ToolZ** is engineered from the ground up to be **the fastest, sharpest, and most complete free audio studio available on GitHub**. Whether you are slicing tight drum loops on the kick, producing polished lead vocals, restoring noisy vinyl records, tagging an entire FLAC library, ripping Audio CDs, or finalizing a broadcast-ready **32-bit float** master, every tool lives inside one native-fast portable executable that launches in under a second.
+**Audio ToolZ** is engineered from the ground up to be **a fast, lightweight, open-source digital audio workstation (DAW) and audio workspace for Windows**. Whether you are slicing tight drum loops on the kick, producing polished lead vocals, restoring noisy vinyl records, editing metadata tags across a FLAC/WAV/MP3/OGG library, splitting `.cue` sheets, ripping Audio CDs, or finalizing a broadcast-ready **32-bit float** master, every tool lives inside one portable executable that launches in under a second.
 
 Most free audio editors either look stuck in 1998, ship as 250+ MB **Electron** bundles, or force you to boot a heavy DAW just to slice a sample and audition an EQ. **Audio ToolZ changes the game:**
 
-- **All-in-One Studio Powerhouse**: Surgical waveform editing, **Z-Mastering** modular console, **18 real-time pro-grade effects** (including **Z-Multiband Monster** & **Z-VoX**), **Z-Tag** (Rust Lofty 0.26), **Z-Splitter**, **Z-Ripper**, batch folder processing, `.cue` mix assembly, Auto-Cue silence splitting, and live audio recording.
-- **Instant Beat-Locked Workflow**: Built-in **BPM & adaptive kick transient detection** (65 to 300 BPM) snaps your selection handles directly onto kick attacks, while tempo-aware processors stay locked to your groove.
-- **Zero-Latency Real-Time AudioWorklet Engine (~2.6 ms)**: Sculpt EQ curves, multiband dynamics, vocal chains, stereo width, transient punch, reverb spaces, and brickwall limiting **live during playback** with verified parity between real-time preview and offline export.
-- **100% Turnkey & Offline**: Zero external plugins, zero AI runtimes to download, zero accounts, zero telemetry. Everything works locally right out of the box with unlimited non-destructive Undo/Redo.
-- **10 Languages & ZØNYX Built-In Studio Guide**: Instant language selection on first launch across 10 languages, plus a **?** help button inside every effect powered by **ZØNYX**.
+- **All-in-One Studio Powerhouse**: Surgical waveform editing, **Z-Mastering** modular console, **18 built-in DSP effects &amp; processors** (including **Z-Multiband Monster** &amp; **Z-VoX**), **Z-Tag** (Rust Lofty 0.26), **Z-Splitter**, **Z-Ripper**, batch folder processing, `.cue` mix assembly, Auto-Cue silence splitting, and live audio recording.
+- **Instant Beat-Locked Workflow**: Built-in **BPM &amp; adaptive kick transient detection** (65 to 300 BPM) snaps your selection handles directly onto kick attacks, while tempo-aware processors stay locked to your groove.
+- **Hybrid Real-Time DSP Engine (14 AudioWorklets + Web Workers + C++/WASM)**: Sculpt EQ curves, multiband dynamics, vocal chains, stereo width, transient punch, reverb spaces, and brickwall limiting **live during playback** (~2.6 ms AudioWorklet processing) with offline export parity.
+- **100% Local Audio Processing (Optional Online Metadata)**: All audio editing, playback, recording, DSP effects, restoration, mastering, and file encoding run completely offline on your PC with zero external plugins, zero accounts, and zero telemetry. Only optional metadata and cover art lookups (**MusicBrainz**, **Cover Art Archive**, **Apple Music / iTunes**, and **Discogs**) use an internet connection when triggered from **Z-Ripper** or **Z-Tag**.
+- **10 Languages &amp; ZØNYX Built-In Studio Guide**: Instant language selection on first launch across 10 languages covering the UI, effects, presets, tutorial, and **?** ZØNYX help sheets inside every effect.
 - **60 FPS Fluidity + Optional WebGL2 GPU Bloom**: Offscreen waveform caching, hardware-accelerated neon lighting, and crisp 60 FPS scopes and meters that never starve your audio thread.
 
 | Feature | Audio ToolZ | Typical Free Editors | Electron Audio Apps |
@@ -62,11 +62,11 @@ Most free audio editors either look stuck in 1998, ship as 250+ MB **Electron** 
 | **Portable Size** | **~11.8 MB standalone EXE** | 40 to 90 MB installer | 140 to 300+ MB |
 | **Runtime** | **Tauri v2 + Rust + WebView2** | Legacy desktop toolkit | Bundled Chromium |
 | **Mastering Console** | **Dedicated Z-Mastering Rack + LUFS / True Peak** | None | Plugin-dependent |
-| **Built-In Effects** | **18 Real-Time AudioWorklet Effects (~2.6 ms)** | Offline destructive filters | Variable JS thread stalls |
+| **Built-In Effects** | **18 DSP Effects &amp; Processors (14 AudioWorklets, Workers, WASM)** | Offline destructive filters | Variable JS thread stalls |
 | **Vocal & Multiband** | **Z-VoX (4-Column Suite) + Z-Multiband Monster** | Basic single-band tools | Paid add-ons |
 | **Metadata, CUE & CD** | **Z-Tag (Lofty 0.26) + Z-Splitter + Z-Ripper** | External tools required | Not included |
-| **Languages** | **10 Full Languages (Vector Flag Picker)** | Partial community packs | English-only |
-| **Installation** | **Pure Portable (Zero Installer / Zero Registry)** | System-wide setup | Heavy background updater |
+| **Languages** | **10 Full Languages (UI, Effects, Presets, Tutorial &amp; Help)** | Partial community packs | English-only |
+| **Installation** | **Standalone Portable (Zero Installer / Zero App Registry Edits)** | System-wide setup | Heavy background updater |
 
 ---
 
@@ -122,7 +122,7 @@ Most free audio editors either look stuck in 1998, ship as 250+ MB **Electron** 
 
 ---
 
-## All 18 Real-Time Studio Effects & Processors
+## All 18 Built-In DSP Effects & Processors
 
 Open any processor directly from the **Effects** menu (or insert it inside **Z-Mastering**). Every standalone processor starts cleanly, includes a live **power/bypass toggle** for instant A/B comparison, a **?** studio help sheet from **ZØNYX**, real-time live parameter feedback, and zero-stutter playback auditioning before clicking **Apply**.
 
@@ -335,7 +335,7 @@ Beyond real-time audio editing and mastering, Audio ToolZ v2.0 includes a full s
   - Native support for **8 writable formats** (`MP3`, `FLAC`, `WAV`, `AIFF`, `M4A`, `OGG`, `OPUS`, `APE`) without audio re-encoding.
   - Custom tag fields, case conversion, auto-numbering, bidirectional filename-to-tag synchronization, and built-in HD album cover art lookup.
 - **Z-Splitter (Lossless `.cue` Album Splitter)**:
-  - Split continuous FLAC/WAV/MP3/OGG images using single-file or multi-file `.cue` sheets with sample-exact boundaries.
+  - Split continuous albums using single-file or multi-file `.cue` sheets with sample-exact boundaries across **8 supported extensions** (`.wav`, `.aif`, `.aiff`, `.flac`, `.mp3`, `.m4a`, `.mp4`, `.ogg`; `OPUS`, `APE`, and `WMA` are not supported in Z-Splitter v2.0).
   - Automatic pregap handling, hidden track (**HTOA**) detection, customizable filename masks, and automatic tag & cover art writing.
 - **Z-Ripper (Audio CD Extractor)**:
   - Rip physical Audio CDs into individual tracks or complete album images with `.cue` sheets, encoding straight to WAV, FLAC, MP3, or OGG.
@@ -357,7 +357,7 @@ Beyond real-time audio editing and mastering, Audio ToolZ v2.0 includes a full s
 | **Lossless**: `.wav`, `.flac`, `.aif`, `.aiff`, `.caf`, ALAC (`.m4a`/`.mp4`) | **WAV**: 16-bit PCM, 24-bit PCM, **32-bit IEEE Float** |
 | **Lossy**: `.mp3`, `.ogg`, `.oga`, `.opus`, `.aac`, `.m4a`, `.mp4` | **MP3**: 128, 192, 256, **320 kbps** (LAME WASM) |
 | **Video Audio Extraction**: `.mkv`, `.mka`, `.webm` (opens video soundtracks directly) | **FLAC**: Lossless compression levels `0`, `2`, `5` |
-| **Native Rust Symphonia + Browser Fallback Decoder** | **OGG Vorbis**: Quality scale `1` to `10` |
+| **Native Rust Symphonia + WebView2 Decoder** (`.opus` / `.webm` decoded via WebView2) | **OGG Vorbis**: Quality scale `1` to `10` |
 
 ---
 
@@ -370,16 +370,16 @@ Beyond real-time audio editing and mastering, Audio ToolZ v2.0 includes a full s
 | **Desktop Shell** | **Tauri v2 + Rust** | Native Windows windowing, dialogs, zero Electron overhead |
 | **Audio Decoding & Tags** | **Rust Symphonia v0.6 + Lofty v0.26** | High-speed local decoding + atomic lossless metadata editing across 8 formats |
 | **Time / Pitch DSP** | **C++ / WebAssembly (`signalsmith-stretch`)** | Studio-grade phase-locked time stretching &amp; pitch shifting |
-| **Real-Time Effects** | **Web Audio `AudioWorkletNode` (~2.6 ms)** | Click-free smoothed stereo DSP + live telemetry with offline export parity |
+| **Audio Processing DSP** | **14 `AudioWorkletNode` Processors + Web Workers + C++/WASM** | Hybrid real-time DSP (~2.6 ms AudioWorklets), background workers &amp; offline export parity |
 | **UI & GPU Engine** | **React 19 + TypeScript + WebGL2** | 60 FPS offscreen waveform bitmaps, Canvas scopes &amp; hardware Bloom |
 
 </div>
 
-### How to Install & Run (Portable Zero-Install Release)
+### How to Install & Run (Standalone Portable Release)
 
-1. Download the latest **`Audio ToolZ v2.0`** portable release from the [GitHub Releases](https://github.com/x-R0b0T-x/Audio-ToolZ/releases/latest) page.
-2. Extract anywhere (Desktop, SSD, or USB drive).
-3. Double-click **`Audio ToolZ.exe`** (~11.8 MB standalone executable) and start producing immediately: **zero installer, zero registry writes, 100% offline!**
+1. Download the latest **`Audio ToolZ v2.0`** portable archive from the [GitHub Releases](https://github.com/x-R0b0T-x/Audio-ToolZ/releases/latest) page.
+2. Extract the `Audio ToolZ` folder anywhere (Desktop, SSD, or USB drive).
+3. Double-click **`Audio ToolZ.exe`** (~11.8 MB standalone executable) and start producing immediately: **zero installer and zero Windows Registry modifications by the application**. *(Recent files are stored in `user-data/` next to the executable when writable; safety backups from Z-Tag and Windows WebView2 runtime data use `%LOCALAPPDATA%`. Optional online lookups in Z-Ripper/Z-Tag only run when triggered by the user.)*
 
 ---
 
@@ -406,7 +406,7 @@ cargo build --manifest-path src-tauri/Cargo.toml --release --features tauri/cust
 
 ## Roadmap & Community
 
-- [x] **v2.0 Windows Portable (`x64`)**: Z-Mastering modular console, 18 real-time studio effects (including Z-Multiband Monster, Z-VoX, Z-Compressor, Z-Limiter, Z-Clipper, Z-Pop/Click), Z-Tag (Lofty 0.26), Z-Splitter, Z-Ripper, 10 full languages, harmonized metallic-violet & Matrix themes, WebGL2 GPU Bloom, and ~11.8 MB standalone portable executable.
+- [x] **v2.0 Windows Portable (`x64`)**: Z-Mastering modular console, 18 built-in DSP effects &amp; processors (14 real-time AudioWorklet processors, Web Workers &amp; C++/WASM; including Z-Multiband Monster, Z-VoX, Z-Compressor, Z-Limiter, Z-Clipper, Z-Pop/Click), Z-Tag (Lofty 0.26), Z-Splitter, Z-Ripper, 10 full languages (UI, effects, presets, tutorial &amp; help sheets), harmonized metallic-violet &amp; Matrix themes, WebGL2 GPU Bloom, and ~11.8 MB standalone portable executable.
 - [ ] **Linux & macOS Native Ports**: Cross-platform Tauri v2 builds (`AppImage` / `.deb` / `.dmg` Universal) planned next so producers on Linux and Mac get the same ultra-light pro workflow.
 
 <div align="center">
@@ -420,5 +420,5 @@ cargo build --manifest-path src-tauri/Cargo.toml --release --features tauri/cust
     <a href="https://www.paypal.com/ncp/payment/GAUJE54VM28T8"><img alt="PayPal" src="https://img.shields.io/badge/PayPal-Donate-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
   </p>
   <p>Licensed under the <strong>GNU General Public License v3.0 (GPL-3.0)</strong> &bull; Made with passion for audio creators.</p>
-  <p><sub><strong>Keywords &amp; Topics:</strong> <code>#audio-editor</code> <code>#mastering</code> <code>#sampling</code> <code>#vocal-chain</code> <code>#multiband-compressor</code> <code>#music-production</code> <code>#dsp</code> <code>#audioworklet</code> <code>#webaudio</code> <code>#tauri</code> <code>#rust</code> <code>#wasm</code> <code>#webgl2</code> <code>#equalizer</code> <code>#compressor</code> <code>#limiter</code> <code>#clipper</code> <code>#transient-shaper</code> <code>#deesser</code> <code>#stereo-imager</code> <code>#bpm-detector</code> <code>#cue-splitter</code> <code>#audio-tagger</code> <code>#cd-ripper</code> <code>#portable-app</code> <code>#windows</code> <code>#open-source</code></sub></p>
+  <p><sub><strong>Keywords &amp; Topics:</strong> <code>#daw</code> <code>#digital-audio-workstation</code> <code>#audio-workstation</code> <code>#audio-workspace</code> <code>#audio-editor</code> <code>#music-editor</code> <code>#free-audio-software</code> <code>#lightweight-audio-editor</code> <code>#open-source</code> <code>#gpl-3</code> <code>#mastering</code> <code>#audio-processing</code> <code>#vocal-processing</code> <code>#audio-restoration</code> <code>#multiband-compressor</code> <code>#music-production</code> <code>#dsp</code> <code>#audioworklet</code> <code>#webaudio</code> <code>#tauri</code> <code>#rust</code> <code>#wasm</code> <code>#webgl2</code> <code>#equalizer</code> <code>#compressor</code> <code>#limiter</code> <code>#clipper</code> <code>#transient-shaper</code> <code>#deesser</code> <code>#stereo-imager</code> <code>#bpm-detector</code> <code>#cue-sheet</code> <code>#cue-splitter</code> <code>#audio-tagger</code> <code>#cd-ripper</code> <code>#wav</code> <code>#flac</code> <code>#mp3</code> <code>#ogg</code> <code>#portable-app</code> <code>#windows</code></sub></p>
 </div>

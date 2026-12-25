@@ -1,0 +1,9 @@
+/* Spécificités légères Z-Limiter (la mise en page commune vient de effectStudioStandard.css) */
+.zonyx-lim-param-dimmed {
+  opacity: 0.56;
+  transition: opacity 0.14s ease;
+}
+
+.zonyx-lim-param-dimmed:hover {
+  opacity: 1;
+}

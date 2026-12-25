@@ -10,8 +10,18 @@ const popClick=[
  ['Avant Z-Denoiser','Réparez d’abord les clics, puis capturez le profil de bruit : des clics dans le profil dégraderaient la réduction de bruit.'],
  ['Limites','Pop/Clic repère les défauts brusques. Un souffle continu se traite avec Z-Denoiser. Écoutez toujours le résultat avant de valider.']
 ];
+const ripper=[
+ ['À quoi sert Z-Ripper ?','Extrait les pistes de vos CD Audio en qualité bit-exacte (WAV 16/24/32-bit, FLAC sans perte, MP3 128 à 320 kbps avec tags ID3v2 ou OGG), génère un fichier .cue complet et récupère automatiquement les titres et jaquettes.'],
+ ['Lecture du lecteur CD','Insérez un CD Audio dans votre lecteur CD/DVD Windows puis cliquez sur Actualiser. L’accès direct au lecteur physique fonctionne dans l’application bureau Windows (.exe) et calcule automatiquement le DiscID du CD.'],
+ ['Tags automatiques','Cliquez sur Auto DiscID (MusicBrainz) pour identifier exactement le pressage du CD, ou utilisez Apple Music (gratuit, sans compte, avec jaquettes HD) ou Discogs (avec jeton personnel gratuit optionnel).'],
+ ['Jaquettes HD & import PC','Cliquez sur Jaquettes HD sous la pochette pour parcourir et appliquer en 1 clic des pochettes 1200×1200 directement dans Z-Ripper (sans navigateur externe ni pisteur), ou cliquez sur Importer du PC pour choisir une image locale.'],
+ ['Fichier .cue & formats','Choisissez Pistes séparées ou Image album unique + .cue, sélectionnez le format et la qualité en bas, puis cliquez sur Extraire le CD. Vous pouvez aussi cocher Ouvrir dans Audio ToolZ pour charger directement l’audio extrait dans l’éditeur.'],
+ ['Confidentialité & Internet','La connexion Internet est utilisée uniquement lorsque vous lancez une recherche de tags ou de jaquettes (MusicBrainz, Apple Music ou Discogs). Aucune donnée personnelle, aucun fichier audio et aucune télémétrie ne sont collectés ni envoyés à un serveur.']
+];
 export function getEffectHelp(title){
+ const norm=normalize(title);
+ if(norm.includes('ripper'))return {title:'Z-Ripper',topics:ripper};
  const help=baseHelp(title);
- if(!normalize(title).includes('clic'))return help;
+ if(!norm.includes('clic'))return help;
  return {...help,topics:[...popClick,...help.topics.slice(1).filter(([label])=>label!=='Zone traitée')]};
 }

@@ -1,7 +1,11 @@
 import './utils/mascotIdentity.mjs';
-import {useEffect} from 'react';
+import {useEffect,useState} from 'react';
 import {FileOpeningOverlay} from './components/FileOpeningOverlay';
 import {CloseGuard} from './components/CloseGuard';
+import {IdleMascotSonic} from './components/IdleMascotSonic';
+import {FirstLaunchLanguage,LANG_CHOSEN_EVENT} from './components/FirstLaunchLanguage';
+import {useI18n, hasChosenLang} from './i18n';
+import {APP_TITLE} from './utils/appVersion';
 import './components/finishingV17.css';
 import {installDescriptions} from './utils/finalUi';
 import {installPreviewLoopGuard} from './utils/previewLoopGuard';
@@ -9,6 +13,8 @@ import {installContextMenuGuard} from './utils/contextMenuGuard';
 import {installWelcomeLogo} from './utils/welcomeLogo';
 import {installScrollbarGlow} from './utils/scrollbarGlow';
 import {installReverseResume} from './utils/reverseResume';
+import {initTheme} from './utils/theme';
+import {detectGpuCapability,initGpuBloom} from './utils/gpuBloom';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import {Tutorial} from './components/Tutorial';
@@ -19,9 +25,16 @@ import './windowClose.css';
 import './textReadability.css';
 import './components/interfaceConsistency.css';
 import './scrollbars.css';
-function BuildTitle(){useEffect(()=>{document.title='Audio ToolZ 1.8';},[]);return null;}
+import './components/matrixTheme.css';
+import './components/zonyxHalo.css';
+import './components/gpuBloom.css';
+function BuildTitle(){const {lang}=useI18n();useEffect(()=>{document.title=APP_TITLE;document.documentElement.lang=lang;},[lang]);return null;}
+function TutorialGate(){const [ready,setReady]=useState(hasChosenLang());useEffect(()=>{const on=()=>setReady(true);window.addEventListener(LANG_CHOSEN_EVENT,on);return()=>window.removeEventListener(LANG_CHOSEN_EVENT,on);},[]);return ready?<Tutorial />:null;}
 const root = document.getElementById('root')!;
-createRoot(root).render(<><App /><BuildTitle /><FileOpeningOverlay /><CloseGuard /></>);
+initTheme();
+initGpuBloom();
+void detectGpuCapability();
+createRoot(root).render(<><App /><BuildTitle /><FirstLaunchLanguage /><FileOpeningOverlay /><CloseGuard /><IdleMascotSonic /></>);
 installPreviewLoopGuard();
 installContextMenuGuard();
 installControlGestures(root);
@@ -33,4 +46,4 @@ installReverseResume();
 const tutorialHost = document.createElement('div');
 tutorialHost.id = 'zonyx-tutorial-root';
 document.body.appendChild(tutorialHost);
-createRoot(tutorialHost).render(<Tutorial />);
+createRoot(tutorialHost).render(<TutorialGate />);

@@ -14,6 +14,19 @@ export class AudioEngine {
   private currentTotalSamples = 0;
   private currentChannelCount = 2;
   private preSplitGain: GainNode | null = null;
+  private preSplitter: ChannelSplitterNode | null = null;
+  private insertDryGain: GainNode | null = null;
+  private insertWetGains: [GainNode, GainNode] | null = null;
+  private activeWetBus: 0 | 1 = 0;
+  private wetBusChains: [AudioNode[], AudioNode[]] = [[], []];
+  private wetBusEndpoints: [{ input: AudioNode; output: AudioNode } | null, { input: AudioNode; output: AudioNode } | null] = [null, null];
+  private insertSwapGen = 0;
+  private liveInsertNode: AudioNode | null = null;
+  private liveInsertChain: AudioNode[] = [];
+  private liveInsertEndpoints: { input: AudioNode; output: AudioNode } | null = null;
+  private liveInsertBypassed = false;
+  private liveInsertLatencySamples = 0;
+  private loadedWorklets = new WeakMap<AudioContext, Map<string, Promise<void>>>();
   private leftMuteGain: GainNode | null = null;
   private rightMuteGain: GainNode | null = null;
   private channelMerger: ChannelMergerNode | null = null;
@@ -60,6 +73,7 @@ export class AudioEngine {
       this.preSplitGain.channelCountMode = 'explicit';
       this.preSplitGain.channelInterpretation = 'speakers';
       const preSplitter = this.ctx.createChannelSplitter(2);
+      this.preSplitter = preSplitter;
       this.leftMuteGain = this.ctx.createGain(); this.rightMuteGain = this.ctx.createGain();
       this.channelMerger = this.ctx.createChannelMerger(2);
       this.gainNode = this.ctx.createGain(); this.pannerNode = this.ctx.createStereoPanner();
@@ -70,7 +84,30 @@ export class AudioEngine {
       this.analyserRight = this.ctx.createAnalyser(); this.analyserRight.fftSize = 1024;
       this.analyserRight.minDecibels = -84; this.analyserRight.maxDecibels = -6; this.analyserRight.smoothingTimeConstant = 0.72;
       const postSplitter = this.ctx.createChannelSplitter(2);
-      this.preSplitGain.connect(preSplitter);
+      this.insertDryGain = this.ctx.createGain();
+      const wetA = this.ctx.createGain();
+      const wetB = this.ctx.createGain();
+      // Forcer le routage stéréo speakers pour qu'un nœud ou fichier mono ne reste jamais uniquement à gauche
+      // en entrant dans preSplitter (ChannelSplitterNode utilise toujours channelInterpretation = 'discrete').
+      for (const bus of [this.insertDryGain, wetA, wetB]) {
+        bus.channelCount = 2;
+        bus.channelCountMode = 'explicit';
+        bus.channelInterpretation = 'speakers';
+      }
+      this.insertWetGains = [wetA, wetB];
+      this.insertDryGain.gain.setValueAtTime(1, this.ctx.currentTime);
+      wetA.gain.setValueAtTime(0, this.ctx.currentTime);
+      wetB.gain.setValueAtTime(0, this.ctx.currentTime);
+      this.preSplitGain.connect(this.insertDryGain);
+      this.insertDryGain.connect(preSplitter);
+      wetA.connect(preSplitter);
+      wetB.connect(preSplitter);
+      if (this.hasActiveInsertTarget()) {
+        this.connectInsertTargetToBus(this.activeWetBus, this.liveInsertChain, this.liveInsertEndpoints);
+        const wetActive = !this.liveInsertBypassed;
+        this.insertDryGain.gain.setValueAtTime(wetActive ? 0 : 1, this.ctx.currentTime);
+        this.insertWetGains[this.activeWetBus].gain.setValueAtTime(wetActive ? 1 : 0, this.ctx.currentTime);
+      }
       preSplitter.connect(this.leftMuteGain, 0); preSplitter.connect(this.rightMuteGain, 1);
       this.leftMuteGain.connect(this.channelMerger, 0, 0); this.rightMuteGain.connect(this.channelMerger, 0, 1);
       this.channelMerger.connect(this.gainNode); this.gainNode.connect(this.pannerNode);
@@ -90,6 +127,211 @@ export class AudioEngine {
   get isPlaying(): boolean { return this.isPlayingState; }
   get isPaused(): boolean { return this.isPausedState; }
   get isRecording(): boolean { return this.isRecordingState; }
+  async createWorkletNode(
+    name: string,
+    moduleCode: string,
+    options?: AudioWorkletNodeOptions
+  ): Promise<AudioWorkletNode | null> {
+    const ctx = this.ensureContext();
+    if (!ctx.audioWorklet || typeof AudioWorkletNode === 'undefined') return null;
+    let loaded = this.loadedWorklets.get(ctx);
+    if (!loaded) {
+      loaded = new Map<string, Promise<void>>();
+      this.loadedWorklets.set(ctx, loaded);
+    }
+    let pending = loaded.get(name);
+    if (!pending) {
+      const blob = new Blob([moduleCode], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      pending = ctx.audioWorklet
+        .addModule(url)
+        .finally(() => {
+          URL.revokeObjectURL(url);
+        });
+      loaded.set(name, pending);
+    }
+    try {
+      await pending;
+    } catch {
+      loaded.delete(name);
+      return null;
+    }
+    try {
+      return new AudioWorkletNode(ctx, name, options);
+    } catch {
+      return null;
+    }
+  }
+  private hasActiveInsertTarget(): boolean {
+    return this.liveInsertChain.length > 0 || this.liveInsertEndpoints !== null;
+  }
+  private rampParam(param: AudioParam, target: number, rampSeconds: number): void {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (typeof param.cancelScheduledValues === 'function') {
+      try { param.cancelScheduledValues(now); } catch { /* ignore */ }
+    }
+    if (!this.isPlayingState || rampSeconds <= 0) {
+      param.setValueAtTime(target, now);
+      return;
+    }
+    param.setValueAtTime(param.value, now);
+    param.linearRampToValueAtTime(target, now + rampSeconds);
+  }
+  private connectInsertTargetToBus(
+    busIndex: 0 | 1,
+    nodes: AudioNode[],
+    endpoints: { input: AudioNode; output: AudioNode } | null
+  ): void {
+    if (!this.preSplitGain || !this.insertWetGains) return;
+    const wetGain = this.insertWetGains[busIndex];
+    if (endpoints) {
+      this.preSplitGain.connect(endpoints.input);
+      endpoints.output.connect(wetGain);
+      this.wetBusChains[busIndex] = [];
+      this.wetBusEndpoints[busIndex] = endpoints;
+      return;
+    }
+    if (nodes.length === 0) return;
+    this.preSplitGain.connect(nodes[0]);
+    for (let i = 0; i < nodes.length - 1; i++) {
+      nodes[i].connect(nodes[i + 1]);
+    }
+    nodes[nodes.length - 1].connect(wetGain);
+    this.wetBusChains[busIndex] = nodes;
+    this.wetBusEndpoints[busIndex] = null;
+  }
+  private disconnectBus(busIndex: 0 | 1): void {
+    const wetGain = this.insertWetGains?.[busIndex];
+    const ep = this.wetBusEndpoints[busIndex];
+    if (ep) {
+      if (this.preSplitGain) {
+        try { this.preSplitGain.disconnect(ep.input); } catch { /* already disconnected */ }
+      }
+      if (wetGain) {
+        try { ep.output.disconnect(wetGain); } catch { /* already disconnected */ }
+      } else {
+        try { ep.output.disconnect(); } catch { /* already disconnected */ }
+      }
+      this.wetBusEndpoints[busIndex] = null;
+    }
+    const nodes = this.wetBusChains[busIndex];
+    if (nodes.length > 0) {
+      if (this.preSplitGain) {
+        try { this.preSplitGain.disconnect(nodes[0]); } catch { /* already disconnected */ }
+      }
+      for (const n of nodes) {
+        try { n.disconnect(); } catch { /* already disconnected */ }
+      }
+      this.wetBusChains[busIndex] = [];
+    }
+  }
+  private applyInsertTarget(
+    nextNodes: AudioNode[],
+    nextEndpoints: { input: AudioNode; output: AudioNode } | null,
+    options: { latencySamples?: number; bypassed?: boolean; rampMs?: number } = {}
+  ): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.preSplitGain || !this.insertDryGain || !this.insertWetGains) return;
+    const sameEndpoints =
+      this.liveInsertEndpoints?.input === nextEndpoints?.input &&
+      this.liveInsertEndpoints?.output === nextEndpoints?.output;
+    const sameChain =
+      nextEndpoints === null &&
+      this.liveInsertEndpoints === null &&
+      nextNodes.length === this.liveInsertChain.length &&
+      nextNodes.every((n, i) => n === this.liveInsertChain[i]);
+    const sameTarget = nextEndpoints !== null ? sameEndpoints : sameChain;
+
+    if (options.latencySamples !== undefined) {
+      this.setLiveInsertLatencySamples(options.latencySamples);
+    } else if (nextNodes.length === 0 && !nextEndpoints) {
+      this.liveInsertLatencySamples = 0;
+    }
+    if (options.bypassed !== undefined) {
+      this.liveInsertBypassed = Boolean(options.bypassed);
+    }
+
+    const rampMs = Math.max(0, Math.min(50, options.rampMs ?? 8));
+    const rampSec = rampMs / 1000;
+    const hasNext = nextNodes.length > 0 || nextEndpoints !== null;
+    const wetActive = hasNext && !this.liveInsertBypassed;
+
+    if (!sameTarget) {
+      const prevBus = this.activeWetBus;
+      const nextBus: 0 | 1 = prevBus === 0 ? 1 : 0;
+      const gen = ++this.insertSwapGen;
+
+      this.disconnectBus(nextBus);
+      this.liveInsertChain = nextNodes;
+      this.liveInsertEndpoints = nextEndpoints;
+      this.liveInsertNode = !nextEndpoints && nextNodes.length === 1 ? nextNodes[0] : null;
+
+      if (hasNext) {
+        this.connectInsertTargetToBus(nextBus, nextNodes, nextEndpoints);
+        this.activeWetBus = nextBus;
+        this.rampParam(this.insertWetGains[nextBus].gain, wetActive ? 1 : 0, rampSec);
+        this.rampParam(this.insertWetGains[prevBus].gain, 0, rampSec);
+        this.rampParam(this.insertDryGain.gain, wetActive ? 0 : 1, rampSec);
+      } else {
+        this.rampParam(this.insertWetGains[prevBus].gain, 0, rampSec);
+        this.rampParam(this.insertWetGains[nextBus].gain, 0, rampSec);
+        this.rampParam(this.insertDryGain.gain, 1, rampSec);
+      }
+
+      const scheduleDisconnect = () => {
+        if (this.insertSwapGen !== gen) return;
+        this.disconnectBus(prevBus);
+      };
+      if (this.isPlayingState && rampMs > 0 && typeof setTimeout === 'function') {
+        setTimeout(scheduleDisconnect, Math.ceil(rampMs) + 20);
+      } else {
+        scheduleDisconnect();
+      }
+      return;
+    }
+
+    this.rampParam(this.insertDryGain.gain, wetActive ? 0 : 1, rampSec);
+    this.rampParam(this.insertWetGains[this.activeWetBus].gain, wetActive ? 1 : 0, rampSec);
+    const otherBus: 0 | 1 = this.activeWetBus === 0 ? 1 : 0;
+    this.rampParam(this.insertWetGains[otherBus].gain, 0, rampSec);
+  }
+  getAudioContext(): AudioContext {
+    return this.ensureContext();
+  }
+  getLiveInsertLatencySamples(): number {
+    return this.hasActiveInsertTarget() && !this.liveInsertBypassed ? this.liveInsertLatencySamples : 0;
+  }
+  setLiveInsertLatencySamples(samples: number): void {
+    this.liveInsertLatencySamples = Number.isFinite(samples) ? Math.max(0, Math.round(samples)) : 0;
+  }
+  setLiveInsertBypass(bypassed: boolean, rampMs = 8): void {
+    this.liveInsertBypassed = Boolean(bypassed);
+    if (!this.ctx || !this.insertDryGain || !this.insertWetGains) return;
+    const wetActive = this.hasActiveInsertTarget() && !this.liveInsertBypassed;
+    const rampSec = Math.max(0, Math.min(0.05, rampMs / 1000));
+    this.rampParam(this.insertDryGain.gain, wetActive ? 0 : 1, rampSec);
+    this.rampParam(this.insertWetGains[this.activeWetBus].gain, wetActive ? 1 : 0, rampSec);
+  }
+  setLiveInsertEndpoints(
+    input: AudioNode,
+    output: AudioNode,
+    options: { latencySamples?: number; bypassed?: boolean; rampMs?: number } = {}
+  ): void {
+    this.applyInsertTarget([], { input, output }, options);
+  }
+  setLiveInsertChain(
+    nodes: AudioNode[],
+    options: { latencySamples?: number; bypassed?: boolean; rampMs?: number } = {}
+  ): void {
+    this.applyInsertTarget(nodes.filter(Boolean), null, options);
+  }
+  clearLiveInsertChain(rampMs = 8): void {
+    this.applyInsertTarget([], null, { latencySamples: 0, bypassed: false, rampMs });
+  }
+  setLiveInsert(node: AudioNode | null): void {
+    this.applyInsertTarget(node ? [node] : [], null, { latencySamples: 0, bypassed: false, rampMs: 8 });
+  }
   getChannelMuteGains(): [number, number] { return computeChannelMuteGains(this.currentChannelCount, this.enabledChannels); }
   setEnabledChannels(enabledChannels: [boolean, boolean], channelCount = this.currentChannelCount): void {
     this.enabledChannels = [enabledChannels[0], enabledChannels[1]]; this.currentChannelCount = channelCount;
@@ -261,6 +503,49 @@ export class AudioEngine {
     return computePlaybackSamplePosition({ isReverse: this.isReverse, isLooping: this.isLooping,
       startSample: this.playbackStartSample, endSample: this.playbackEndSample, playedSamples });
   }
+  getAudibleSample(): number {
+    if (!this.isPlayingState || !this.ctx) return this.getCurrentSample();
+    let audibleCtxTime = this.ctx.currentTime;
+    const ctxWithExtras = this.ctx as AudioContext & {
+      getOutputTimestamp?: () => { contextTime?: number; performanceTime?: number };
+      outputLatency?: number;
+      baseLatency?: number;
+    };
+    let compensated = false;
+    if (typeof ctxWithExtras.getOutputTimestamp === 'function') {
+      try {
+        const ts = ctxWithExtras.getOutputTimestamp();
+        if (
+          typeof ts?.contextTime === 'number' &&
+          ts.contextTime > 0 &&
+          typeof ts?.performanceTime === 'number' &&
+          ts.performanceTime > 0
+        ) {
+          const dtPerf = Math.max(0, Math.min(0.15, (performance.now() - ts.performanceTime) / 1000));
+          audibleCtxTime = ts.contextTime + dtPerf;
+          compensated = true;
+        }
+      } catch {
+        // Fallback below
+      }
+    }
+    if (!compensated) {
+      const latency = (ctxWithExtras.outputLatency || 0) + (ctxWithExtras.baseLatency || 0);
+      audibleCtxTime = this.ctx.currentTime - latency;
+    }
+    const insertLatencySec = this.getLiveInsertLatencySamples() / Math.max(1, this.ctx.sampleRate);
+    // Slight 1-frame (12ms) lead to match next vsync screen paint right on the audible kick
+    const elapsed = Math.max(0, audibleCtxTime - insertLatencySec + 0.012 - this.startedAtCtxTime);
+    const playedSamples = this.offsetSamplesAtStart + elapsed * this.currentDocSampleRate * this.speedRatio;
+    if (this.isLooping && !this.isReverse) {
+      const absolute = this.playbackStartSample + playedSamples;
+      if (absolute < this.playbackEndSample) return Math.max(0, absolute);
+      const length = Math.max(1, this.playbackEndSample - this.playbackStartSample);
+      return this.playbackStartSample + (absolute - this.playbackEndSample) % length;
+    }
+    return computePlaybackSamplePosition({ isReverse: this.isReverse, isLooping: this.isLooping,
+      startSample: this.playbackStartSample, endSample: this.playbackEndSample, playedSamples });
+  }
   async listInputDevices(): Promise<AudioInputDevice[]> { return (await this.listAudioDevices()).inputs; }
   async listAudioDevices(): Promise<{ inputs: AudioInputDevice[]; outputs: AudioOutputDevice[]; supportsOutputSelect: boolean }> {
     const supportsOutputSelect = typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
@@ -332,6 +617,9 @@ export class AudioEngine {
     if (this.freqBuf.length !== this.analyserMix.frequencyBinCount) this.freqBuf = new Uint8Array(this.analyserMix.frequencyBinCount);
     this.analyserMix.getByteFrequencyData(this.freqBuf); return this.freqBuf;
   }
+  getContextSampleRate(): number {
+    return this.ctx?.sampleRate ?? 48000;
+  }
   readStereoWaveformSnapshots(): { left: Float32Array; right: Float32Array } {
     if ((!this.isPlayingState && !this.isRecordingState) || !this.analyserLeft || !this.analyserRight) { this.timeDomainBufL.fill(0); this.timeDomainBufR.fill(0); return { left: this.timeDomainBufL, right: this.timeDomainBufR }; }
     this.analyserLeft.getFloatTimeDomainData(this.timeDomainBufL); this.analyserRight.getFloatTimeDomainData(this.timeDomainBufR);
@@ -344,27 +632,56 @@ export class AudioEngine {
     this.analyserLeft.getByteFrequencyData(this.freqBufL); this.analyserRight.getByteFrequencyData(this.freqBufR);
     return { left: this.freqBufL, right: this.freqBufR };
   }
+  resumeContext(): void {
+    const ctx = this.ensureContext();
+    if (ctx.state === 'suspended') {
+      void ctx.resume().catch(() => {});
+    }
+  }
   async playAuxiliaryLoop(data:ArrayBuffer,options:{volume?:number;signal?:AbortSignal;onPulse?:(value:number)=>void;onWaveform?:(samples:Float32Array)=>void}={}):Promise<()=>void>{
     const ctx=this.ensureContext(),buffer=await ctx.decodeAudioData(data.slice(0));
     if(options.signal?.aborted)throw new DOMException('Aborted','AbortError');
-    if(ctx.state==='suspended')await ctx.resume();
+    if(ctx.state==='suspended')void ctx.resume().catch(()=>{});
     if(!options.onPulse&&!options.onWaveform)return startDecodedLoop(ctx,buffer,options);
     const waveform=new Float32Array(512);
     const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
+    const ch0=channels[0],ch1=channels[1]??ch0;
     const detected=detectBpmAndBeats(channels,buffer.sampleRate);
     const targets=detected.kickSamples.length?detected.kickSamples:detected.beatSamples;
     if(options.signal?.aborted)throw new DOMException('Aborted','AbortError');
-    const started=ctx.currentTime,end=startDecodedLoop(ctx,buffer,options);
+    let started=ctx.currentTime,wasRunning=ctx.state==='running';
+    const end=startDecodedLoop(ctx,buffer,options);
+    const unlock=()=>{if(ctx.state==='suspended')void ctx.resume().catch(()=>{});};
+    window.addEventListener('pointerdown',unlock,true);
+    window.addEventListener('keydown',unlock,true);
     let frame=0,last=0,level=0,stopped=false;
-    const stop=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(frame);options.signal?.removeEventListener('abort',stop);end();options.onPulse?.(0);};
+    const stop=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(frame);window.removeEventListener('pointerdown',unlock,true);window.removeEventListener('keydown',unlock,true);options.signal?.removeEventListener('abort',stop);end();options.onPulse?.(0);};
+    const SPAN_SAMPLES=4096,STRIDE=SPAN_SAMPLES/waveform.length;
     const tick=(now:number)=>{
       if(stopped)return;
       const elapsed=last?(now-last)/1000:1/60;last=now;
-      const sample=((ctx.currentTime-started)%buffer.duration)*buffer.sampleRate;
-      const desired=ctx.state==='running'?kickPulseAt(sample,buffer.sampleRate,targets):0;
+      const running=ctx.state==='running';
+      if(running&&!wasRunning){started=ctx.currentTime;wasRunning=true;}
+      const sample=Math.max(0,((ctx.currentTime-started)%buffer.duration)*buffer.sampleRate);
+      const desired=running?kickPulseAt(sample,buffer.sampleRate,targets):0;
       level=smoothPulse(level,desired,elapsed);options.onPulse?.(level);
       if(options.onWaveform){
-        for(let i=0;i<waveform.length;i++){const at=((Math.floor(sample)-waveform.length+i)%buffer.length+buffer.length)%buffer.length;waveform[i]=ctx.state==='running'?(channels[0][at]??0):0;}
+        if(!running){
+          waveform.fill(0);
+        }else{
+          const head=Math.floor(sample);
+          for(let i=0;i<waveform.length;i++){
+            const base=head-SPAN_SAMPLES+i*STRIDE;
+            let best=0,absBest=-1;
+            for(let k=0;k<STRIDE;k++){
+              const at=((base+k)%buffer.length+buffer.length)%buffer.length;
+              const v=((ch0[at]??0)+(ch1[at]??0))*0.5;
+              const av=Math.abs(v);
+              if(av>absBest){absBest=av;best=v;}
+            }
+            waveform[i]=best;
+          }
+        }
         options.onWaveform(waveform);
       }
       frame=requestAnimationFrame(tick);

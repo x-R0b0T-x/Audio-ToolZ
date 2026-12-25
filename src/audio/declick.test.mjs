@@ -64,6 +64,29 @@ test('each channel is processed independently',()=>{
  assert.ok(result.clicks.length>0&&result.clicks.every(c=>c.channel===0));
 });
 
+test('a click present on both channels is repaired on both, over the same span',()=>{
+ const clean=music(6),cleanR=clean.map(v=>v*.85),{x,positions}=dirty(clean),right=Float32Array.from(cleanR);
+ for(const [p0,w] of positions)for(let i=0;i<w;i++)right[p0+i]+=(x[p0+i]-clean[p0+i])*.9;
+ const result=removeClicks([x,right],RATE,{tolerance:1000}),[yl,yr]=result.channels;
+ for(const [p0,w] of positions){
+  const limit=w>=80?peak(x,clean,p0-5,p0+w+25)*.25:.08;
+  assert.ok(peak(yl,clean,p0-5,p0+w+25)<limit,`left, width ${w}`);
+  assert.ok(peak(yr,cleanR,p0-5,p0+w+25)<limit,`right, width ${w}`);
+ }
+ const spans=c=>result.clicks.filter(k=>k.channel===c).map(k=>`${k.pass}:${k.start}-${k.end}`).sort();
+ assert.deepEqual(spans(0),spans(1),'left and right are rebuilt over identical spans');
+ assert.ok(result.events.length<result.clicks.length,'one event per stereo click, not one per channel');
+});
+
+test('drum hits shared by both channels are preserved in stereo',()=>{
+ const n=RATE*6,r=rng(5),x=new Float32Array(n);
+ for(let i=0;i<n;i++){const t=i/RATE;x[i]=.2*Math.sin(2*Math.PI*220*t)+.02*(r()-.5);}
+ for(let h=0;h<10;h++){const p0=Math.floor((h+1)*n/11),clap=h%2;for(let i=0;i<RATE*.25&&p0+i<n;i++){const env=Math.exp(-i/(RATE*(clap?.03:.08)));x[p0+i]+=clap?.7*(r()-.5)*2*env:.8*Math.sin(2*Math.PI*55*i/RATE)*env;}}
+ const right=x.map(v=>v*.9),[yl,yr]=removeClicks([x,right],RATE).channels;
+ let dl=0,dr=0,e=0;for(let i=0;i<n;i++){dl+=(yl[i]-x[i])**2;dr+=(yr[i]-right[i])**2;e+=x[i]**2;}
+ assert.ok(dl/e<.01&&dr/e<.01,`changed energy ratio L ${dl/e}, R ${dr/e}`);
+});
+
 test('recordings shorter than 4000 samples are left alone',()=>{
  const short=new Float32Array(MIN_SAMPLES-1).fill(.1);short[1000]=.9;
  const result=removeClicks([short],RATE);

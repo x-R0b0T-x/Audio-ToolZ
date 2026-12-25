@@ -1,0 +1,283 @@
+/* ZØNYX ControlWindow Peeking Easter Egg (2-layer behind-bar + front-hands realism) */
+
+.zonyx-peek-back-clip {
+  position: fixed;
+  z-index: 39; /* Strictly behind ControlWindow (z-40) */
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.zonyx-peek-body-rig {
+  position: absolute;
+  left: 0;
+  transform-origin: 50% 82%;
+  will-change: transform;
+  transform: translate3d(0, 102%, 0);
+}
+
+/* Clip out only the two lower hand silhouettes on Layer 1 so hands appear strictly in front on Layer 2 */
+.zonyx-peek-body-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% 80.5%,
+    63% 80.5%,
+    63% 100%,
+    37% 100%,
+    37% 80.5%,
+    0% 80.5%
+  );
+  filter: drop-shadow(0 0 10px rgba(179, 77, 255, 0.32));
+}
+
+/* Stage 1: Sudden pop-up from behind the control panel */
+.zonyx-peek-back-clip.is-pop-head .zonyx-peek-body-rig {
+  animation: zonyx-peek-rise 0.27s cubic-bezier(0.18, 1.24, 0.34, 1) forwards;
+}
+
+/* Stage 2: Subtle settle as hands land on the control bar */
+.zonyx-peek-back-clip.is-plant-hands .zonyx-peek-body-rig {
+  transform: translate3d(0, 0, 0);
+  animation: zonyx-peek-settle 0.22s ease-out forwards;
+}
+
+/* Stage 3: Idle smug stare with tiny breathing bob */
+.zonyx-peek-back-clip.is-hold .zonyx-peek-body-rig {
+  transform: translate3d(0, 0, 0);
+  animation: zonyx-peek-breathe 2.2s ease-in-out infinite;
+}
+
+/* Stage 4: Hands lift off before ZØNYX drops back behind */
+.zonyx-peek-back-clip.is-lift-hands .zonyx-peek-body-rig {
+  transform: translate3d(0, 0, 0);
+  animation: zonyx-peek-pre-duck 0.22s ease-in forwards;
+}
+
+/* Stage 5: Quick duck back down behind the control panel */
+.zonyx-peek-back-clip.is-hide-head .zonyx-peek-body-rig {
+  animation: zonyx-peek-drop 0.44s cubic-bezier(0.55, 0.04, 0.82, 0.36) forwards;
+}
+
+/* Layer 2: Gripping hands strictly IN FRONT of the ControlWindow top border */
+.zonyx-peek-hands-layer {
+  position: fixed;
+  z-index: 41; /* Strictly above ControlWindow (z-40) */
+  pointer-events: none;
+  user-select: none;
+}
+
+.zonyx-peek-hand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scaleY(0.72);
+  transform-origin: 50% 82%;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 0 6px rgba(179, 77, 255, 0.28));
+}
+
+.zonyx-peek-hand-left {
+  clip-path: inset(80% 62% 0% 0%);
+}
+
+.zonyx-peek-hand-right {
+  clip-path: inset(80% 0% 0% 62%);
+}
+
+/* Hands stay hidden while head pops up from behind */
+.zonyx-peek-hands-layer.is-pop-head .zonyx-peek-hand {
+  opacity: 0;
+}
+
+/* Hands drop and clasp onto the top edge of the ControlWindow */
+.zonyx-peek-hands-layer.is-plant-hands .zonyx-peek-hand-left {
+  animation: zonyx-hands-plant 0.24s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+}
+
+.zonyx-peek-hands-layer.is-plant-hands .zonyx-peek-hand-right {
+  animation: zonyx-hands-plant 0.24s cubic-bezier(0.22, 1.28, 0.36, 1) 0.045s forwards;
+}
+
+/* Hands stay firmly resting on the top border during the smug stare */
+.zonyx-peek-hands-layer.is-hold .zonyx-peek-hand {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scaleY(1);
+}
+
+/* Hands lift off the border and disappear right before he ducks down */
+.zonyx-peek-hands-layer.is-lift-hands .zonyx-peek-hand {
+  animation: zonyx-hands-lift 0.24s cubic-bezier(0.45, 0, 0.85, 0.5) forwards;
+}
+
+.zonyx-peek-hands-layer.is-hide-head .zonyx-peek-hand {
+  opacity: 0;
+  transform: translate3d(0, -12px, 0) scaleY(0.65);
+}
+
+/* Layer 3: Comic speech bubble above ZØNYX's head */
+.zonyx-peek-bubble {
+  position: fixed;
+  z-index: 42;
+  transform: translate(-50%, -100%) scale(0.84);
+  transform-origin: 50% 100%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid #39ff14;
+  background: #000000;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.7),
+    0 0 14px rgba(57, 255, 20, 0.45);
+  transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.2, 1.25, 0.35, 1);
+}
+
+.zonyx-peek-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: #000000;
+  border-right: 2px solid #39ff14;
+  border-bottom: 2px solid #39ff14;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.zonyx-peek-bubble.is-plant-hands,
+.zonyx-peek-bubble.is-hold {
+  opacity: 1;
+  transform: translate(-50%, -100%) scale(1);
+}
+
+.zonyx-peek-bubble.is-lift-hands,
+.zonyx-peek-bubble.is-hide-head {
+  opacity: 0;
+  transform: translate(-50%, -94%) scale(0.9);
+}
+
+@keyframes zonyx-peek-rise {
+  0% {
+    transform: translate3d(0, 102%, 0);
+  }
+  72% {
+    transform: translate3d(0, -4%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
+@keyframes zonyx-peek-settle {
+  0% {
+    transform: translate3d(0, 0%, 0);
+  }
+  45% {
+    transform: translate3d(0, 2.2%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
+@keyframes zonyx-peek-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, 0px, 0) scaleY(1.014);
+  }
+}
+
+@keyframes zonyx-peek-pre-duck {
+  0% {
+    transform: translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0, 6%, 0);
+  }
+}
+
+@keyframes zonyx-peek-drop {
+  0% {
+    transform: translate3d(0, 6%, 0);
+  }
+  100% {
+    transform: translate3d(0, 108%, 0);
+  }
+}
+
+@keyframes zonyx-hands-plant {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scaleY(0.68);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, 2.5px, 0) scaleY(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0px, 0) scaleY(1);
+  }
+}
+
+@keyframes zonyx-hands-lift {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0px, 0) scaleY(1);
+  }
+  40% {
+    opacity: 0.9;
+    transform: translate3d(0, -6px, 0) scaleY(0.86);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scaleY(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zonyx-peek-back-clip.is-pop-head .zonyx-peek-body-rig,
+  .zonyx-peek-back-clip.is-plant-hands .zonyx-peek-body-rig,
+  .zonyx-peek-back-clip.is-hold .zonyx-peek-body-rig {
+    animation: none;
+    transform: translate3d(0, 0, 0);
+  }
+  .zonyx-peek-back-clip.is-hide-head .zonyx-peek-body-rig {
+    animation: none;
+    transform: translate3d(0, 108%, 0);
+  }
+  .zonyx-peek-hands-layer.is-plant-hands .zonyx-peek-hand,
+  .zonyx-peek-hands-layer.is-hold .zonyx-peek-hand {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .zonyx-peek-hands-layer.is-lift-hands .zonyx-peek-hand,
+  .zonyx-peek-hands-layer.is-hide-head .zonyx-peek-hand {
+    animation: none;
+    opacity: 0;
+  }
+  .zonyx-peek-bubble {
+    transition: none;
+  }
+}

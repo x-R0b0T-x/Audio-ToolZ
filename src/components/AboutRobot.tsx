@@ -20,16 +20,16 @@ function measure(src:string):Promise<Bounds>{
   image.src=src;
  });
 }
-export function AboutRobot({src}:{src:string}){
+export function AboutRobot({src,alt='Robot violet aux yeux verts'}:{src:string;alt?:string}){
  const slotRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{
-  const slot=slotRef.current,hero=slot?.closest<HTMLElement>('.zonyx-about-hero')??null,actions=hero?.querySelector<HTMLElement>('.zonyx-about-actions')??null;
-  if(!slot||!hero||!actions)return;
+  const slot=slotRef.current,hero=slot?.closest<HTMLElement>('.zonyx-about-hero')??null;
+  if(!slot||!hero)return;
   let bounds=FULL,alive=true;
   const apply=()=>{
-   const links=actions.querySelectorAll('a'),first=links[0],last=links[links.length-1];
-   const block=first&&last?last.getBoundingClientRect().bottom-first.getBoundingClientRect().top:actions.getBoundingClientRect().height;
-   const fit=fitRobot(bounds,block,slot.getBoundingClientRect().width);
+   const rect=slot.getBoundingClientRect();
+   const targetHeight=Math.max(88,Math.min(120,rect.height||108));
+   const fit=fitRobot(bounds,targetHeight,Math.max(88,rect.width||160));
    hero.style.setProperty('--zonyx-fit-size',`${fit.size.toFixed(1)}px`);
    hero.style.setProperty('--zonyx-dx',`${fit.dx.toFixed(1)}px`);
    hero.style.setProperty('--zonyx-dy',`${fit.dy.toFixed(1)}px`);
@@ -39,8 +39,8 @@ export function AboutRobot({src}:{src:string}){
   };
   apply();
   void measure(src).then(found=>{if(!alive)return;bounds=found;apply();});
-  const observer=new ResizeObserver(apply);observer.observe(slot);observer.observe(actions);
+  const observer=new ResizeObserver(apply);observer.observe(slot);
   return()=>{alive=false;observer.disconnect();};
  },[src]);
- return <div ref={slotRef} className="zonyx-about-robot"><img src={src} alt="Robot violet aux yeux verts"/></div>;
+ return <div ref={slotRef} className="zonyx-about-robot"><img src={src} alt={alt}/></div>;
 }

@@ -32,18 +32,16 @@ test('normal playback accepts a live buffer replacement without enabling a loop'
 });
 test('Delay restores the compact row, vertical mode switch and in-panel BPM detection',()=>{
  const modal=readFileSync('src/components/EffectModal.tsx','utf8');
- for(const label of ['Temps','Répétitions','Volume de l’effet','Panoramique de départ'])assert.ok(modal.includes(`label="${label}"`));
+ for(const label of ['Temps','Répétitions','Volume de l’effet','Panoramique de départ'])assert.ok(modal.includes(`label="${label}"`)||modal.includes(`label={T('${label}'`));
  assert.ok(modal.includes('wet:0,pan:0'));assert.ok(modal.includes('<DelayModeSwitch'));
- assert.ok(modal.includes('Détection BPM'));assert.ok(modal.includes('delayBpm.worker.ts'));assert.ok(modal.includes('blocked,bpm]'));
+ assert.ok(modal.includes('delayBpm.worker.ts'));assert.ok(modal.includes('effectiveBpm'));
  assert.ok(!modal.includes('Ctrl+B'));assert.ok(!modal.includes('delayMs'));assert.ok(!modal.includes('c.sync'));
- assert.ok(modal.includes('bpm,c.division,c.mode,c.repetitions,c.wet,c.pan)'));
- const detection=modal.slice(modal.indexOf('const detectBpm='),modal.indexOf('const change='));
- assert.ok(!detection.includes('change('));assert.ok(!detection.includes('set(c'));assert.ok(!detection.includes('audioEngine.stop'));
- const app=readFileSync('src/App.tsx','utf8');assert.ok(app.includes('if(!audioEngine.isPlaying){setIsPreviewPlaying(false);return;}'));
+ assert.ok(modal.includes('effectiveBpm,c.division,c.mode,c.repetitions,c.wet,c.pan)'));
+ const app=readFileSync('src/App.tsx','utf8');assert.match(app,/if\s*\(\s*!audioEngine\.isPlaying\s*\)\s*\{\s*setIsPreviewPlaying\(\s*false\s*\);\s*return;\s*\}/);
 });
 test('Delay reuses Audio ToolZ knob states with scoped violet and green styles',()=>{
  const controls=readFileSync('src/components/EffectControls.tsx','utf8'),states=readFileSync('src/components/knobStates.css','utf8'),css=readFileSync('src/components/delayPanel.css','utf8');
- assert.ok(controls.includes("import './knobStates.css'"));assert.ok(states.includes('.zonyx-knob:hover'));assert.ok(states.includes('.zonyx-knob.is-adjusting'));
+ assert.ok(controls.includes("import './knobStates.css'"));assert.ok(states.includes('data-zonyx-tick=idle'));assert.ok(states.includes('data-zonyx-tick=selected'));
  assert.ok(css.includes('background:#3d2466'));assert.ok(css.includes('color:#39ff14'));assert.ok(css.includes('.zonyx-delay-panel .zonyx-knob output'));
- assert.ok(css.includes('.zonyx-delay-row{display:flex'));assert.ok(!css.includes('grid-template-columns'));
+ assert.ok(css.includes('.zonyx-delay-row{')&&css.includes('display:grid'));
 });

@@ -7,7 +7,10 @@
 #root#root [role=slider]>svg>line[data-zonyx-tick=idle]{stroke:#fff!important}
 #root#root [role=slider]>svg>line[data-zonyx-tick=neighbor]{stroke:#39ff14!important;opacity:.65!important;filter:drop-shadow(0 0 3px #39ff14)!important}
 #root#root [role=slider]>svg>line[data-zonyx-tick=selected]{stroke:#39ff14!important;filter:drop-shadow(0 0 5px #39ff14) drop-shadow(0 0 8px #39ff1480)!important}
-#root#root .zonyx-parameter>button[role=slider]>svg>line:last-child,#root#root .zonyx-knob [role=slider]>svg>line:last-child{stroke:#fff!important;filter:none!important}
-#root#root [role=slider]:focus-visible>svg>line:last-child{stroke:#39ff14!important}
+#root#root#root [role=slider]>svg>line[data-zonyx-tick][data-zonyx-smooth="1"]{stroke:var(--zm-tick-stroke,#fff)!important;filter:var(--zm-tick-filter,none)!important;opacity:var(--zm-tick-opacity,1)!important}
+#root#root#root#root .zonyx-parameter>button[role=slider]>svg>line:last-child,#root#root#root#root .zonyx-knob [role=slider]>svg>line:last-child,#root#root#root#root [role=slider]>svg>line:last-child,#root#root#root#root [role=slider]:hover>svg>line:last-child,#root#root#root#root [role=slider]:active>svg>line:last-child,#root#root#root#root [role=slider]:focus>svg>line:last-child,#root#root#root#root [role=slider]:focus-visible>svg>line:last-child{stroke:#fff!important;filter:none!important}
 #root#root fieldset:disabled [role=slider]>svg>line[data-zonyx-tick],#root#root [role=slider][aria-disabled=true]>svg>line[data-zonyx-tick]{stroke:#fff!important;filter:none!important;opacity:.4!important}
 .zonyx-pan-labels{display:flex;justify-content:space-between;gap:12px;width:100%;color:#fff;font:600 10px system-ui;margin-top:2px}
+.zonyx-parameter.is-disabled{opacity:.55;cursor:not-allowed}
+.zonyx-parameter.is-disabled>button[role=slider]{cursor:not-allowed;pointer-events:none}
+.zonyx-parameter.is-disabled .zonyx-parameter-disabled-note{font:600 9px/1.15 system-ui,sans-serif;text-align:center;color:#c7b8e6;max-width:84px;white-space:normal;cursor:not-allowed}

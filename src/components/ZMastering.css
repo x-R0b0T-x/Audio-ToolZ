@@ -1,0 +1,4182 @@
+/* Z-Mastering : tout est limité à .zonyx-mastering-panel pour ne rien casser ailleurs. */
+
+section.zonyx-mastering-panel {
+  --zm-bg: #151029;
+  --zm-panel: rgba(var(--violet-rgb), 0.07);
+  --zm-line: rgba(var(--violet-rgb), 0.45);
+  --zm-meter-gradient: linear-gradient(
+    to top,
+    #12cc38 0%,
+    #28ee32 48%,
+    #78f220 58%,
+    #f7e81b 70%,
+    #ff9a14 82%,
+    #ff5514 90%,
+    #ff2424 95%,
+    #ff1a1a 100%
+  );
+
+  position: fixed;
+  z-index: 45;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(var(--violet-rgb), 0.18), transparent 60%),
+    var(--zm-bg);
+  border: 1.5px solid #39ff14;
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 1px rgba(57, 255, 20, 0.3),
+    0 0 10px 1px rgba(34, 197, 14, 0.72),
+    0 0 22px 2px rgba(20, 150, 10, 0.48),
+    0 18px 50px rgba(0, 0, 0, 0.65);
+}
+
+section.zonyx-mastering-panel *,
+section.zonyx-mastering-panel *::before,
+section.zonyx-mastering-panel *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- En-tête ---------- */
+
+#root#root#root section.zonyx-mastering-panel > header {
+  position: relative;
+  flex: none;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 78px;
+  padding: 12px 18px;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+#root#root#root section.zonyx-mastering-panel .zm-header-emitter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  flex: none;
+  margin: 0 auto !important;
+}
+
+section.zonyx-mastering-panel .zonyx-header-particles canvas {
+  filter:
+    drop-shadow(0 0 4px rgba(57, 255, 20, 0.9))
+    drop-shadow(0 0 10px rgba(179, 77, 255, 0.9))
+    drop-shadow(0 0 20px rgba(57, 255, 20, 0.55));
+}
+
+section.zonyx-mastering-panel > header h2.zonyx-mastering-brand {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  padding: 7px 28px;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 0.025em;
+  line-height: 1.35;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  filter:
+    drop-shadow(0 0 7px rgba(57, 255, 20, 0.85))
+    drop-shadow(0 0 9px rgba(179, 77, 255, 0.88))
+    drop-shadow(0 0 18px rgba(57, 255, 20, 0.42));
+}
+
+section.zonyx-mastering-panel > header h2.zonyx-mastering-brand::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  width: 160%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(179, 77, 255, 0.25) 0deg 25deg,
+    #39ff14 55deg 120deg,
+    rgba(57, 255, 20, 0.25) 150deg 200deg,
+    #b34dff 235deg 300deg,
+    rgba(179, 77, 255, 0.25) 330deg 360deg
+  );
+  animation: zonyx-neon-clockwise 7s linear infinite;
+}
+
+section.zonyx-mastering-panel > header h2.zonyx-mastering-brand::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3.5px;
+  border-radius: 7.5px;
+  background: var(--bg-surface, #151029);
+}
+
+section.zonyx-mastering-panel > header h2.zonyx-mastering-brand [data-zonyx-brand="z"] {
+  color: #b34dff;
+  text-shadow: 0 0 12px rgba(179, 77, 255, 0.85);
+}
+
+section.zonyx-mastering-panel > header h2.zonyx-mastering-brand [data-zonyx-brand="tool"] {
+  color: #39ff14;
+  text-shadow: 0 0 12px rgba(57, 255, 20, 0.8);
+}
+
+section.zonyx-mastering-panel .zonyx-effect-header-actions {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+section.zonyx-mastering-panel > header button,
+section.zonyx-mastering-panel .zonyx-effect-header-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--white);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#root#root#root section.zonyx-mastering-panel .zonyx-effect-header-actions button.zonyx-help-trigger {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+  background: rgba(179, 77, 255, 0.14) !important;
+  border: 2px solid #ffffff !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+
+#root#root#root section.zonyx-mastering-panel .zonyx-effect-header-actions button.zonyx-help-trigger:is(:hover, :focus-visible, :active, [aria-expanded="true"]) {
+  color: #39ff14 !important;
+  border-color: #39ff14 !important;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.85), 0 0 16px rgba(57, 255, 20, 0.45) !important;
+  text-shadow: 0 0 6px #39ff14 !important;
+}
+
+section.zonyx-mastering-panel > header button:hover,
+section.zonyx-mastering-panel .zonyx-effect-header-actions > button[aria-label^="Fermer"]:hover,
+section.zonyx-mastering-panel .zonyx-effect-header-actions > button[aria-label^="Close"]:hover {
+  color: #39ff14 !important;
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.9), 0 0 16px rgba(57, 255, 20, 0.55);
+}
+
+/* ---------- Corps ---------- */
+
+section.zonyx-mastering-panel > main {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 14px 10px;
+}
+
+section.zonyx-mastering-panel[data-effect-power="off"] > main {
+  opacity: 0.45;
+  filter: saturate(0.4);
+}
+
+section.zonyx-mastering-panel .z-mastering {
+  display: grid;
+  grid-template-columns: 294px minmax(0, 1fr) 256px;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+section.zonyx-mastering-panel .z-mastering-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  background: var(--zm-panel);
+  border: 1px solid var(--zm-line);
+  border-radius: 14px;
+}
+
+#root#root#root section.zonyx-mastering-panel .z-mastering-column > h3 {
+  flex: none;
+  margin: 0;
+  padding: 7px 10px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #39ff14 !important;
+  -webkit-text-stroke: 0;
+  background: linear-gradient(180deg, #1c142d 0%, #110c1d 100%);
+  border: 1px solid rgba(179, 77, 255, 0.42);
+  border-bottom: 2px solid rgba(57, 255, 20, 0.78);
+  border-radius: 10px;
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.38) !important;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- Piste audio ---------- */
+
+section.zonyx-mastering-panel .zm-track-lcd {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, #090512 0%, #110920 100%);
+  border: 1px solid rgba(var(--violet-rgb), 0.5);
+  border-radius: 9px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+section.zonyx-mastering-panel .zm-lcd-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+section.zonyx-mastering-panel .zm-lcd-cell span {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+section.zonyx-mastering-panel .zm-lcd-cell b {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+section.zonyx-mastering-panel .zm-lcd-cell b.is-gain {
+  color: #39ff14;
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.65);
+}
+
+section.zonyx-mastering-panel .zm-lcd-cell b.is-hot {
+  color: #ff3b30;
+  text-shadow: 0 0 8px rgba(255, 59, 48, 0.7);
+}
+
+section.zonyx-mastering-panel .zm-lcd-cell small {
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+section.zonyx-mastering-panel .zm-track-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+}
+
+/* fader vertical */
+section.zonyx-mastering-panel .zm-fader {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  height: 100%;
+  min-height: 0;
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(var(--violet-rgb), 0.3);
+  border-radius: 10px;
+}
+
+section.zonyx-mastering-panel .zm-fader-input {
+  appearance: none;
+  -webkit-appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 56px;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+section.zonyx-mastering-panel .zm-fader-input::-webkit-slider-runnable-track {
+  width: 10px;
+  border-radius: 6px;
+  background: linear-gradient(to top, var(--violet-strong), rgba(var(--violet-rgb), 0.2));
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+section.zonyx-mastering-panel .zm-fader-input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 52px;
+  height: 28px;
+  margin-left: -21px;
+  border-radius: 14px;
+  background: linear-gradient(#6bff86, #25d845);
+  border: 1px solid #b6ffc4;
+  box-shadow: 0 0 12px var(--halo-green-thumb);
+}
+
+section.zonyx-mastering-panel .zm-fader-input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--white), 0 0 14px var(--halo-green-thumb);
+}
+
+section.zonyx-mastering-panel .zm-fader-scale {
+  position: relative;
+  width: 36px;
+  margin: 9px 0;
+}
+
+section.zonyx-mastering-panel .zm-fader-scale span {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+section.zonyx-mastering-panel .zm-track-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+section.zonyx-mastering-panel .zm-channels {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 8px 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(var(--violet-rgb), 0.3);
+  border-radius: 10px;
+}
+
+section.zonyx-mastering-panel .zm-channel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+}
+
+section.zonyx-mastering-panel .zm-channel .zm-meter {
+  flex: 1;
+  min-height: 60px;
+}
+
+section.zonyx-mastering-panel .zm-channel-name {
+  font-size: 18px;
+  line-height: 1;
+}
+
+section.zonyx-mastering-panel .zm-readout {
+  font-size: 13px;
+  min-width: 58px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+section.zonyx-mastering-panel .zm-pan {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(var(--violet-rgb), 0.3);
+  border-radius: 10px;
+}
+
+section.zonyx-mastering-panel .zm-pan-title {
+  font-size: 18px;
+}
+
+section.zonyx-mastering-panel .zm-pan-labels {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+/* ---------- Vumètres ---------- */
+
+section.zonyx-mastering-panel .zm-meter {
+  display: flex;
+  gap: 3px;
+  width: 36px;
+}
+
+section.zonyx-mastering-panel .zm-bar {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #0c0919;
+  border-radius: 2px;
+}
+
+section.zonyx-mastering-panel .zm-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--zm-meter-gradient);
+  clip-path: inset(calc((1 - var(--zm-level, 0)) * 100%) 0 0 0);
+}
+
+section.zonyx-mastering-panel .zm-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 4px,
+    rgba(12, 9, 25, 0.9) 4px,
+    rgba(12, 9, 25, 0.9) 5px
+  );
+}
+
+/* ---------- Potentiomètres ---------- */
+
+section.zonyx-mastering-panel .zm-knob {
+  flex: none;
+  cursor: ns-resize;
+  touch-action: none;
+  outline: none;
+  border-radius: 50%;
+}
+
+section.zonyx-mastering-panel .zm-knob svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+section.zonyx-mastering-panel .zm-knob-track,
+section.zonyx-mastering-panel .zm-knob-value {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+section.zonyx-mastering-panel .zm-knob-track {
+  stroke: rgba(var(--violet-rgb), 0.25);
+}
+
+section.zonyx-mastering-panel .zm-knob-value {
+  stroke: var(--green);
+  filter: drop-shadow(0 0 3px rgba(var(--green-rgb), 0.7));
+}
+
+section.zonyx-mastering-panel .zm-knob-body {
+  fill: var(--violet-knob);
+  stroke: var(--violet-knob-dark);
+  stroke-width: 1.5;
+}
+
+section.zonyx-mastering-panel .zm-knob-shine {
+  fill: rgba(255, 255, 255, 0.1);
+}
+
+section.zonyx-mastering-panel .zm-knob-needle {
+  stroke: var(--white);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+section.zonyx-mastering-panel .zm-knob:focus-visible {
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+section.zonyx-mastering-panel .zm-knob.is-disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+section.zonyx-mastering-panel .zm-knob.is-disabled .zm-knob-value {
+  filter: none;
+  stroke: rgba(var(--violet-rgb), 0.4);
+}
+
+/* ---------- Rack d'effets ---------- */
+
+section.zonyx-mastering-panel .zm-rack {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+}
+
+section.zonyx-mastering-panel .zm-slot {
+  flex: none;
+  display: grid;
+  grid-template-columns: 32px 48px minmax(0, 1fr) 40px 46px 22px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 4px;
+  border-radius: 8px;
+  transition: opacity 0.16s ease, filter 0.16s ease, border-color 0.15s ease;
+}
+
+section.zonyx-mastering-panel .zm-slot.is-filled {
+  height: 44px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(var(--violet-rgb), 0.25);
+}
+
+section.zonyx-mastering-panel .zm-slot.is-filled.is-off {
+  opacity: 0.44;
+  filter: grayscale(0.72);
+}
+
+section.zonyx-mastering-panel .zm-slot.is-empty {
+  height: 29px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(var(--violet-rgb), 0.18);
+}
+
+section.zonyx-mastering-panel .zm-slot-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  font-size: 16px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(var(--violet-rgb), 0.3);
+  border-radius: 6px;
+}
+
+section.zonyx-mastering-panel .zm-slot-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+section.zonyx-mastering-panel .zm-slot-badge {
+  flex: none;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(var(--violet-rgb), 0.28);
+  border: 1px solid rgba(var(--violet-rgb), 0.58);
+  border-radius: 999px;
+}
+
+section.zonyx-mastering-panel .zm-slot.is-empty .zm-slot-empty-wrap {
+  grid-column: 3 / 6;
+  position: relative;
+  min-width: 0;
+}
+
+section.zonyx-mastering-panel .zm-slot.is-empty .zm-slot-name {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  color: var(--violet);
+}
+
+section.zonyx-mastering-panel .zm-slot.is-off .zm-slot-name {
+  color: rgba(248, 248, 242, 0.5);
+}
+
+section.zonyx-mastering-panel .zm-slot-pct {
+  font-size: 14px;
+  min-width: 46px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+
+section.zonyx-mastering-panel .zm-slot-grip {
+  justify-self: end;
+  width: 22px;
+  height: 14px;
+  background: linear-gradient(
+    to bottom,
+    var(--violet) 0 2px,
+    transparent 2px 6px,
+    var(--violet) 6px 8px,
+    transparent 8px 12px,
+    var(--violet) 12px 14px
+  );
+  border-radius: 1px;
+}
+
+/* ---------- Interrupteur ---------- */
+
+section.zonyx-mastering-panel .zm-switch {
+  position: relative;
+  width: 50px;
+  height: 24px;
+  padding: 0;
+  cursor: pointer;
+  background: rgba(var(--violet-rgb), 0.22);
+  border: 1px solid rgba(var(--violet-rgb), 0.45);
+  border-radius: 14px;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+section.zonyx-mastering-panel .zm-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #c9b7de;
+  transition: left 0.15s, background 0.15s;
+}
+
+section.zonyx-mastering-panel .zm-switch.is-on {
+  background: #39ff14;
+  border-color: #c8ffba;
+  box-shadow:
+    0 0 8px #39ff14,
+    0 0 18px rgba(57, 255, 20, 0.8),
+    inset 0 0 6px rgba(255, 255, 255, 0.35);
+}
+
+section.zonyx-mastering-panel .zm-switch.is-on .zm-switch-thumb {
+  left: 27px;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+}
+
+section.zonyx-mastering-panel .zm-switch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* ---------- Bouton d'ajout ---------- */
+
+section.zonyx-mastering-panel .zm-add {
+  flex: none;
+  align-self: center;
+  padding: 8px 30px;
+  font: inherit;
+  font-size: 20px;
+  color: var(--white);
+  cursor: pointer;
+  background: rgba(var(--violet-rgb), 0.28);
+  border: 1px solid var(--violet);
+  border-radius: 22px;
+}
+
+section.zonyx-mastering-panel .zm-add:hover:not(:disabled) {
+  background: rgba(var(--violet-rgb), 0.45);
+  box-shadow: 0 0 12px rgba(var(--violet-rgb), 0.5);
+}
+
+section.zonyx-mastering-panel .zm-add:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Master ---------- */
+
+section.zonyx-mastering-panel .zm-master-meters {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 16px;
+  padding: 10px 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(var(--violet-rgb), 0.3);
+  border-radius: 10px;
+}
+
+section.zonyx-mastering-panel .zm-master-pair {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+}
+
+section.zonyx-mastering-panel .zm-master-channel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+}
+
+section.zonyx-mastering-panel .zm-master-channel .zm-meter {
+  flex: 1;
+  min-height: 0;
+  width: 38px;
+}
+
+section.zonyx-mastering-panel .zm-master-scale-col {
+  position: relative;
+  width: 26px;
+  margin-top: 24px;
+}
+
+section.zonyx-mastering-panel .zm-master-scale-col span {
+  position: absolute;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+section.zonyx-mastering-panel .zm-master-scale-col.is-left span {
+  right: 0;
+}
+
+section.zonyx-mastering-panel .zm-master-scale-col.is-right span {
+  left: 0;
+}
+
+section.zonyx-mastering-panel .zm-master-scale-col span.is-zero {
+  color: #39ff14;
+  font-weight: 700;
+}
+
+section.zonyx-mastering-panel .zm-master-scale-col span.is-clip {
+  color: #ff4545;
+  font-weight: 700;
+}
+
+section.zonyx-mastering-panel .zm-display {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(var(--violet-rgb), 0.35);
+  border-radius: 7px;
+}
+
+section.zonyx-mastering-panel .zm-display select {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--white);
+  cursor: pointer;
+  background: rgba(var(--violet-rgb), 0.14);
+  border: 1px solid rgba(var(--violet-rgb), 0.35);
+  border-radius: 5px;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+section.zonyx-mastering-panel .zm-display select:hover,
+section.zonyx-mastering-panel .zm-display select:focus-visible {
+  border-color: #39ff14;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.45);
+  outline: none;
+}
+
+section.zonyx-mastering-panel .zm-display select option {
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+/* ---------- Pied de fenêtre ---------- */
+
+section.zonyx-mastering-panel > footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 38px 10px 14px;
+  background: rgba(0, 0, 0, 0.28);
+  border-top: 1px solid rgba(var(--violet-rgb), 0.3);
+}
+
+section.zonyx-mastering-panel > footer > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+}
+
+section.zonyx-mastering-panel > footer > :first-child output {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+section.zonyx-mastering-panel .zm-footer-btn {
+  flex: none;
+  padding: 6px 15px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--white);
+  cursor: pointer;
+  background: rgba(var(--violet-rgb), 0.2);
+  border: 1px solid var(--violet);
+  border-radius: 6px;
+}
+
+section.zonyx-mastering-panel .zm-footer-btn:hover:not(:disabled) {
+  background: rgba(var(--violet-rgb), 0.4);
+  box-shadow: 0 0 12px rgba(var(--violet-rgb), 0.5);
+}
+
+section.zonyx-mastering-panel .zm-footer-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Poignée de redimensionnement ----------
+   C'est elle qui s'affichait en énorme triangle vert quand rien n'était stylé. */
+
+section.zonyx-mastering-panel > .zonyx-resize-grip {
+  display: none;
+}
+
+section.zonyx-mastering-panel > .zonyx-resize-grip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+section.zonyx-mastering-panel > .zonyx-resize-grip:hover,
+section.zonyx-mastering-panel > .zonyx-resize-grip.is-resizing {
+  color: var(--green);
+}
+
+/* ---------- Extensions Spec Z-Mastering (drag-drop, Mono/Stéréo, footer A/B, LRA) ---------- */
+
+section.zonyx-mastering-panel .zm-mode-pill {
+  padding: 2px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+section.zonyx-mastering-panel .zm-mode-pill.is-active {
+  color: var(--green);
+  border-color: rgba(var(--green-rgb), 0.65);
+  background: rgba(var(--green-rgb), 0.1);
+  text-shadow: 0 0 8px rgba(var(--green-rgb), 0.55);
+}
+
+section.zonyx-mastering-panel .zm-mode-pill:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+section.zonyx-mastering-panel .zm-slot-empty-btn {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: rgba(var(--violet-rgb), 0.85);
+  cursor: pointer;
+  padding: 0;
+}
+
+section.zonyx-mastering-panel .zm-slot-empty-btn:hover {
+  color: var(--green);
+}
+
+section.zonyx-mastering-panel .zm-slot-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  font-size: 16px;
+  color: var(--violet);
+  cursor: grab;
+  user-select: none;
+}
+
+section.zonyx-mastering-panel .zm-slot-grip.is-idle {
+  opacity: 0.45;
+  cursor: default;
+}
+
+section.zonyx-mastering-panel .zm-slot.is-drop-target {
+  border-color: var(--green);
+  box-shadow: 0 0 12px rgba(var(--green-rgb), 0.45);
+}
+
+section.zonyx-mastering-panel.is-editing {
+  pointer-events: none;
+  filter: brightness(0.68);
+}
+
+section.zonyx-mastering-panel .zm-slot-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+section.zonyx-mastering-panel .zm-readouts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.88fr);
+  gap: 5px 10px;
+}
+
+section.zonyx-mastering-panel .zm-readouts-grid > div {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+section.zonyx-mastering-panel .zm-readouts-grid > div b {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--green);
+}
+
+section.zonyx-mastering-panel .zm-readouts-grid > div small {
+  font-size: 9.5px;
+  opacity: 0.78;
+}
+
+section.zonyx-mastering-panel .zm-footer-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+}
+
+section.zonyx-mastering-panel .zm-footer-compare {
+  display: flex;
+  align-items: center;
+  margin-right: 4px;
+}
+
+/* ---------- Refonte Audio ToolZ : Fader réaliste, + externe, Oscilloscope, Peak Hold ---------- */
+
+section.zonyx-mastering-panel .zm-fader {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+}
+
+section.zonyx-mastering-panel .zm-fader-track-wrap {
+  position: relative;
+  width: 42px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+section.zonyx-mastering-panel .zm-fader-slot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 9px;
+  bottom: 9px;
+  width: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #06030b, #140c24 50%, #06030b);
+  border: 1px solid rgba(179, 77, 255, 0.42);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+section.zonyx-mastering-panel .zm-fader-glow {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 0;
+  height: var(--zm-fader-fill, 75%);
+  border-radius: 4px;
+  background: linear-gradient(to top, #922bec 0%, #b34dff 55%, #39ff14 100%);
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.7);
+}
+
+section.zonyx-mastering-panel .zm-fader-input {
+  position: relative;
+  z-index: 2;
+  width: 42px;
+  height: 100%;
+  margin: 0;
+  background: transparent !important;
+}
+
+section.zonyx-mastering-panel .zm-fader-input::-webkit-slider-runnable-track {
+  width: 42px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px !important;
+  height: 16px !important;
+  margin-left: 0 !important;
+  border-radius: 3px !important;
+  background:
+    linear-gradient(
+      to bottom,
+      #3d2466 0%,
+      #1e182a 42%,
+      #120e1a 44%,
+      #27b812 46%,
+      #34e018 50%,
+      #27b812 54%,
+      #120e1a 56%,
+      #1e182a 58%,
+      #100c18 100%
+    ) !important;
+  border: 1px solid #922bec !important;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  cursor: ns-resize;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input:not(:disabled):is(:hover, :active, :focus, :focus-visible, [data-thumb-hover="true"], [data-thumb-grab="true"], [data-thumb-active="true"])::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px !important;
+  height: 16px !important;
+  margin-left: 0 !important;
+  border-radius: 3px !important;
+  background:
+    linear-gradient(
+      to bottom,
+      #3d2466 0%,
+      #1e182a 39%,
+      rgba(57, 255, 20, 0.22) 42%,
+      #39ff14 46%,
+      #d8ffce 50%,
+      #39ff14 54%,
+      rgba(57, 255, 20, 0.22) 58%,
+      #1e182a 61%,
+      #100c18 100%
+    ) !important;
+  border: 1px solid #39ff14 !important;
+  box-shadow:
+    0 0 0 1.5px #ffffff,
+    0 0 12px rgba(57, 255, 20, 0.72),
+    0 2px 6px rgba(0, 0, 0, 0.85) !important;
+  cursor: ns-resize;
+}
+
+section.zonyx-mastering-panel .zm-fader-scale span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(
+    calc(255 - 198 * var(--mark-light, 0))
+    255
+    calc(255 - 235 * var(--mark-light, 0))
+  );
+  text-shadow:
+    0 0 calc(8px * var(--mark-light, 0)) rgba(57, 255, 20, var(--mark-light, 0)),
+    0 0 calc(14px * var(--mark-light, 0)) rgba(57, 255, 20, calc(var(--mark-light, 0) * 0.55));
+  transition: color 70ms linear, text-shadow 70ms linear;
+}
+
+section.zonyx-mastering-panel .zm-fader-scale span i {
+  display: inline-block;
+  width: 8px;
+  height: 1.5px;
+  background: rgb(
+    calc(255 - 198 * var(--mark-light, 0))
+    255
+    calc(255 - 235 * var(--mark-light, 0))
+  );
+  box-shadow: 0 0 calc(7px * var(--mark-light, 0)) rgba(57, 255, 20, var(--mark-light, 0));
+  transition: background 70ms linear, box-shadow 70ms linear;
+}
+
+section.zonyx-mastering-panel .zm-fader-scale span.is-zero {
+  font-weight: 800;
+}
+
+section.zonyx-mastering-panel .zm-fader-scale span.is-zero i {
+  width: 11px;
+  height: 2px;
+}
+
+section.zonyx-mastering-panel .zm-studio-knob {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+section.zonyx-mastering-panel .zm-studio-knob svg {
+  overflow: visible;
+}
+
+/* L'éclairage progressif gaussien des graduations est désormais unifié dans KnobTicks.tsx / knobStates.css */
+
+section.zonyx-mastering-panel .zm-studio-knob.is-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+section.zonyx-mastering-panel .zm-pan-top {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+section.zonyx-mastering-panel .zm-pan-labels {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+section.zonyx-mastering-panel .zm-center-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+}
+
+section.zonyx-mastering-panel .zm-center-stack > .zm-rack-column {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+section.zonyx-mastering-panel .zm-rack {
+  flex: 0 1 auto;
+  overflow: visible;
+}
+
+section.zonyx-mastering-panel .zm-add-wrap {
+  position: relative;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+section.zonyx-mastering-panel .zm-add-rect {
+  width: auto;
+  min-width: 190px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 20px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(61, 36, 102, 0.88), rgba(26, 12, 48, 0.94));
+  border: 1.5px solid rgba(57, 255, 20, 0.72);
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow:
+    0 0 10px rgba(57, 255, 20, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+section.zonyx-mastering-panel .zm-add-rect:hover,
+section.zonyx-mastering-panel .zm-add-rect[aria-expanded="true"] {
+  border-color: #39ff14;
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(61, 36, 102, 0.88), rgba(26, 12, 48, 0.94));
+  box-shadow:
+    0 0 8px rgba(57, 255, 20, 0.85),
+    0 0 18px rgba(57, 255, 20, 0.45);
+}
+
+section.zonyx-mastering-panel .zm-add-caret,
+section.zonyx-mastering-panel .zm-slot-caret {
+  font-size: 12px;
+  opacity: 0.78;
+}
+
+.zm-dropdown {
+  position: fixed;
+  z-index: 9999;
+  width: 232px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 4px 6px;
+  background: rgba(15, 9, 28, 0.98);
+  border: 1.5px solid rgba(57, 255, 20, 0.65);
+  border-radius: 12px;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(179, 77, 255, 0.42),
+    0 0 10px rgba(57, 255, 20, 0.22);
+}
+
+.zm-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.zm-dropdown-item:last-child {
+  border-bottom-color: transparent;
+}
+
+.zm-dropdown-item:hover,
+.zm-dropdown-item:focus-visible {
+  background: rgba(57, 255, 20, 0.14);
+  border-color: rgba(57, 255, 20, 0.55);
+  border-radius: 6px;
+  outline: none;
+}
+
+section.zonyx-mastering-panel .zm-scope-box {
+  position: relative;
+  flex: 1 1 140px;
+  min-height: 118px;
+  border-radius: 12px;
+  background: #000000;
+  border: 1.5px solid rgba(57, 255, 20, 0.55);
+  box-shadow:
+    inset 0 2px 14px rgba(0, 0, 0, 0.98),
+    0 0 14px rgba(57, 255, 20, 0.32),
+    0 0 28px rgba(179, 77, 255, 0.35);
+  overflow: hidden;
+}
+
+section.zonyx-mastering-panel .zm-seekbar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 12px 6px;
+  background: rgba(10, 6, 20, 0.85);
+  border: 1px solid rgba(var(--violet-rgb), 0.42);
+  border-radius: 9px;
+}
+
+section.zonyx-mastering-panel .zm-seek-meta {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+section.zonyx-mastering-panel .zm-seek-time {
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+section.zonyx-mastering-panel .zm-seek-time.is-end {
+  text-align: right;
+}
+
+section.zonyx-mastering-panel .zm-seek-time.is-cur {
+  color: #39ff14;
+  text-shadow: 0 0 6px rgba(57, 255, 20, 0.55);
+}
+
+section.zonyx-mastering-panel .zm-seek-play {
+  flex: none;
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1;
+  color: #ffffff;
+  background: rgba(var(--violet-rgb), 0.25);
+  border: 1px solid rgba(var(--violet-rgb), 0.65);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+}
+
+section.zonyx-mastering-panel .zm-seek-play:hover:not(:disabled) {
+  color: #39ff14;
+  border-color: #39ff14;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.65);
+}
+
+section.zonyx-mastering-panel .zm-seek-play:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+section.zonyx-mastering-panel .zm-seek-track-wrap {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  display: flex;
+  align-items: center;
+}
+
+section.zonyx-mastering-panel .zm-seek-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(179, 77, 255, 0.24);
+  overflow: visible;
+  pointer-events: none;
+}
+
+section.zonyx-mastering-panel .zm-seek-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b34dff 0%, #39ff14 100%);
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.7);
+}
+
+section.zonyx-mastering-panel .zm-seek-cue-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: #f1fa8c;
+  box-shadow: 0 0 5px rgba(241, 250, 140, 0.9);
+  pointer-events: none;
+  z-index: 3;
+}
+
+section.zonyx-mastering-panel .zm-seek-input {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent !important;
+  cursor: pointer;
+}
+
+section.zonyx-mastering-panel .zm-seek-input::-webkit-slider-runnable-track {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+#root#root#root section.zonyx-mastering-panel input[type="range"].zm-seek-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px !important;
+  height: 13px !important;
+  border-radius: 50% !important;
+  background: #39ff14 !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.9) !important;
+  cursor: pointer;
+}
+
+section.zonyx-mastering-panel .zm-scope-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+section.zonyx-mastering-panel .zm-scope-title {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1);
+  transform-origin: center center;
+  max-width: calc(100% - 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-family: 'Bahnschrift', 'Segoe UI Variable Display', 'Trebuchet MS', sans-serif;
+}
+
+section.zonyx-mastering-panel .zm-scope-title-main {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-shadow:
+    0 0 calc(6px + var(--zm-pulse, 0) * 14px) rgba(57, 255, 20, calc(0.35 + var(--zm-pulse, 0) * 0.65)),
+    0 0 calc(14px + var(--zm-pulse, 0) * 24px) rgba(179, 77, 255, calc(0.75 + var(--zm-pulse, 0) * 0.25)),
+    0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+section.zonyx-mastering-panel .zm-scope-title-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.15;
+  color: rgba(236, 246, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-shadow:
+    0 0 calc(6px + var(--zm-pulse, 0) * 10px) rgba(179, 77, 255, calc(0.6 + var(--zm-pulse, 0) * 0.35));
+}
+
+section.zonyx-mastering-panel .zm-slot-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--violet-rgb), 0.22);
+  border: 1px solid rgba(var(--violet-rgb), 0.45);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+section.zonyx-mastering-panel .zm-slot-edit-btn:hover {
+  color: #39ff14;
+  border-color: #39ff14;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.5);
+}
+
+section.zonyx-mastering-panel .zm-menu-remove {
+  color: #ff6b6b !important;
+  border-top: 1px solid rgba(255, 107, 107, 0.35);
+  margin-top: 2px;
+  padding-top: 6px;
+}
+
+section.zonyx-mastering-panel .zm-meter {
+  position: relative;
+}
+
+section.zonyx-mastering-panel .zm-peak-hold {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: calc(var(--zm-hold, 0) * 100%);
+  height: 3px;
+  border-radius: 1.5px;
+  background: #ff2e2e;
+  box-shadow: 0 0 6px #ff2e2e, 0 0 12px rgba(255, 46, 46, 0.85);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(50%);
+}
+
+section.zonyx-mastering-panel .zm-peak-hold[data-hot="1"] {
+  background: #ff1a1a;
+  box-shadow: 0 0 8px #ff1a1a, 0 0 16px rgba(255, 26, 26, 0.95);
+}
+
+/* Centered transport buttons flanking Play: gear (left) & pause (right) */
+section.zonyx-mastering-panel .zm-seek-controls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#root#root#root section.zonyx-mastering-panel button.zm-seek-side {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  background: rgba(179, 77, 255, 0.16) !important;
+  border: 1px solid rgba(179, 77, 255, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+#root#root#root section.zonyx-mastering-panel button.zm-seek-side:not(:disabled):hover,
+#root#root#root section.zonyx-mastering-panel button.zm-seek-side.is-open {
+  border-color: #39ff14 !important;
+  color: #39ff14 !important;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.55) !important;
+}
+
+#root#root#root section.zonyx-mastering-panel button.zm-seek-side:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.zm-prefs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 5, 16, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.zm-prefs-dialog {
+  width: min(370px, 100%);
+  border-radius: 14px;
+  background: #161022;
+  border: 1.5px solid #39ff14;
+  box-shadow:
+    inset 0 0 0 1px rgba(57, 255, 20, 0.28),
+    0 0 12px 2px rgba(57, 255, 20, 0.65),
+    0 0 28px 4px rgba(57, 255, 20, 0.38),
+    0 20px 50px rgba(0, 0, 0, 0.85);
+  color: #f3ecff;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.zm-prefs-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 46px;
+  border-bottom: 1px solid rgba(179, 77, 255, 0.32);
+  background: rgba(179, 77, 255, 0.08);
+}
+
+.zm-prefs-head h4 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-align: center;
+  -webkit-text-stroke: 0.4px rgba(10, 6, 18, 0.9);
+  paint-order: stroke fill;
+  text-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.95),
+    0 -1px 1px rgba(0, 0, 0, 0.85),
+    1px 0 1px rgba(0, 0, 0, 0.85),
+    -1px 0 1px rgba(0, 0, 0, 0.85),
+    0 0 8px rgba(57, 255, 20, 0.85),
+    0 0 16px rgba(57, 255, 20, 0.45);
+}
+
+.zm-prefs-dialog button.zm-prefs-close {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+  border: 0 !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer;
+}
+
+.zm-prefs-dialog button.zm-prefs-close:hover {
+  color: #39ff14 !important;
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.85);
+}
+
+.zm-prefs-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.zm-prefs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.zm-prefs-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(235, 224, 252, 0.88);
+}
+
+.zm-prefs-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border-radius: 9px;
+  background: #0b0711;
+  border: 1px solid rgba(179, 77, 255, 0.38);
+}
+
+#root#root#root .zm-prefs-dialog button.zm-prefs-seg-btn {
+  padding: 6px 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: rgba(235, 224, 252, 0.72) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+#root#root#root .zm-prefs-dialog button.zm-prefs-seg-btn:hover {
+  color: #ffffff !important;
+  border-color: rgba(57, 255, 20, 0.55) !important;
+}
+
+#root#root#root .zm-prefs-dialog button.zm-prefs-seg-btn.is-active {
+  background: rgba(179, 77, 255, 0.28) !important;
+  border-color: #39ff14 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.35) !important;
+}
+
+.zm-prefs-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#root#root#root .zm-prefs-dialog label.zm-prefs-check,
+#root#root#root .zm-prefs-dialog label.zm-prefs-check:hover,
+#root#root#root .zm-prefs-dialog label.zm-prefs-check:focus-within {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #f3ecff;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: none !important;
+  outline: none !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+#root#root#root .zm-prefs-dialog label.zm-prefs-check:hover {
+  color: #ffffff;
+}
+
+#root#root#root .zm-prefs-dialog label.zm-prefs-check.is-disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+#root#root#root .zm-prefs-dialog label.zm-prefs-check input[type="checkbox"],
+#root#root#root .zm-prefs-dialog label.zm-prefs-check input[type="checkbox"]:hover,
+#root#root#root .zm-prefs-dialog label.zm-prefs-check input[type="checkbox"]:focus,
+#root#root#root .zm-prefs-dialog label.zm-prefs-check input[type="checkbox"]:focus-visible {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #39ff14;
+  cursor: pointer;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.zm-prefs-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid rgba(179, 77, 255, 0.25);
+}
+
+.zm-prefs-dialog button.zm-footer-btn,
+.zm-prefs-dialog button.zm-prefs-done {
+  min-width: 104px;
+  height: 34px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.zm-prefs-dialog button.zm-footer-btn {
+  background: #140f24 !important;
+  border: 1px solid rgba(179, 77, 255, 0.5) !important;
+  color: #dfd2ff !important;
+}
+
+.zm-prefs-dialog button.zm-footer-btn:hover:not(:disabled) {
+  border-color: #b34dff !important;
+  background: rgba(179, 77, 255, 0.2) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 10px rgba(179, 77, 255, 0.45) !important;
+}
+
+.zm-prefs-dialog button.zm-prefs-done {
+  background: #140f24 !important;
+  border: 1px solid rgba(179, 77, 255, 0.5) !important;
+  color: #dfd2ff !important;
+  box-shadow: none !important;
+}
+
+.zm-prefs-dialog button.zm-prefs-done:hover:not(:disabled) {
+  background: rgba(57, 255, 20, 0.22) !important;
+  border-color: #39ff14 !important;
+  color: #39ff14 !important;
+  box-shadow: 0 0 14px rgba(57, 255, 20, 0.65) !important;
+}
+
+.zm-prefs-dialog button.zm-footer-btn:disabled,
+.zm-prefs-dialog button.zm-prefs-done:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+
+/* ==========================================================================
+   PHASE 2 — NATIVE OZONE MODULES (Z-MAXIMIZER / Z-BASS CONTROL / Z-UNLIMITER)
+   ========================================================================== */
+
+section.zonyx-mastering-panel .zm-oz-mod {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  overflow: hidden;
+  color: #ffffff;
+}
+
+section.zonyx-mastering-panel .zm-oz-card,
+section.zonyx-mastering-panel .zm-oz-subcard {
+  background: linear-gradient(180deg, rgba(24, 16, 46, 0.92) 0%, rgba(11, 7, 24, 0.96) 100%);
+  border: 1px solid rgba(179, 77, 255, 0.34);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Ozone Ring Dial */
+section.zonyx-mastering-panel .zm-oz-dial-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+section.zonyx-mastering-panel .zm-oz-dial-wrap.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+section.zonyx-mastering-panel .zm-oz-dial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  border-radius: 50%;
+}
+section.zonyx-mastering-panel .zm-oz-dial:focus-visible {
+  outline: 2px solid #39ff14;
+  outline-offset: 2px;
+}
+section.zonyx-mastering-panel .zm-oz-dial-val {
+  position: absolute;
+  font-family: "Consolas", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  pointer-events: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+section.zonyx-mastering-panel .zm-oz-dial-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #d6c5ff;
+  letter-spacing: 0.3px;
+}
+
+/* Shared controls inside native modules */
+section.zonyx-mastering-panel .zm-oz-select {
+  height: 30px;
+  width: 100%;
+  border-radius: 7px;
+  border: 1px solid rgba(179, 77, 255, 0.5);
+  background: #0c081a;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 0 8px;
+}
+section.zonyx-mastering-panel .zm-oz-sub-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.35px;
+}
+section.zonyx-mastering-panel .zm-oz-inline-pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+section.zonyx-mastering-panel .zm-oz-mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #bfb2e3;
+}
+section.zonyx-mastering-panel .zm-oz-mini-field input {
+  width: 66px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(179, 77, 255, 0.45);
+  background: #0a0716;
+  color: #ffffff;
+  font-family: "Consolas", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+section.zonyx-mastering-panel .zm-oz-pill-toggle {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(179, 77, 255, 0.45);
+  background: #120d24;
+  color: #d6c8ff;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+section.zonyx-mastering-panel .zm-oz-pill-toggle.is-on {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.18);
+  color: #39ff14;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+}
+section.zonyx-mastering-panel .zm-oz-slider-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+section.zonyx-mastering-panel .zm-oz-slider-head,
+section.zonyx-mastering-panel .zm-oz-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #b7a8db;
+}
+section.zonyx-mastering-panel .zm-oz-slider-head b {
+  font-family: "Consolas", monospace;
+  color: #ffffff;
+}
+section.zonyx-mastering-panel .zm-oz-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #b34dff;
+  cursor: pointer;
+}
+
+/* Canvas container */
+section.zonyx-mastering-panel .zm-oz-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 150px;
+  background: #070412;
+  border: 1px solid rgba(179, 77, 255, 0.32);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+}
+section.zonyx-mastering-panel .zm-oz-canvas {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 1. Z-MAXIMIZER LAYOUT */
+section.zonyx-mastering-panel .zm-oz-max-top {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 10px;
+}
+section.zonyx-mastering-panel .zm-oz-max-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+section.zonyx-mastering-panel .zm-oz-gr-col {
+  width: 40px;
+  flex-shrink: 0;
+  border-left: 1px solid rgba(179, 77, 255, 0.25);
+  background: rgba(11, 7, 24, 0.9);
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+section.zonyx-mastering-panel .zm-oz-gr-track {
+  flex: 1;
+  width: 12px;
+  border-radius: 4px;
+  background: #140f26;
+  border: 1px solid rgba(179, 77, 255, 0.3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+section.zonyx-mastering-panel .zm-oz-gr-fill {
+  width: 100%;
+  background: linear-gradient(180deg, #39ff14 0%, #b34dff 100%);
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.6);
+  transition: height 0.08s ease;
+}
+section.zonyx-mastering-panel .zm-oz-gr-val {
+  font-family: "Consolas", monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #39ff14;
+}
+section.zonyx-mastering-panel .zm-oz-max-bottom {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 1.35fr;
+  gap: 8px;
+}
+section.zonyx-mastering-panel .zm-oz-max-bottom .zm-oz-subcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+section.zonyx-mastering-panel .zm-oz-softclip-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+section.zonyx-mastering-panel .zm-oz-hml {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+section.zonyx-mastering-panel .zm-oz-hml button {
+  width: 24px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(179, 77, 255, 0.36);
+  background: #120c24;
+  color: #cfc4f2;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+section.zonyx-mastering-panel .zm-oz-hml button.is-on {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.2);
+  color: #39ff14;
+}
+section.zonyx-mastering-panel .zm-oz-stereo-ind {
+  align-items: stretch !important;
+  justify-content: center !important;
+}
+
+/* 2. Z-BASS CONTROL LAYOUT */
+section.zonyx-mastering-panel .zm-oz-bass-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgba(15, 10, 30, 0.9);
+  border: 1px solid rgba(179, 77, 255, 0.3);
+  border-radius: 9px;
+}
+section.zonyx-mastering-panel .zm-oz-inline-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #d6c8ff;
+}
+section.zonyx-mastering-panel .zm-oz-inline-ctrl input[type="range"] {
+  width: 110px;
+  accent-color: #b34dff;
+}
+section.zonyx-mastering-panel .zm-oz-inline-ctrl b {
+  font-family: "Consolas", monospace;
+  color: #39ff14;
+  min-width: 48px;
+}
+section.zonyx-mastering-panel .zm-oz-bass-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 10px;
+}
+section.zonyx-mastering-panel .zm-oz-bass-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 10px;
+}
+section.zonyx-mastering-panel .zm-oz-bass-dial-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+section.zonyx-mastering-panel .zm-oz-bass-dial-box .zm-oz-slider-ends {
+  width: 100%;
+}
+section.zonyx-mastering-panel .zm-oz-bass-right {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+section.zonyx-mastering-panel .zm-oz-bass-bottom {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8px;
+}
+section.zonyx-mastering-panel .zm-oz-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+section.zonyx-mastering-panel .zm-oz-pwr-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: #100a22;
+  color: #9b8ec2;
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+section.zonyx-mastering-panel .zm-oz-pwr-dot.is-on {
+  border-color: #b34dff;
+  background: rgba(179, 77, 255, 0.28);
+  color: #39ff14;
+  box-shadow: 0 0 8px rgba(179, 77, 255, 0.6);
+}
+section.zonyx-mastering-panel .zm-oz-badge-green {
+  margin-left: auto;
+  font-family: "Consolas", monospace;
+  font-size: 10.5px;
+  color: #39ff14;
+}
+section.zonyx-mastering-panel .zm-oz-badge-violet {
+  margin-left: auto;
+  font-family: "Consolas", monospace;
+  font-size: 10.5px;
+  color: #c276ff;
+}
+section.zonyx-mastering-panel .zm-oz-bass-sec-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+section.zonyx-mastering-panel .zm-oz-bass-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 3. Z-UNLIMITER LAYOUT */
+section.zonyx-mastering-panel .zm-oz-unlimiter {
+  flex-direction: row !important;
+}
+section.zonyx-mastering-panel .zm-oz-unlim-left {
+  width: 205px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 10px;
+}
+section.zonyx-mastering-panel .zm-oz-unlim-gains {
+  width: 100%;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 6px;
+}
+section.zonyx-mastering-panel .zm-oz-boost-badge {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: rgba(14, 9, 28, 0.88);
+  border: 1px solid rgba(57, 255, 20, 0.6);
+  box-shadow: 0 0 14px rgba(57, 255, 20, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+section.zonyx-mastering-panel .zm-oz-boost-badge b {
+  font-family: "Consolas", monospace;
+  font-size: 16px;
+  color: #39ff14;
+}
+section.zonyx-mastering-panel .zm-oz-boost-badge span {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #d6c8ff;
+}
+
+
+/* ============================================================================
+   Z-MASTERING STUDIO (OZONE-12 LAYOUT + EMBEDDED AUDIO TOOLZ EFFECTS)
+============================================================================ */
+section.zonyx-mastering-panel.zm-studio-shell {
+  width: min(1420px, calc(100vw - 24px));
+  height: min(860px, calc(100vh - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  border: 2px solid #b34dff !important;
+  box-shadow:
+    0 0 0 1px rgba(57, 255, 20, 0.35),
+    0 0 26px rgba(57, 255, 20, 0.42),
+    0 0 58px rgba(57, 255, 20, 0.16),
+    inset 0 0 28px rgba(179, 77, 255, 0.16) !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+section.zonyx-mastering-panel.zm-studio-shell > main.zm-studio-main {
+  flex: 1;
+  min-height: 0;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.zm-studio-shell ::-webkit-scrollbar { width: 7px; height: 7px; }
+.zm-studio-shell ::-webkit-scrollbar-track { background: #090712; border-radius: 99px; }
+.zm-studio-shell ::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #922bec, #b34dff, #39ff14); border-radius: 99px; border: 1px solid #090712; }
+.zm-studio-shell ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+.zm-command-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, rgba(22, 16, 42, 0.98), rgba(11, 8, 24, 0.99));
+  border-bottom: 1px solid rgba(179, 77, 255, 0.34);
+  flex-shrink: 0;
+}
+.zm-cmd-transport {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 220px;
+  background: rgba(7, 5, 16, 0.88);
+  border: 1px solid rgba(179, 77, 255, 0.3);
+  border-radius: 9px;
+  padding: 4px 8px;
+}
+.zm-cmd-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(179, 77, 255, 0.42);
+  background: linear-gradient(180deg, #1d1438, #120d24);
+  color: #f3f0ff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.zm-cmd-btn.is-save {
+  border-color: rgba(57, 255, 20, 0.6);
+  background: linear-gradient(180deg, rgba(57, 255, 20, 0.22), rgba(57, 255, 20, 0.08));
+  color: #39ff14;
+}
+.zm-cmd-icon {
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border-radius: 7px;
+  border: 1px solid rgba(179, 77, 255, 0.42);
+  background: linear-gradient(180deg, #1b1334, #110c22);
+  color: #efe9ff;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.zm-cmd-scrub { flex: 1; min-width: 110px; display: flex; flex-direction: column; gap: 3px; }
+.zm-cmd-track-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10.5px; }
+.zm-cmd-track-name { color: #ded2ff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zm-cmd-time { font-family: "Consolas", monospace; color: #39ff14; flex-shrink: 0; }
+.zm-cmd-views { display: flex; background: #080613; border: 1px solid rgba(179, 77, 255, 0.38); border-radius: 8px; padding: 2px; gap: 2px; flex-shrink: 0; }
+.zm-view-tab { height: 26px; padding: 0 12px; border: none; border-radius: 6px; background: transparent; color: #9e94bf; font-size: 11px; font-weight: 700; cursor: pointer; }
+.zm-view-tab.is-active { background: linear-gradient(180deg, rgba(179, 77, 255, 0.34), rgba(179, 77, 255, 0.16)); color: #39ff14; box-shadow: inset 0 0 0 1px rgba(57, 255, 20, 0.42); }
+.zm-cmd-presets { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.zm-preset-select { height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid rgba(179, 77, 255, 0.42); background: #0b0818; color: #f4f0ff; font-size: 11.5px; font-weight: 700; max-width: 190px; }
+.zm-preset-select option, .zm-preset-select optgroup { background: #130e24; color: #f4f0ff; }
+
+.zm-studio-body { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.zm-studio-left { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.zm-chain-strip { height: 84px; padding: 8px 12px; background: linear-gradient(180deg, #0f0b1e 0%, #090614 100%); border-bottom: 1px solid rgba(179, 77, 255, 0.3); display: flex; align-items: center; gap: 7px; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; }
+.zm-flow-node { height: 42px; padding: 0 11px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; letter-spacing: 1.2px; flex-shrink: 0; }
+.zm-flow-node.is-in { background: rgba(179, 77, 255, 0.16); border: 1px solid rgba(179, 77, 255, 0.55); color: #c276ff; }
+.zm-flow-node.is-out { background: rgba(57, 255, 20, 0.14); border: 1px solid rgba(57, 255, 20, 0.55); color: #39ff14; }
+.zm-flow-arrow { color: rgba(57, 255, 20, 0.62); font-size: 14px; font-weight: 900; flex-shrink: 0; }
+.zm-chain-tile { width: 170px; height: 62px; flex-shrink: 0; border-radius: 9px; background: linear-gradient(180deg, #18122e 0%, #100c20 100%); border: 1px solid rgba(179, 77, 255, 0.36); padding: 6px 9px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+.zm-chain-tile.is-selected { border-color: #39ff14; background: linear-gradient(180deg, rgba(57, 255, 20, 0.16) 0%, rgba(179, 77, 255, 0.18) 100%); box-shadow: 0 0 16px rgba(57, 255, 20, 0.26); }
+.zm-chain-tile.is-bypassed { opacity: 0.48; }
+.zm-tile-head { display: flex; align-items: center; gap: 5px; }
+.zm-chain-tile.is-soloed { border-color: #b34dff; box-shadow: 0 0 16px rgba(179, 77, 255, 0.45), 0 0 0 1px rgba(57, 255, 20, 0.45); }
+.zm-tile-pwr, .zm-tile-solo, .zm-tile-del { width: 18px !important; min-width: 18px !important; height: 18px !important; padding: 0 !important; border: none !important; background: transparent !important; box-shadow: none !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer; flex-shrink: 0; }
+.zm-tile-pwr.is-on { color: #39ff14; }
+.zm-tile-solo { font-size: 9.5px; font-weight: 900; color: #9c8cc7; border-radius: 50% !important; transition: all 0.14s ease; }
+.zm-tile-solo:hover { color: #ffffff; box-shadow: 0 0 0 1.5px #b34dff, 0 0 8px rgba(179, 77, 255, 0.6) !important; }
+.zm-tile-solo.is-on { color: #090612; background: #39ff14 !important; box-shadow: 0 0 0 1.5px #ffffff, 0 0 10px rgba(57, 255, 20, 0.78) !important; }
+.zm-dropdown-group { padding: 6px 10px 3px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: #9c8cc7; border-top: 1px solid rgba(179, 77, 255, 0.18); }
+.zm-dropdown-group:first-child { border-top: none; }
+.zm-dropdown-item.is-disabled { opacity: 0.42; cursor: not-allowed; }
+
+/* ==========================================================================
+   FADER MASTER PLAT CENTRÉ + CURSEURS RONDS HORIZONTAUX AUDIO TOOLZ
+   ========================================================================== */
+
+#root#root#root#root#root section.zonyx-mastering-panel .zm-metal-fader .zm-fader-input,
+#root#root#root#root#root section.zonyx-mastering-panel .zm-metal-fader .zm-fader-input::-webkit-slider-runnable-track {
+  width: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px !important;
+  height: 16px !important;
+  margin-left: 0 !important;
+  border-radius: 3px !important;
+  background:
+    linear-gradient(
+      to bottom,
+      #3d2466 0%,
+      #1e182a 40%,
+      #120e1a 43%,
+      #27b812 46%,
+      #39ff14 50%,
+      #27b812 54%,
+      #120e1a 57%,
+      #1e182a 60%,
+      #100c18 100%
+    ) !important;
+  border: 1px solid #922bec !important;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  cursor: ns-resize;
+  transition: box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input:not(:disabled):is(:hover, :active, :focus, :focus-visible)::-webkit-slider-thumb {
+  border-color: #39ff14 !important;
+  box-shadow:
+    0 0 0 1.5px #ffffff,
+    0 0 12px rgba(57, 255, 20, 0.72),
+    0 2px 6px rgba(0, 0, 0, 0.85) !important;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-tile-mix {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(179, 77, 255, 0.28);
+  border-radius: 999px;
+  height: 4px;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-tile-mix::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50% !important;
+  background: #39ff14 !important;
+  border: 1.5px solid #0d081c !important;
+  box-shadow: 0 0 6px rgba(57, 255, 20, 0.55) !important;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-tile-mix:not(:disabled):is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px rgba(57, 255, 20, 0.55), 0 0 10px #39ff14 !important;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel .zm-oz-slider-row input[type="range"],
+#root#root#root#root#root section.zonyx-mastering-panel .zm-oz-inline-ctrl input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(179, 77, 255, 0.3);
+  cursor: pointer;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel .zm-oz-slider-row input[type="range"]::-webkit-slider-thumb,
+#root#root#root#root#root section.zonyx-mastering-panel .zm-oz-inline-ctrl input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 50% !important;
+  background: #b34dff !important;
+  border: 2px solid #0d081c !important;
+  box-shadow: 0 0 6px rgba(179, 77, 255, 0.55) !important;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel .zm-oz-slider-row input[type="range"]:not(:disabled):is(:hover, :active, :focus-visible)::-webkit-slider-thumb,
+#root#root#root#root#root section.zonyx-mastering-panel .zm-oz-inline-ctrl input[type="range"]:not(:disabled):is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(179, 77, 255, 0.55), 0 0 12px #b34dff !important;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel .zm-embedded-stage input[type="range"]::-webkit-slider-thumb {
+  border-radius: 50% !important;
+}
+
+#root#root#root#root#root section.zonyx-mastering-panel .zm-embedded-stage input[type="range"]:not(:disabled):is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(57, 255, 20, 0.5), 0 0 12px #39ff14 !important;
+}
+
+/* ==========================================================================
+   CENTRAGE GLOBAL DES TEXTES & POTARDS AUDIO TOOLZ DANS Z-MASTERING
+   ========================================================================== */
+
+section.zonyx-mastering-panel .zm-oz-dial-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+}
+
+section.zonyx-mastering-panel .zm-oz-dial-val {
+  position: static !important;
+  transform: none !important;
+  font-family: "Consolas", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  color: #39ff14;
+  text-align: center;
+  line-height: 1.1;
+}
+
+section.zonyx-mastering-panel .zm-oz-dial-lbl,
+section.zonyx-mastering-panel .zm-oz-sub-title,
+section.zonyx-mastering-panel .zm-sk-lbl,
+section.zonyx-mastering-panel .zm-readout,
+section.zonyx-mastering-panel .zm-lcd-cell,
+section.zonyx-mastering-panel .zm-lcd-cell span,
+section.zonyx-mastering-panel .zm-lcd-cell b,
+section.zonyx-mastering-panel .zm-tile-name {
+  text-align: center !important;
+}
+
+section.zonyx-mastering-panel .zm-oz-subcard,
+section.zonyx-mastering-panel .zm-oz-bass-dial-box,
+section.zonyx-mastering-panel .zm-oz-max-left,
+section.zonyx-mastering-panel .zm-oz-unlim-left {
+  align-items: center;
+  text-align: center;
+}
+
+section.zonyx-mastering-panel .zm-cmd-btn,
+section.zonyx-mastering-panel .zm-view-tab,
+section.zonyx-mastering-panel .zm-util-btn,
+section.zonyx-mastering-panel .zm-cta-primary,
+section.zonyx-mastering-panel .zm-cta-secondary,
+section.zonyx-mastering-panel .zm-oz-pill-toggle,
+section.zonyx-mastering-panel .zm-chain-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center !important;
+}
+
+section.zonyx-mastering-panel .zm-util-select,
+section.zonyx-mastering-panel .zm-preset-select,
+section.zonyx-mastering-panel .zm-oz-select {
+  text-align: center !important;
+  text-align-last: center !important;
+}
+
+/* Plafond (input number) parfaitement centré + suppression des flèches natives */
+section.zonyx-mastering-panel .zm-oz-mini-field {
+  align-items: center !important;
+  text-align: center !important;
+}
+section.zonyx-mastering-panel .zm-oz-mini-field span {
+  width: 100%;
+  text-align: center !important;
+}
+section.zonyx-mastering-panel .zm-oz-mini-field input,
+section.zonyx-mastering-panel .zm-embedded-stage input[type="number"] {
+  padding: 0 4px !important;
+  text-align: center !important;
+  -moz-appearance: textfield;
+}
+section.zonyx-mastering-panel .zm-oz-mini-field input::-webkit-inner-spin-button,
+section.zonyx-mastering-panel .zm-oz-mini-field input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Boutons Soft Clip H / M / L et boutons Power/Badges parfaitement visibles et centrés */
+#root#root#root section.zonyx-mastering-panel .zm-oz-hml button {
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 22px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  color: #e4d8ff !important;
+}
+#root#root#root section.zonyx-mastering-panel .zm-oz-hml button.is-on {
+  color: #39ff14 !important;
+  border-color: #39ff14 !important;
+  background: rgba(57, 255, 20, 0.2) !important;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.35) !important;
+}
+#root#root#root section.zonyx-mastering-panel .zm-oz-pwr-dot {
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+}
+section.zonyx-mastering-panel .zm-oz-gr-val,
+section.zonyx-mastering-panel .zm-oz-boost-badge,
+section.zonyx-mastering-panel .zm-oz-badge-green,
+section.zonyx-mastering-panel .zm-oz-badge-violet,
+section.zonyx-mastering-panel .zm-oz-inline-ctrl b,
+section.zonyx-mastering-panel .zm-embedded-stage button,
+section.zonyx-mastering-panel .zm-embedded-stage h3,
+section.zonyx-mastering-panel .zm-embedded-stage h4 {
+  text-align: center !important;
+  justify-content: center;
+}
+.zm-tile-name { flex: 1; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.zm-tile-foot { display: flex; align-items: center; gap: 5px; }
+.zm-tile-mix-label { font-size: 8.5px; font-weight: 800; color: #9e94be; }
+.zm-tile-mix { flex: 1; min-width: 0; height: 4px; accent-color: #39ff14; }
+.zm-tile-pct { font-family: "Consolas", monospace; font-size: 9.5px; color: #39ff14; min-width: 28px; text-align: right; }
+.zm-chain-add { height: 44px; padding: 0 14px; flex-shrink: 0; border-radius: 9px; background: rgba(15, 11, 28, 0.72); border: 1.5px dashed rgba(179, 77, 255, 0.52); color: #c5b8e8; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.zm-chain-add:hover { border-style: solid; border-color: #39ff14; color: #39ff14; }
+
+.zm-studio-viewport { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; background: #070510; overflow: hidden; }
+.zm-analyzer-pane { flex: 1; min-height: 0; padding: 12px; display: flex; }
+.zm-scope-box.zm-scope-full { flex: 1; height: 100%; min-height: 0; }
+.zm-hero-splash {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow: hidden;
+  background: #070510;
+}
+.zm-hero-backdrop {
+  position: absolute;
+  inset: -28px;
+  width: calc(100% + 56px);
+  height: calc(100% + 56px);
+  object-fit: cover;
+  object-position: center;
+  filter: blur(24px) saturate(1.18) brightness(0.58);
+  transform: scale(1.04);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.zm-hero-img {
+  position: relative;
+  z-index: 1;
+  max-width: min(1024px, 100%);
+  max-height: min(576px, 100%);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(179, 77, 255, 0.3);
+  pointer-events: none;
+}
+.zm-hero-vignette {
+  display: none;
+}
+.zm-hero-overlay { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; padding: 14px 24px 10px; max-width: 680px; }
+.zm-hero-title { margin: 0; font-size: 46px; font-weight: 900; letter-spacing: 5px; color: #39ff14; text-shadow: 0 0 24px rgba(57, 255, 20, 0.65); }
+.zm-hero-kicker { font-size: 15px; font-weight: 800; letter-spacing: 2.2px; color: #e2c6ff; text-shadow: 0 2px 12px rgba(6, 4, 14, 0.95), 0 0 14px rgba(179, 77, 255, 0.65); }
+.zm-hero-desc { margin: 2px 0 0; font-size: 15px; color: #f3edff; }
+
+.zm-embedded-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 6px; }
+.zm-embedded-slot { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.zm-embedded-stage .zm-embedded-slot > div,
+.zm-embedded-stage .zonyx-advanced-backdrop {
+  position: static !important; inset: auto !important; background: transparent !important; backdrop-filter: none !important;
+  padding: 0 !important; width: 100% !important; height: 100% !important; flex: 1 !important; display: flex !important;
+  align-items: stretch !important; justify-content: stretch !important; z-index: 1 !important;
+}
+.zm-embedded-stage section.zonyx-embedded-panel {
+  position: relative !important; width: 100% !important; height: 100% !important; min-width: 0 !important; min-height: 0 !important;
+  max-width: none !important; max-height: none !important; border: none !important; border-radius: 0 !important;
+  box-shadow: none !important; background: transparent !important; display: flex !important; flex-direction: column !important; overflow: hidden !important;
+}
+.zm-embedded-stage section.zonyx-embedded-panel > header { display: none !important; }
+.zm-embedded-stage section.zonyx-embedded-panel > footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 0 0 auto !important;
+  min-height: 44px !important;
+  padding: 4px 12px 6px !important;
+  background: transparent !important;
+  border-top: 1px solid rgba(179, 77, 255, 0.22) !important;
+}
+.zm-embedded-stage section.zonyx-embedded-panel > footer > :not(.zonyx-effect-status) { display: none !important; }
+.zm-embedded-stage section.zonyx-embedded-panel > main { flex: 1 !important; min-height: 0 !important; overflow-y: auto !important; padding: 12px 16px !important; display: flex !important; flex-direction: column !important; }
+
+.zm-studio-master { width: 282px; flex-shrink: 0; border-left: 1px solid rgba(179, 77, 255, 0.32) !important; background: linear-gradient(180deg, #130e24 0%, #090714 100%) !important; padding: 10px 11px !important; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.zm-master-title-row { display: flex; align-items: center; justify-content: center; padding-bottom: 6px; border-bottom: 1px solid rgba(57, 255, 20, 0.3); }
+.zm-master-title-row h3 { margin: 0 !important; padding: 0 !important; background: none !important; border: none !important; font-size: 11.5px !important; font-weight: 900 !important; letter-spacing: 1.5px !important; color: #39ff14 !important; }
+.zm-studio-lcd { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; padding: 6px 5px !important; }
+.zm-io-rack { display: flex; align-items: stretch; gap: 8px; flex: 1; min-height: 210px; background: #070510; border: 1px solid rgba(179, 77, 255, 0.3); border-radius: 10px; padding: 8px 8px 6px; }
+.zm-io-fader-col { width: 34px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.zm-io-sub-lbl { font-size: 9px; font-weight: 800; color: #9e94be; }
+.zm-metal-fader { flex: 1; width: 100%; height: 100% !important; min-height: 0 !important; padding: 0 !important; }
+.zm-metal-fader .zm-fader-track-wrap { height: 100% !important; width: 28px !important; }
+.zm-io-meters-group { flex: 1; display: grid; grid-template-columns: 1fr 28px 1fr; gap: 4px; position: relative; }
+.zm-io-zero-line { position: absolute; top: 19px; left: 0; right: 0; height: 1px; background: rgba(255, 59, 92, 0.78); z-index: 1; }
+.zm-io-pair { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 0; }
+.zm-io-col-tag { font-size: 9px; font-weight: 800; color: #b7a6e8; }
+.zm-io-col-tag.is-out { color: #39ff14; }
+.zm-io-bars { flex: 1; display: flex; gap: 4px; min-height: 0; }
+.zm-io-bars .zm-meter { width: 14px !important; height: 100% !important; min-height: 0 !important; }
+.zm-io-ruler { display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding-top: 14px; font-family: "Consolas", monospace; font-size: 9px; color: #8f85b0; background: #070510; position: relative; z-index: 4; }
+.zm-io-ruler span.is-zero { color: #ff4769; font-weight: 900; }
+.zm-studio-knobs {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
+  align-items: start;
+  gap: 4px;
+  background: rgba(8, 6, 18, 0.84);
+  border: 1px solid rgba(179, 77, 255, 0.28);
+  border-radius: 10px;
+  padding: 8px 6px 6px;
+}
+.zm-sk-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.zm-sk-item .zm-readout {
+  width: 100%;
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  line-height: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.zm-sk-lbl { font-size: 9.5px; font-weight: 800; color: #cfc4f2; }
+.zm-master-deck { margin-top: auto; display: flex; flex-direction: column; gap: 8px; background: rgba(8, 6, 18, 0.88); border: 1px solid rgba(179, 77, 255, 0.28); border-radius: 10px; padding: 9px; }
+.zm-master-util-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.zm-util-btn, .zm-util-select { height: 30px; border-radius: 7px; border: 1px solid rgba(179, 77, 255, 0.36); background: #140f28; color: #dcd0ff; font-size: 11px; font-weight: 700; cursor: pointer; padding: 0 8px; }
+.zm-util-btn.is-green { background: rgba(57, 255, 20, 0.16); border-color: #39ff14; color: #39ff14; }
+.zm-util-btn.is-amber { background: rgba(255, 176, 32, 0.18); border-color: #ffb020; color: #ffb020; }
+.zm-master-cta-row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 6px; }
+.zm-cta-secondary { height: 34px; border-radius: 8px; border: 1px solid rgba(179, 77, 255, 0.42); background: #16102b; color: #dfd4ff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.zm-cta-primary { height: 34px; border-radius: 8px; border: 1.5px solid #39ff14; background: linear-gradient(180deg, rgba(57, 255, 20, 0.24), rgba(57, 255, 20, 0.1)); color: #39ff14; font-size: 12px; font-weight: 800; cursor: pointer; }
+.zm-export-dialog { width: 430px !important; }
+.zm-export-body { display: flex; flex-direction: column; gap: 11px; padding: 12px 16px; }
+.zm-export-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 700; color: #d6c8ff; }
+.zm-export-field input, .zm-export-field select { height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(179, 77, 255, 0.45); background: #090614; color: #fff; font-size: 12px; }
+.zm-export-progress-track { width: 100%; height: 10px; background: #090614; border: 1px solid rgba(179, 77, 255, 0.45); border-radius: 99px; overflow: hidden; }
+.zm-export-progress-bar { height: 100%; background: linear-gradient(90deg, #922bec, #b34dff, #39ff14); transition: width 0.22s ease; }
+.zm-export-status { font-family: "Consolas", monospace; font-size: 11px; color: #39ff14; }
+.zm-studio-toast { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: #120d26; border: 1.5px solid #39ff14; color: #39ff14; padding: 8px 18px; border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 60; }
+
+/* ==========================================================================
+   COMPLÉMENT LOT 6.4 — BANDEAU COMPACT, MODULES AGRANDIS & MENU BURGER MODULE
+   ========================================================================== */
+
+section.zonyx-mastering-panel.zm-compact-chrome > main.zm-studio-main {
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-command-bar {
+  padding: 5px 9px;
+  gap: 6px;
+  min-height: 42px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-transport {
+  min-width: 160px;
+  gap: 5px;
+  padding: 3px 6px;
+  overflow: hidden;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-btn {
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-preset-select {
+  max-width: 158px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-view-tab {
+  padding: 0 9px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-brand-pill {
+  display: inline-flex;
+  align-items: baseline;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(179, 77, 255, 0.16), rgba(14, 10, 28, 0.92));
+  border: 1px solid rgba(179, 77, 255, 0.45);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  user-select: none;
+  white-space: nowrap;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-brand-z {
+  color: #39ff14;
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.7);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-brand-rest {
+  color: #e9d9ff;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-close {
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  margin-left: 2px;
+  border-radius: 7px;
+  border: 1px solid rgba(179, 77, 255, 0.42);
+  background: linear-gradient(180deg, #1b1334, #110c22);
+  color: #e6dcff;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-close:hover,
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-close:focus-visible {
+  color: #39ff14 !important;
+  border-color: #39ff14 !important;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.55);
+}
+
+/* Agrandissement des tuiles du rack et accueil du menu burger individuel */
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-strip {
+  height: 92px;
+  padding: 8px 14px;
+  gap: 9px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-tile {
+  width: 204px;
+  height: 72px;
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-tile-head {
+  gap: 5px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-tile-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-tile-burger {
+  width: 20px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(179, 77, 255, 0.35) !important;
+  border-radius: 5px !important;
+  background: rgba(16, 11, 32, 0.85) !important;
+  color: #d6c5ff !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-tile-burger:hover,
+section.zonyx-mastering-panel.zm-compact-chrome .zm-tile-burger.is-open {
+  color: #39ff14 !important;
+  border-color: #39ff14 !important;
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.5) !important;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-tile-burger.is-custom {
+  border-color: rgba(179, 77, 255, 0.82) !important;
+  color: #ffffff !important;
+}
+
+/* Agrandissement et meilleure respiration des modules embarqués */
+section.zonyx-mastering-panel.zm-compact-chrome .zm-embedded-stage {
+  padding: 10px 12px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-embedded-stage section.zonyx-embedded-panel > main {
+  padding: 16px 22px !important;
+  gap: 14px !important;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-embedded-stage .zm-native-mod {
+  padding: 14px 18px;
+  gap: 14px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-embedded-stage .z-dyn-knob,
+section.zonyx-mastering-panel.zm-compact-chrome .zm-embedded-stage .zm-knob {
+  transform: scale(1.06);
+  transform-origin: center;
+}
+
+/* Popover individuel du menu burger d'un module (ancré au document.body) */
+.zm-burger-popover {
+  position: fixed;
+  z-index: 120;
+  width: 264px;
+  background: linear-gradient(180deg, #17112b 0%, #0d091b 100%);
+  border: 1.5px solid rgba(179, 77, 255, 0.65);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 18px rgba(179, 77, 255, 0.22);
+  color: #f2ecff;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.zm-burger-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-bottom: 1px solid rgba(179, 77, 255, 0.28);
+  background: rgba(9, 6, 20, 0.75);
+}
+
+.zm-burger-title {
+  font-weight: 800;
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zm-burger-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.zm-burger-badge.is-neutral {
+  background: rgba(57, 255, 20, 0.14);
+  border: 1px solid rgba(57, 255, 20, 0.55);
+  color: #39ff14;
+}
+
+.zm-burger-badge.is-custom {
+  background: rgba(179, 77, 255, 0.22);
+  border: 1px solid rgba(179, 77, 255, 0.75);
+  color: #e4ccff;
+}
+
+.zm-burger-section {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zm-burger-cat {
+  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9e8fd0;
+}
+
+.zm-burger-item {
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(179, 77, 255, 0.25);
+  background: rgba(24, 17, 45, 0.75);
+  color: #f4efff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.zm-burger-item:hover {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.1);
+}
+
+.zm-burger-item.is-active {
+  border-color: rgba(57, 255, 20, 0.65);
+  background: rgba(57, 255, 20, 0.08);
+}
+
+.zm-burger-item-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.zm-burger-item-desc {
+  font-size: 10.5px;
+  color: #b7aad9;
+  line-height: 1.3;
+}
+
+.zm-burger-foot {
+  padding: 7px 11px;
+  border-top: 1px solid rgba(179, 77, 255, 0.22);
+  font-size: 10px;
+  color: #9284bd;
+  text-align: center;
+  background: rgba(8, 5, 18, 0.65);
+}
+
+/* ==========================================================================
+   COMPLÉMENT MAJEUR LOT 6.4 — BARRE COMPACTE, CASES +, NAVIGATEUR VISUEL,
+   LECTEUR AUDIO PERMANENT EN BAS (DÉGRADÉ VIOLET/VERT)
+   ========================================================================== */
+
+/* ==========================================================================
+   LOT 6.4 / 6.5 — ESTHÉTIQUE STUDIO PRO SOBRE, DRAG DIRECT OZONE 12 &
+   BIBLIOTHÈQUE DE PRESETS PAR MODULE (MENU BURGER)
+   ========================================================================== */
+
+section.zonyx-mastering-panel.zm-compact-chrome {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  border-radius: 0 !important;
+  border: 1px solid rgba(179, 77, 255, 0.28) !important;
+  background: #090713 !important;
+  box-shadow: none !important;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-command-bar {
+  background: #0d0a1a;
+  border-bottom: 1px solid rgba(179, 77, 255, 0.2);
+  padding: 5px 12px;
+  min-height: 42px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome h2.zm-brand-pill {
+  background: transparent;
+  border: none;
+  padding: 2px 6px 2px 2px;
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-btn,
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-icon,
+section.zonyx-mastering-panel.zm-compact-chrome .zm-preset-select,
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-close {
+  border-color: rgba(179, 77, 255, 0.24);
+  background: rgba(20, 15, 36, 0.9);
+  box-shadow: none;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-btn:hover,
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-icon:hover {
+  border-color: rgba(57, 255, 20, 0.65);
+  color: #ffffff;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-views {
+  border-color: rgba(179, 77, 255, 0.22);
+  background: #070510;
+}
+
+/* Chaîne horizontale épurée & manipulation directe fluide façon Ozone 12 */
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-strip {
+  height: 86px;
+  padding: 7px 14px;
+  gap: 8px;
+  background: #0b0817;
+  border-bottom: 1px solid rgba(179, 77, 255, 0.2);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-flow-node {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 9.5px;
+  letter-spacing: 1px;
+  border-color: rgba(179, 77, 255, 0.28);
+  background: rgba(179, 77, 255, 0.08);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-flow-node.is-out {
+  border-color: rgba(57, 255, 20, 0.32);
+  background: rgba(57, 255, 20, 0.07);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-flow-arrow {
+  color: rgba(179, 77, 255, 0.45);
+  font-size: 16px;
+  font-weight: 700;
+  user-select: none;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-tile {
+  width: 222px;
+  height: 68px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #161129 0%, #100c1f 100%);
+  border: 1px solid rgba(179, 77, 255, 0.26);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  position: relative;
+  z-index: 1;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-tile-head {
+  gap: 4px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-tile:hover {
+  border-color: rgba(179, 77, 255, 0.58);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-tile.is-selected {
+  border-color: rgba(57, 255, 20, 0.85);
+  background: linear-gradient(180deg, rgba(57, 255, 20, 0.1) 0%, rgba(22, 16, 42, 0.96) 100%);
+  box-shadow: 0 0 0 1px rgba(57, 255, 20, 0.22), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-tile.is-live-dragging {
+  cursor: grabbing;
+  z-index: 30;
+  transition: box-shadow 120ms ease, border-color 120ms ease;
+  border-color: #39ff14 !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 0 1.5px rgba(57, 255, 20, 0.65), 0 0 20px rgba(57, 255, 20, 0.24) !important;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-tile.is-drag-sibling {
+  opacity: 0.62;
+  filter: saturate(0.85);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-add.is-compact {
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px dashed rgba(179, 77, 255, 0.48);
+  background: rgba(179, 77, 255, 0.08);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-add.is-compact:hover {
+  border-style: solid;
+  border-color: #39ff14;
+  color: #39ff14;
+  background: rgba(57, 255, 20, 0.1);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-studio-master {
+  border-left: 1px solid rgba(179, 77, 255, 0.2) !important;
+  background: #0d0a19 !important;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-studio-viewport {
+  background: #080612;
+}
+
+/* Popover individuel de bibliothèque de presets LOT 6.5 */
+.zm-burger-popover {
+  width: 348px;
+  max-height: 440px;
+  display: flex;
+  flex-direction: column;
+  background: #110d22;
+  border: 1px solid rgba(179, 77, 255, 0.55);
+  border-radius: 10px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(57, 255, 20, 0.14);
+}
+
+.zm-burger-head-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.zm-burger-count {
+  font-size: 10px;
+  font-weight: 700;
+  color: #9385bc;
+  flex-shrink: 0;
+}
+
+.zm-burger-search-wrap {
+  padding: 8px 10px 6px;
+  border-bottom: 1px solid rgba(179, 77, 255, 0.16);
+}
+
+.zm-burger-search {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(179, 77, 255, 0.34);
+  background: #080612;
+  color: #f4efff;
+  font-size: 11.5px;
+  outline: none;
+}
+
+.zm-burger-search:focus {
+  border-color: #39ff14;
+}
+
+.zm-burger-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(179, 77, 255, 0.16);
+  background: rgba(8, 6, 18, 0.55);
+}
+
+.zm-burger-cat-pill {
+  padding: 3px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(179, 77, 255, 0.25);
+  background: rgba(24, 18, 44, 0.7);
+  color: #b7aad8;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.zm-burger-cat-pill:hover {
+  border-color: rgba(179, 77, 255, 0.65);
+  color: #ffffff;
+}
+
+.zm-burger-cat-pill.is-active {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.14);
+  color: #39ff14;
+}
+
+.zm-burger-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zm-burger-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zm-burger-check {
+  color: #39ff14;
+  font-weight: 900;
+}
+
+.zm-burger-item-cat {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #9e8fd0;
+  flex-shrink: 0;
+}
+
+.zm-burger-empty {
+  padding: 18px 10px;
+  text-align: center;
+  color: #9a8dc2;
+  font-size: 11.5px;
+}
+
+.zm-burger-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid rgba(179, 77, 255, 0.2);
+  background: rgba(8, 6, 18, 0.8);
+}
+
+.zm-burger-action-btn {
+  flex: 1;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(179, 77, 255, 0.35);
+  background: rgba(24, 17, 46, 0.9);
+  color: #e5dbff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zm-burger-action-btn:hover {
+  border-color: #39ff14;
+  color: #39ff14;
+}
+
+.zm-burger-action-btn.is-restore {
+  border-color: rgba(57, 255, 20, 0.45);
+  color: #39ff14;
+  background: rgba(57, 255, 20, 0.08);
+}
+
+/* Menu déroulant personnalisé de chaînes (centré, sélection verte Audio ToolZ, zéro bleu Windows) */
+.zm-chain-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.zm-chain-select-trigger {
+  height: 30px;
+  min-width: 176px;
+  max-width: 215px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(179, 77, 255, 0.34);
+  background: #0d091c;
+  color: #f3eeff;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.zm-chain-select-trigger:hover,
+.zm-chain-select-trigger.is-open {
+  border-color: #39ff14;
+  color: #39ff14;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.28);
+}
+
+.zm-chain-select-label {
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zm-chain-select-caret {
+  font-size: 10px;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.zm-chain-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 236px;
+  max-height: 360px;
+  overflow-y: auto;
+  z-index: 140;
+  padding: 6px;
+  border-radius: 10px;
+  background: #100c20;
+  border: 1px solid rgba(57, 255, 20, 0.55);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.86), 0 0 16px rgba(57, 255, 20, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zm-chain-select-group {
+  margin-top: 6px;
+  padding: 4px 8px 3px;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #b79ff2;
+  border-top: 1px solid rgba(179, 77, 255, 0.22);
+}
+
+.zm-chain-select-empty {
+  padding: 5px 8px;
+  text-align: center;
+  font-size: 10.5px;
+  color: #8477ab;
+  font-style: italic;
+}
+
+.zm-chain-select-opt-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zm-chain-select-opt {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #ede6ff;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.zm-chain-select-opt:hover,
+.zm-chain-select-opt:focus-visible {
+  background: rgba(57, 255, 20, 0.16);
+  border-color: rgba(57, 255, 20, 0.55);
+  color: #39ff14;
+  outline: none;
+}
+
+.zm-chain-select-opt.is-selected {
+  background: rgba(57, 255, 20, 0.22);
+  border-color: #39ff14;
+  color: #39ff14;
+}
+
+.zm-chain-select-del {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  border: 1px solid rgba(179, 77, 255, 0.28);
+  background: rgba(20, 14, 38, 0.85);
+  color: #b7a8df;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zm-chain-select-del:hover {
+  border-color: #ff4769;
+  color: #ff4769;
+}
+
+/* Boutons à droite du lecteur audio en bas : Lire en boucle + Enregistrer */
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-action-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(179, 77, 255, 0.36);
+  background: linear-gradient(180deg, #1b1334, #110c22);
+  color: #efe9ff;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-action-btn:hover {
+  border-color: #39ff14;
+  color: #39ff14;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-action-btn.is-loop.is-active {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.14);
+  color: #39ff14;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-action-btn.is-record-save {
+  border-color: rgba(179, 77, 255, 0.55);
+  background: linear-gradient(180deg, rgba(179, 77, 255, 0.22), rgba(17, 12, 34, 0.94));
+  color: #f4efff;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-action-btn.is-record-save:hover {
+  border-color: #39ff14;
+  background: rgba(57, 255, 20, 0.16);
+  color: #39ff14;
+}
+
+.zm-save-chain-dialog {
+  width: 380px !important;
+}
+
+/* ==========================================================================
+   PRÉÉCOUTE CONTINUE & CATÉGORIES DÉROULANTES (CHAÎNES + MODULES BURGER)
+   ========================================================================== */
+
+.zm-chain-select-menu {
+  width: 348px;
+  max-height: min(520px, calc(100vh - 110px));
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.zm-chain-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  background: rgba(9, 6, 20, 0.92);
+  border-bottom: 1px solid rgba(179, 77, 255, 0.28);
+}
+
+.zm-chain-menu-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #f3eeff;
+}
+
+.zm-chain-menu-close,
+.zm-burger-close {
+  width: 24px !important;
+  min-width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  border-radius: 6px;
+  border: 1px solid rgba(179, 77, 255, 0.35);
+  background: rgba(20, 14, 38, 0.9);
+  color: #e4dcff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.zm-chain-menu-close:hover,
+.zm-burger-close:hover {
+  border-color: #39ff14;
+  color: #39ff14;
+}
+
+.zm-burger-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.zm-chain-search-wrap {
+  padding: 8px 10px 6px;
+  border-bottom: 1px solid rgba(179, 77, 255, 0.18);
+  background: rgba(12, 9, 24, 0.92);
+}
+
+.zm-chain-search {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(179, 77, 255, 0.34);
+  background: #080612;
+  color: #f4efff;
+  font-size: 11.5px;
+  outline: none;
+}
+
+.zm-chain-search:focus {
+  border-color: #39ff14;
+}
+
+.zm-chain-menu-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 7px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.zm-chain-select-opt.is-clean-opt {
+  margin-bottom: 2px;
+  border: 1px solid rgba(179, 77, 255, 0.25);
+  background: rgba(22, 16, 42, 0.72);
+}
+
+.zm-chain-select-opt.is-rich {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 2px;
+  padding: 6px 9px;
+}
+
+.zm-chain-opt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zm-chain-opt-name {
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.zm-chain-opt-lufs {
+  font-family: "Consolas", monospace;
+  font-size: 10px;
+  color: #a99ad4;
+  flex-shrink: 0;
+}
+
+.zm-chain-select-opt.is-selected .zm-chain-opt-lufs,
+.zm-chain-select-opt:hover .zm-chain-opt-lufs {
+  color: #39ff14;
+}
+
+.zm-chain-opt-desc {
+  font-size: 10px;
+  font-weight: 500;
+  color: #aba0cc;
+  line-height: 1.28;
+}
+
+/* Accordéons déroulants partagés (chaînes Z-Mastering & menus burger modules) */
+.zm-acc-group {
+  flex-shrink: 0;
+  border: 1px solid rgba(179, 77, 255, 0.24);
+  border-radius: 8px;
+  background: rgba(14, 10, 28, 0.72);
+  overflow: hidden;
+}
+
+.zm-acc-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: none;
+  background: rgba(22, 16, 44, 0.85);
+  color: #e4d8ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.zm-acc-header:hover {
+  background: rgba(179, 77, 255, 0.18);
+  color: #ffffff;
+}
+
+.zm-acc-header.is-open {
+  background: rgba(57, 255, 20, 0.1);
+  color: #39ff14;
+  border-bottom: 1px solid rgba(57, 255, 20, 0.28);
+}
+
+.zm-acc-arrow {
+  width: 12px;
+  text-align: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.zm-acc-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zm-acc-count {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(179, 77, 255, 0.22);
+  color: #d6c5ff;
+  flex-shrink: 0;
+}
+
+.zm-acc-header.is-open .zm-acc-count {
+  background: rgba(57, 255, 20, 0.2);
+  color: #39ff14;
+}
+
+.zm-acc-body {
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-master-title-row {
+  gap: 8px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-io-rack {
+  min-height: 140px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-command-bar {
+  justify-content: space-between;
+  padding: 6px 12px;
+  gap: 10px;
+  min-height: 44px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome h2.zm-brand-pill {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-btn.is-open-file {
+  border-color: rgba(179, 77, 255, 0.65);
+  background: linear-gradient(180deg, rgba(179, 77, 255, 0.24), rgba(146, 43, 236, 0.12));
+  color: #f4ecff;
+  font-weight: 800;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-btn.is-open-file:hover {
+  border-color: #39ff14;
+  color: #39ff14;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.4);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-help-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-help-wrap button.zonyx-help-trigger {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  background: rgba(179, 77, 255, 0.16) !important;
+  border: 1.5px solid rgba(179, 77, 255, 0.72) !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-cmd-help-wrap button.zonyx-help-trigger:hover {
+  color: #39ff14 !important;
+  border-color: #39ff14 !important;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.65) !important;
+}
+
+/* Cases d'insertion + entre modules dans la chaîne horizontale */
+section.zonyx-mastering-panel.zm-compact-chrome .zm-insert-slot {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1.5px dashed rgba(179, 77, 255, 0.52);
+  background: rgba(18, 13, 34, 0.72);
+  color: #cbbaf5;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-insert-slot:hover,
+section.zonyx-mastering-panel.zm-compact-chrome .zm-insert-slot.is-open {
+  border-style: solid;
+  border-color: #39ff14;
+  color: #39ff14;
+  background: rgba(57, 255, 20, 0.12);
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.42);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-tile.is-drop-target {
+  border-color: #39ff14 !important;
+  box-shadow: -4px 0 0 0 #39ff14, 0 0 18px rgba(57, 255, 20, 0.45) !important;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-chain-add.is-primary-empty {
+  height: 48px;
+  padding: 0 18px;
+  font-size: 12.5px;
+  font-weight: 800;
+  border-color: rgba(179, 77, 255, 0.68);
+  background: linear-gradient(180deg, rgba(179, 77, 255, 0.16), rgba(14, 10, 28, 0.88));
+}
+
+/* Navigateur visuel des effets (grille compacte) */
+.zm-browser-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(5, 3, 12, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.zm-browser-dialog {
+  width: min(920px, calc(100vw - 36px));
+  max-height: calc(100vh - 56px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #16102c 0%, #0b0818 100%);
+  border: 1.5px solid #39ff14;
+  border-radius: 14px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85), 0 0 26px rgba(57, 255, 20, 0.22);
+  color: #f3eeff;
+  overflow: hidden;
+}
+
+.zm-browser-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(9, 6, 20, 0.85);
+  border-bottom: 1px solid rgba(179, 77, 255, 0.35);
+}
+
+.zm-browser-head-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.zm-browser-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #39ff14;
+}
+
+.zm-browser-pos-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(179, 77, 255, 0.18);
+  border: 1px solid rgba(179, 77, 255, 0.55);
+  color: #e4d4ff;
+}
+
+.zm-browser-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(179, 77, 255, 0.45);
+  background: #17112c;
+  color: #e6dcff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zm-browser-close:hover {
+  border-color: #39ff14;
+  color: #39ff14;
+}
+
+.zm-browser-body {
+  padding: 12px 16px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zm-browser-section-title {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #b79ff2;
+  padding-top: 2px;
+}
+
+.zm-browser-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(202px, 1fr));
+  gap: 9px;
+}
+
+.zm-browser-grid.is-native {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.zm-browser-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 11px;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid rgba(179, 77, 255, 0.36);
+  background: linear-gradient(180deg, rgba(28, 20, 52, 0.92), rgba(15, 11, 30, 0.95));
+  color: #f4efff;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.zm-browser-card:hover,
+.zm-browser-card:focus-visible {
+  border-color: #39ff14;
+  background: linear-gradient(180deg, rgba(57, 255, 20, 0.12), rgba(179, 77, 255, 0.14));
+  box-shadow: 0 0 16px rgba(57, 255, 20, 0.25);
+  transform: translateY(-1px);
+}
+
+.zm-browser-card-icon {
+  width: 38px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(8, 5, 18, 0.85);
+  border: 1px solid rgba(179, 77, 255, 0.4);
+  color: #c276ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zm-browser-card:hover .zm-browser-card-icon {
+  border-color: #39ff14;
+  color: #39ff14;
+}
+
+.zm-browser-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.zm-browser-card-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.zm-browser-card-desc {
+  font-size: 10.5px;
+  color: #b7aad9;
+  line-height: 1.3;
+}
+
+/* Lecteur audio permanent en bas sur toute la largeur */
+section.zonyx-mastering-panel.zm-compact-chrome .zm-bottom-player {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 14px;
+  min-height: 48px;
+  background: linear-gradient(180deg, rgba(16, 11, 32, 0.98), rgba(8, 6, 18, 0.99));
+  border-top: 1px solid rgba(179, 77, 255, 0.42);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.45);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-btn {
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border-radius: 8px;
+  border: 1px solid rgba(179, 77, 255, 0.45);
+  background: linear-gradient(180deg, #1d1438, #120d24);
+  color: #efe9ff;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-btn:not(:disabled):hover {
+  border-color: #39ff14;
+  color: #39ff14;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.4);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-btn.is-play {
+  width: 36px !important;
+  min-width: 36px !important;
+  border-color: rgba(179, 77, 255, 0.72);
+  background: linear-gradient(180deg, rgba(179, 77, 255, 0.28), rgba(146, 43, 236, 0.14));
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-btn.is-active {
+  border-color: #39ff14;
+  color: #39ff14;
+  background: rgba(57, 255, 20, 0.16);
+  box-shadow: 0 0 12px rgba(57, 255, 20, 0.45);
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-track-info {
+  max-width: 240px;
+  min-width: 110px;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-track-name {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #dfd3ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-timeline {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-time {
+  font-family: "Consolas", monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #39ff14;
+  min-width: 44px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-time.is-total {
+  color: #c5b4f0;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-seek {
+  flex: 1;
+  height: 18px;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-seek .zm-seek-rail {
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(179, 77, 255, 0.2);
+  border: 1px solid rgba(179, 77, 255, 0.35);
+  overflow: hidden;
+}
+
+section.zonyx-mastering-panel.zm-compact-chrome .zm-player-seek .zm-seek-fill {
+  background: linear-gradient(90deg, #922bec 0%, #b34dff 48%, #39ff14 100%) !important;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.55);
+}

@@ -5,11 +5,12 @@ import './aboutTransport.test.mjs';import './kickMagnet.test.mjs';
 import {beatPulse,loopSelection,robotBeatPulse} from './finalUiMath.mjs';
 test('beat pulse follows sample position and beat origin',()=>{assert.equal(beatPulse(0,120,48000),1);assert.ok(beatPulse(12000,120,48000)<1e-10);assert.equal(beatPulse(24000,120,48000),1);assert.equal(beatPulse(25000,120,48000,1000),1);assert.equal(beatPulse(-24000,120,48000),1);assert.equal(beatPulse(0,0,48000),0);});
 test('loop click retains current end or starts a pending new region',()=>{assert.deepEqual(loopSelection(30,80),{startSample:30,endSample:80});assert.deepEqual(loopSelection(90,80),{startSample:90,endSample:90});assert.deepEqual(loopSelection(80,80),{startSample:80,endSample:80});});
-test('stopped preview guard precedes audio replacement and fallback playback',()=>{const app=readFileSync('src/App.tsx','utf8'),start=app.indexOf('onStartPreview='),body=app.slice(start,start+2400),guard=body.indexOf('if(!audioEngine.isPlaying){setIsPreviewPlaying(false);return;}');assert.ok(start>=0&&guard>=0);assert.ok(guard<body.indexOf('audioEngine.replacePreviewAudio'));assert.ok(guard<body.indexOf('audioEngine.play('));});
+test('stopped preview guard precedes audio replacement and fallback playback',()=>{const app=readFileSync('src/App.tsx','utf8'),start=app.indexOf('onStartPreview='),body=app.slice(start,start+2400),guardMatch=body.match(/if\s*\(\s*!audioEngine\.isPlaying\s*\)\s*\{\s*setIsPreviewPlaying\(\s*false\s*\);\s*return;\s*\}/),guard=guardMatch?.index??-1;assert.ok(start>=0&&guard>=0);assert.ok(guard<body.indexOf('audioEngine.replacePreviewAudio'));assert.ok(guard<body.indexOf('audioEngine.play('));});
 test('About links are precisely allowed by the native opener',()=>{const info=readFileSync('src/components/InfoModal.tsx','utf8'),rust=readFileSync('src-tauri/src/main.rs','utf8');for(const url of ['https://github.com/x-R0b0T-x/Audio-ToolZ','https://www.paypal.com/ncp/payment/GAUJE54VM28T8']){assert.ok(info.includes(url));assert.ok(rust.includes('target != \"'+url+'\"'));}});
 test('changelog main heading has the exact requested caption and an explicit green override',()=>{
- const info=readFileSync('src/components/InfoModal.tsx','utf8'),css=readFileSync('src/components/headerParticles.css','utf8'),base=readFileSync('src/textReadability.css','utf8');
- assert.ok(info.includes('id="about-changelog-title" className="text-sm font-bold">Changements depuis la version 1.7</h3>'));
+ const info=readFileSync('src/components/InfoModal.tsx','utf8'),css=readFileSync('src/components/headerParticles.css','utf8'),base=readFileSync('src/textReadability.css','utf8'),about=readFileSync('src/i18n/about.ts','utf8');
+ assert.ok(info.includes('id="about-changelog-title" className="text-sm font-bold">{T.since}</h3>'));
+ assert.match(about,/since: 'Nouveautés de la version \d+\.\d+'/);
  assert.ok(css.includes('#root .zonyx-about-dialog #about-changelog-title{color:#39ff14!important}'));
  assert.ok(base.includes('font-weight:700!important'));
 });
@@ -51,31 +52,32 @@ test('boom pulses have a fast attack, gradual return and bounded scale on every 
  }
  for(const args of [[0,0,rate],[NaN,120,rate],[0,120,0],[0,Infinity,rate]])assert.equal(robotBeatPulse(...args),0);
 });
-test('About keeps two columns, the robot on the left, and reserves room for its pulse',()=>{
+test('About stacks centered robot and a row of three purple community buttons to maximize changelog room',()=>{
  const css=readFileSync('src/components/aboutLayout.css','utf8');
- assert.ok(css.includes('grid-template-columns:minmax(0,1.1fr) minmax(150px,1fr)'));
- assert.ok(!css.includes('@container'));assert.ok(!/grid-template-columns:minmax\(0,1fr\)[;}]/.test(css));
- assert.ok(css.includes('padding:var(--zonyx-room,24px) 12px var(--zonyx-room,24px) 40px'));
- assert.ok(css.includes('--zonyx-art-size:var(--zonyx-fit-size,150px)'));
+ const info=readFileSync('src/components/InfoModal.tsx','utf8');
+ assert.ok(info.indexOf('<AboutRobot') < info.indexOf('zonyx-about-actions'));
+ assert.ok(info.includes('<IconTelegram />') && info.includes('<IconGithub />') && info.includes('<IconPaypal />'));
+ assert.ok(css.includes('flex-direction:column'));
+ assert.ok(css.includes('flex-direction:row'));
+ assert.ok(css.includes('--zonyx-art-size:var(--zonyx-fit-size,112px)'));
  assert.ok(css.includes('transform-origin:var(--zonyx-ox,50%) var(--zonyx-oy,50%)'));
- assert.ok(css.includes('left:calc(50% + var(--zonyx-dx,0px))'));assert.ok(css.includes('top:calc(50% + var(--zonyx-dy,50%))')||css.includes('top:calc(50% + var(--zonyx-dy,0px))'));
- assert.ok(css.includes('.zonyx-about-robot{--zonyx-art-size'));assert.ok(css.includes('z-index:0'));assert.ok(css.includes('.zonyx-about-actions{position:relative;z-index:1'));
+ assert.ok(css.includes('left:calc(50% + var(--zonyx-dx,0px))'));
+ assert.ok(css.includes('top:calc(50% + var(--zonyx-dy,0px))'));
  assert.ok(css.includes('overflow-x:hidden;overflow-y:auto'));
 });
-test('robot is fitted to its visible drawing and to the block of three links',()=>{
+test('robot is fitted cleanly to its visible drawing inside the centered stage',()=>{
  const code=readFileSync('src/components/AboutRobot.tsx','utf8');
- assert.ok(code.includes('alphaBounds(ctx.getImageData'));assert.ok(code.includes('fitRobot(bounds,block,'));
- assert.ok(code.includes('last.getBoundingClientRect().bottom-first.getBoundingClientRect().top'));
- assert.ok(code.includes('.zonyx-about-actions'));assert.ok(code.includes('ResizeObserver'));assert.ok(code.includes('--zonyx-fit-size'));assert.ok(code.includes('--zonyx-room'));
+ assert.ok(code.includes('alphaBounds(ctx.getImageData'));assert.ok(code.includes('fitRobot(bounds,targetHeight,'));
+ assert.ok(code.includes('ResizeObserver'));assert.ok(code.includes('--zonyx-fit-size'));assert.ok(code.includes('--zonyx-room'));
  assert.ok(code.includes('<img src={src}'));
 });
-test('About link halos are thinner, sharper and faster',()=>{
+test('About community buttons stay neutral at rest with green contour hover halo',()=>{
  const css=readFileSync('src/components/aboutLayout.css','utf8');
- assert.ok(css.includes('animation:zonyx-about-ring 1.6s linear infinite'));
- const seconds=Number(css.match(/zonyx-about-ring ([0-9.]+)s linear/)?.[1]);assert.ok(seconds>0&&seconds<=2);
- assert.ok(css.includes('conic-gradient(from var(--zonyx-halo-angle)'));assert.ok(css.includes('mask-composite:exclude'));assert.ok(css.includes('inset:-2px;padding:2px'));
- assert.ok(!css.includes('zonyx-about-bright-halo'));assert.ok(!css.includes('drop-shadow(0 0 18px'));assert.ok(css.includes('drop-shadow(0 0 2px rgba(57,255,20,.75))'));
- assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));assert.ok(css.includes('.zonyx-about-actions>a::before{animation:none}'));
+ assert.ok(css.includes('background:#191320!important'));
+ assert.ok(css.includes('box-shadow:none'));
+ assert.ok(css.includes('border-color:#39ff14'));
+ assert.ok(css.includes('rgba(57,255,20,.92)'));
+ assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
 });
 test('Space transport is installed once with the global descriptions and only uses existing controls',()=>{
  const code=readFileSync('src/utils/finalUi.ts','utf8'),space=readFileSync('src/utils/spaceTransport.mjs','utf8');

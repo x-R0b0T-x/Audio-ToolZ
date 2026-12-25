@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
 import type {RefObject} from 'react';
+import {getLang} from '../i18n';
 import './effectStatus.css';
 export function EffectStatus({panelRef}:{panelRef:RefObject<HTMLElement|null>}){
  const [text,setText]=useState(''),[adjusting,setAdjusting]=useState(false);
@@ -10,7 +11,8 @@ export function EffectStatus({panelRef}:{panelRef:RefObject<HTMLElement|null>}){
   const pulse=()=>{pulsing=true;refreshActivity();if(timer!==null)clearTimeout(timer);timer=setTimeout(()=>{pulsing=false;refreshActivity();},220);};
   const read=()=>{
    frame=0;refreshActivity();if(!held&&!pulsing)return;
-   const point=active?.closest('[data-eq-band]');if(point){setText(point.getAttribute('aria-label')??'Réglage');return;}
+   const def=getLang()==='en'?'Setting':'Réglage';
+   const point=active?.closest('[data-eq-band]');if(point){setText(point.getAttribute('aria-label')??def);return;}
    const existing=panel.querySelector('.zonyx-rv-info output');
    if(existing?.textContent&&!active?.closest('.zonyx-parameter,.zonyx-gain,.zonyx-knob,input,select,[role="slider"]')){setText(existing.textContent);return;}
    if(!active||!panel.contains(active))return;
@@ -19,14 +21,14 @@ export function EffectStatus({panelRef}:{panelRef:RefObject<HTMLElement|null>}){
    if(!control)return;
    const group=control.closest('.zonyx-parameter,.zonyx-gain,.zonyx-knob,label,[role="group"]');
    let displayGroup=group??control.parentElement;while(displayGroup&&displayGroup!==panel&&!displayGroup.querySelector('output'))displayGroup=displayGroup.parentElement;
-   const label=control.getAttribute('aria-label')??group?.querySelector('span')?.textContent??'Réglage';
+   const label=control.getAttribute('aria-label')??group?.querySelector('span')?.textContent??def;
    const value=control.getAttribute('aria-valuetext')??(control instanceof HTMLSelectElement?control.selectedOptions[0]?.textContent:displayGroup?.querySelector('output')?.textContent??(control instanceof HTMLInputElement?control.value:control.getAttribute('aria-valuenow')));
    if(value)setText(`${label} : ${value}`);
   };
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(read);};
   const track=(event:Event)=>{
    const target=event.target;if(!(target instanceof Element)||!target.closest('main')||target.closest('footer,header'))return;
-   const group=target.closest('.zonyx-parameter,.zonyx-gain,.zonyx-knob,label');
+   const group=target.closest('.zonyx-parameter,.zonyx-gain,.zonyx-knob,.zonyx-st-band-col,label');
    const control=target.closest('input,select,[role="slider"],[data-eq-band]')??group?.querySelector('input,select,[role="slider"]')??(event.type==='wheel'&&target.closest('.zonyx-graph.detailed')?panel.querySelector('[data-eq-band]:focus'):null);
    if(control&&!control.closest('[inert],fieldset:disabled')&&!control.matches(':disabled,[aria-disabled="true"]')&&event instanceof PointerEvent&&event.type==='pointerdown'&&event.button===0){held=true;refreshActivity();}
    const moving=event.type==='pointermove'&&event instanceof PointerEvent&&event.buttons!==0;

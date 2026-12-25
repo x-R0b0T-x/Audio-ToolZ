@@ -27,6 +27,7 @@ struct RecentFile {
 struct DesktopAudioFile {
     token: String,
     name: String,
+    path: String,
     data: Vec<u8>,
 }
 
@@ -119,14 +120,24 @@ fn build_payload(state: &AppState, file_path: &Path) -> Result<DesktopAudioFile,
             pending.remove(&first_key);
         }
     }
+    let path_str = file_path.to_string_lossy().to_string();
     pending.insert(
         token.clone(),
         PendingEntry {
-            path: file_path.to_string_lossy().to_string(),
+            path: path_str.clone(),
             created: now,
         },
     );
-    Ok(DesktopAudioFile { token, name, data })
+    Ok(DesktopAudioFile { token, name, path: path_str, data })
+}
+
+#[tauri::command]
+fn save_audio_file(path: String, data: Vec<u8>) -> Result<(), String> {
+    let trimmed = path.trim();
+    if trimmed.is_empty() {
+        return Err("Chemin de fichier vide.".to_string());
+    }
+    fs::write(trimmed, &data).map_err(|e| format!("Impossible d'enregistrer le fichier ({e})."))
 }
 
 #[tauri::command]
@@ -182,14 +193,28 @@ async fn pick_audio_files(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<Vec<DesktopAudioFile>, String> {
+    let last_dir = {
+        let _guard = state.recent_lock.lock().unwrap();
+        read_recent_list(&state.recent_store_path)
+            .into_iter()
+            .find_map(|item| {
+                let p = Path::new(&item.path).parent()?.to_path_buf();
+                if p.is_dir() { Some(p) } else { None }
+            })
+    };
+
     let (tx, rx) = std::sync::mpsc::channel();
-    app.dialog()
+    let mut dialog = app
+        .dialog()
         .file()
         .set_title("Ouvrir un fichier audio")
-        .add_filter("Audio et video", &["wav", "mp3", "flac", "ogg", "oga", "opus", "m4a", "mp4", "aac", "aif", "aiff", "caf", "mka", "mkv", "webm"])
-        .pick_files(move |paths| {
-            let _ = tx.send(paths);
-        });
+        .add_filter("Audio et video", &["wav", "mp3", "flac", "ogg", "oga", "opus", "m4a", "mp4", "aac", "aif", "aiff", "caf", "mka", "mkv", "webm"]);
+    if let Some(dir) = last_dir {
+        dialog = dialog.set_directory(dir);
+    }
+    dialog.pick_files(move |paths| {
+        let _ = tx.send(paths);
+    });
 
     let picked = rx.recv().map_err(|_| "Sélection annulée.".to_string())?;
     let Some(paths) = picked else {
@@ -219,6 +244,84 @@ fn open_community_url(app: tauri::AppHandle, url: String) -> Result<(), String> 
 #[tauri::command]
 fn set_close_guard(state: State<AppState>, active: bool) {
     state.close_guard.store(active, Ordering::SeqCst);
+}
+
+#[cfg(target_os = "windows")]
+extern "system" {
+    fn Beep(dwFreq: u32, dwDuration: u32) -> i32;
+}
+
+#[tauri::command]
+async fn system_beep(freq: u32, duration_ms: u32) {
+    let f = freq.clamp(120, 8000);
+    let d = duration_ms.clamp(30, 1500);
+    #[cfg(target_os = "windows")]
+    {
+        let _ = tauri::async_runtime::spawn_blocking(move || unsafe {
+            Beep(f, d);
+        })
+        .await;
+    }
+}
+
+#[tauri::command]
+async fn synthesize_zonyx_voice(text: String, lang: String) -> Result<tauri::ipc::Response, String> {
+    let clean = text
+        .replace("ZØNYX", "Zonix")
+        .replace("zønyx", "Zonix")
+        .replace('Ø', "O")
+        .replace('ø', "o")
+        .trim()
+        .to_string();
+    if clean.is_empty() {
+        return Err("Texte vide".into());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let prefix = if lang.to_lowercase().starts_with("en") { "en" } else { "fr" };
+        let wav = tauri::async_runtime::spawn_blocking(move || -> Result<Vec<u8>, String> {
+            let tmp = std::env::temp_dir().join(format!("zonyx_tts_{}.wav", Uuid::new_v4()));
+            let tmp_str = tmp.to_string_lossy().to_string();
+            let script = r#"
+Add-Type -AssemblyName System.Speech
+$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$pref = $env:ZONYX_TTS_LANG
+$voices = $s.GetInstalledVoices() | Where-Object { $_.Enabled }
+$v = $voices | Where-Object { $_.VoiceInfo.Culture.Name.ToLower().StartsWith($pref) -and $_.VoiceInfo.Gender -eq 'Male' } | Select-Object -First 1
+if (-not $v) { $v = $voices | Where-Object { $_.VoiceInfo.Culture.Name.ToLower().StartsWith($pref) } | Select-Object -First 1 }
+if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }
+$s.Rate = 1
+$s.Volume = 100
+$s.SetOutputToWaveFile($env:ZONYX_TTS_OUT)
+$s.Speak($env:ZONYX_TTS_TEXT)
+$s.Dispose()
+"#;
+            let status = std::process::Command::new("powershell.exe")
+                .creation_flags(CREATE_NO_WINDOW)
+                .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script])
+                .env("ZONYX_TTS_TEXT", &clean)
+                .env("ZONYX_TTS_LANG", prefix)
+                .env("ZONYX_TTS_OUT", &tmp_str)
+                .status()
+                .map_err(|e| format!("TTS launch failed: {e}"))?;
+            let bytes = fs::read(&tmp).map_err(|e| format!("TTS read failed: {e}"));
+            let _ = fs::remove_file(&tmp);
+            if !status.success() {
+                return Err("TTS process failed".into());
+            }
+            bytes
+        })
+        .await
+        .map_err(|e| e.to_string())??;
+        return Ok(tauri::ipc::Response::new(wav));
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (clean, lang);
+        Err("Native TTS is Windows-only".into())
+    }
 }
 
 #[tauri::command]
@@ -256,15 +359,45 @@ fn main() {
             confirm_opened,
             open_recent,
             pick_audio_files,
+            save_audio_file,
             audio_fallback::decode_audio_fallback,
             configuration_scan::scan_configuration_section,
             open_community_url,
             set_close_guard,
-            quit_app
+            system_beep,
+            synthesize_zonyx_voice,
+            quit_app,
+            cd_ripper::cd_list_drives,
+            cd_ripper::cd_read_toc,
+            cd_ripper::cd_rip_sector_range,
+            cd_ripper::cd_eject_drive,
+            cd_ripper::cd_pick_output_dir,
+            cd_ripper::cd_write_file,
+            cd_ripper::cd_read_file_bytes,
+            tags::ztag_pick_files,
+            tags::ztag_pick_folder,
+            tags::ztag_read_file,
+            tags::ztag_scan_folder,
+            tags::ztag_write_batch,
+            tags::ztag_cancel_batch,
+            tags::ztag_restore_backup,
+            tags::ztag_list_backups,
+            tags::ztag_list_pending_recovery,
+            tags::ztag_dismiss_recovery,
+            splitter::zsplitter_pick_cue,
+            splitter::zsplitter_pick_audio,
+            splitter::zsplitter_pick_output_dir,
+            splitter::zsplitter_probe_audio,
+            splitter::zsplitter_read_cue_and_probe,
+            splitter::zsplitter_execute,
+            splitter::zsplitter_cancel
         ])
         .run(tauri::generate_context!())
         .expect("Erreur au démarrage d'Audio ToolZ");
 }
 
 mod audio_fallback;
+mod cd_ripper;
 mod configuration_scan;
+mod splitter;
+mod tags;

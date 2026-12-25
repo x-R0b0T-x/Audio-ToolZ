@@ -1,8 +1,8 @@
 export type DelayMode = 'mono' | 'stereo' | 'ping-pong' | 'off';
 export const DELAY_DIVISIONS = [32,16,8,4,2,1].flatMap(denominator => [
- {label:`1/${denominator} triolet`,beats:4/denominator*2/3},
- {label:`1/${denominator} droite`,beats:4/denominator},
- {label:`1/${denominator} pointée`,beats:4/denominator*1.5},
+ {label:`1/${denominator} triolet`,labelEn:`1/${denominator} triplet`,beats:4/denominator*2/3},
+ {label:`1/${denominator} droite`,labelEn:`1/${denominator} straight`,beats:4/denominator},
+ {label:`1/${denominator} pointée`,labelEn:`1/${denominator} dotted`,beats:4/denominator*1.5},
 ]).sort((a,b)=>a.beats-b.beats);
 export const DEFAULT_DIVISION=DELAY_DIVISIONS.length-1;
 export const DELAY_REPEAT_DECAY=.85;

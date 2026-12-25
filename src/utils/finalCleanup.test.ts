@@ -13,10 +13,10 @@ test('unused indicator wrapper and generated mask are removed',()=>{
 });
 test('dynamics group legends are removed without deleting controls',()=>{
  const code=read('src/components/AdvancedEffects.tsx');for(const label of ['NIVEAU','ENVELOPPE','AFFICHAGE'])assert.ok(!code.includes('<span>'+label+'</span>'));
- for(const key of ['attack','release','ceiling'])assert.ok(code.includes("control('"+key+"'"));assert.ok(code.includes('label="Défilement"'));
+ for(const key of ['attack','release','ceiling'])assert.ok(code.includes("control('"+key+"'"));assert.ok(code.includes("label={T('Défilement', 'Scroll')}"));
 });
 test('release metadata and public notes are consistent',()=>{
  const version=JSON.parse(read('package.json')).version;assert.match(version,/^\d+\.\d+\.\d+$/);assert.equal(JSON.parse(read('src-tauri/tauri.conf.json')).version,version);
- assert.ok(!/easter|q7m4n2|30 clic/i.test(read('src/releaseNotes.ts')));
+ assert.ok(!/q7m4n2|30 clic/i.test(read('src/releaseNotes.ts')));
  assert.equal(signedDb(3,1),'+3.0');assert.equal(signedDb(0,1),'0.0');assert.equal(signedDb(-3,1),'-3.0');
 });

@@ -1,10 +1,14 @@
 import React from 'react';
+import { tx } from '../i18n/uiStrings';
 import type {VisualAnalyzerMode} from '../audio/types';
 import {audioEngine} from '../audio/engine';
+import {useI18n,getLang} from '../i18n';
 import './analyzerVisuals.css';
-export const analyzerModes:ReadonlyArray<readonly [VisualAnalyzerMode,string]>=[['oscilloscope','Oscilloscope'],['spectrum','Spectre'],['colored-waveform','Waveforme colorée'],['vectorscope','Vectorscope stéréo'],['spectrogram','Spectrogramme'],['vu-meter','Vumètre à aiguille']];
+export const analyzerModes:ReadonlyArray<readonly [VisualAnalyzerMode,string]>=[['colored-waveform','Waveforme colorée'],['oscilloscope','Oscilloscope'],['spectrum','Spectre'],['vectorscope','Vectorscope stéréo'],['spectrogram','Spectrogramme'],['vu-meter','Vumètre à aiguille']];
+export const analyzerModesEn:ReadonlyArray<readonly [VisualAnalyzerMode,string]>=[['colored-waveform','Colored waveform'],['oscilloscope','Oscilloscope'],['spectrum','Spectrum'],['vectorscope','Stereo vectorscope'],['spectrogram','Spectrogram'],['vu-meter','Analog VU meter']];
 export function AnalyzerSelect({mode,onChange}:{mode:VisualAnalyzerMode;onChange:(mode:VisualAnalyzerMode)=>void}){
-  return <select data-zonyx-control="visual-mode" aria-label="Visualisation audio" className="zonyx-analyzer-select" value={mode} onDoubleClick={()=>onChange('oscilloscope')} onChange={event=>{const selected=analyzerModes.find(([id])=>id===event.target.value);if(selected)onChange(selected[0]);}}>{analyzerModes.map(([id,label],index)=><option key={id} value={id}>{index+1}. {label}</option>)}</select>;
+  const {lang}=useI18n(),modes=analyzerModes.map(([id,fr],i)=>[id,tx(fr,analyzerModesEn[i][1],lang)] as const);
+  return <select data-zonyx-control="visual-mode" aria-label={tx("Visualisation audio", "Audio visualization", lang)} className="zonyx-analyzer-select" value={mode} onDoubleClick={()=>onChange('colored-waveform')} onChange={event=>{const selected=analyzerModes.find(([id])=>id===event.target.value);if(selected)onChange(selected[0]);}}>{modes.map(([id,label],index)=><option key={id} value={id}>{index+1}. {label}</option>)}</select>;
 }
 export function rmsDb(samples:Float32Array):number{
   if(!samples.length)return -60;
@@ -12,15 +16,17 @@ export function rmsDb(samples:Float32Array):number{
   return Math.max(-60,Math.min(0,20*Math.log10(Math.max(1e-6,Math.sqrt(sum/samples.length)))));
 }
 export function smoothNeedle(previous:number,target:number,elapsed:number):number{
-  const amount=1-Math.exp(-Math.max(0,Math.min(100,elapsed))/300);
+  const tau=target>previous?55:160;
+  const amount=1-Math.exp(-Math.max(0,Math.min(100,elapsed))/tau);
   return previous+(target-previous)*amount;
 }
-const STOPS:Array<[number,[number,number,number]]>=[[0,[10,60,34]],[.2,[22,163,74]],[.42,[69,248,130]],[.62,[250,204,21]],[.8,[255,85,51]],[1,[255,42,85]]];
+const STOPS:Array<[number,[number,number,number]]>=[[0,[7,10,20]],[.22,[22,184,52]],[.45,[57,255,20]],[.66,[255,230,0]],[.84,[255,123,0]],[1,[255,30,45]]];
 const PALETTE=Array.from({length:256},(_,i)=>{const level=i/255;let k=1;while(k<STOPS.length-1&&level>STOPS[k][0])k++;const [a,ca]=STOPS[k-1],[b,cb]=STOPS[k],t=Math.max(0,Math.min(1,(level-a)/(b-a))),c=ca.map((v,j)=>Math.round(v+(cb[j]-v)*t));return `rgb(${c[0]},${c[1]},${c[2]})`;});
 type State={time:number;column:number;needles:number[];history:HTMLCanvasElement;panes?:HTMLCanvasElement[]};
 const states=new WeakMap<HTMLCanvasElement,State>();
 export function drawExtraAnalyzer(ctx:CanvasRenderingContext2D,w:number,h:number,mode:VisualAnalyzerMode,running:boolean):boolean{
   if(!['vectorscope','spectrogram','vu-meter'].includes(mode))return false;
+  const lang=getLang();
   const now=performance.now();
   let state=states.get(ctx.canvas);
   if(!state){state={time:now-16,column:-Infinity,needles:[0,0],history:document.createElement('canvas')};states.set(ctx.canvas,state);}
@@ -29,20 +35,23 @@ export function drawExtraAnalyzer(ctx:CanvasRenderingContext2D,w:number,h:number
   ctx.save();ctx.lineWidth=1;ctx.font='9px system-ui';
   if(mode==='vectorscope'){
     const cx=w/2,cy=h/2,r=Math.max(1,h/2-12);
-    ctx.strokeStyle='#b34dff55';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke();
-    ctx.fillStyle='#fff';ctx.fillText('G',cx-r-12,cy+3);ctx.fillText('D',cx+r+5,cy+3);ctx.fillText('M',cx-3,cy-r-3);
+    ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.fillText(lang==='fr'?'G':'L',cx-r-12,cy+3);ctx.fillText(lang==='fr'?'D':'R',cx+r+5,cy+3);ctx.fillText('M',cx-3,cy-r-3);
     if(running){
       ctx.beginPath();
       const n=Math.min(stereo.left.length,stereo.right.length),step=Math.max(1,Math.floor(n/512));
       for(let i=0;i<n;i+=step){const l=stereo.left[i]||0,rr=stereo.right[i]||0,x=cx+(l-rr)*r/2,y=cy-(l+rr)*r/2;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
-      ctx.strokeStyle='#39ff14';ctx.shadowColor='#b34dff';ctx.shadowBlur=3;ctx.stroke();
+      const avgDb=(rmsDb(stereo.left)+rmsDb(stereo.right))*0.5;
+      const heat=Math.max(0,Math.min(1,(avgDb+40)/36));
+      const pIdx=Math.max(96,Math.min(255,Math.round(105+heat*150)));
+      ctx.strokeStyle=PALETTE[pIdx];ctx.lineWidth=1.35;ctx.stroke();ctx.lineWidth=1;
     }
   }else if(mode==='spectrogram'){
     const gap=4,paneW=Math.max(1,Math.floor((w-gap)/2)),height=Math.max(1,Math.round(h));
     if(!state.panes)state.panes=[document.createElement('canvas'),document.createElement('canvas')];
     const panes=state.panes;
     for(const pane of panes)if(pane.width!==paneW||pane.height!==height){pane.width=paneW;pane.height=height;}
-    if(running&&now-state.column>=40){
+    if(running&&now-state.column>=15){
       state.column=now;
       const spectrum=audioEngine.readStereoSpectrumSnapshots(),sides=[spectrum.left,spectrum.right];
       panes.forEach((history,side)=>{
@@ -58,22 +67,28 @@ export function drawExtraAnalyzer(ctx:CanvasRenderingContext2D,w:number,h:number
       });
     }
     ctx.drawImage(panes[0],0,0,paneW,h);ctx.drawImage(panes[1],paneW+gap,0,paneW,h);
-    ctx.fillStyle='#fff';ctx.fillText('Gauche · Fréquences ↑',6,12);ctx.fillText('Droite · Fréquences ↑',paneW+gap+6,12);
+    ctx.fillStyle='#fff';ctx.fillText(tx('Gauche · Fréquences ↑','Left · Frequency ↑',lang),6,12);ctx.fillText(tx('Droite · Fréquences ↑','Right · Frequency ↑',lang),paneW+gap+6,12);
   }else{
-    const channels=[stereo.left,stereo.right],colors=['#39ff14','#b34dff'];
+    const channels=[stereo.left,stereo.right],colors=['#b34dff','#39ff14'];
     for(let side=0;side<2;side++){
       const pane=w/2,cx=pane*(side+.5),cy=h-9,r=Math.max(1,Math.min(pane*.42,h*.78));
       const target=running?Math.max(0,(rmsDb(channels[side])+48)/48):0;
       state.needles[side]=smoothNeedle(state.needles[side],target,elapsed);
-      ctx.shadowBlur=0;ctx.strokeStyle=colors[side]+'88';ctx.beginPath();ctx.arc(cx,cy,r,-5*Math.PI/6,-Math.PI/6);ctx.stroke();
+      ctx.strokeStyle=colors[side]+'99';ctx.beginPath();ctx.arc(cx,cy,r,-5*Math.PI/6,-Math.PI/6);ctx.stroke();
+      // Filled pie-slice triangle from needle pivot (cx, cy) to -12 dB (-60 deg) and 0 dB (-30 deg): violet on Left, green on Right
+      {const a0=-60*Math.PI/180,a1=-30*Math.PI/180;
+      const rg=ctx.createRadialGradient(cx,cy,2,cx,cy,r);
+      rg.addColorStop(0,side===0?'rgba(179,77,255,0.18)':'rgba(57,255,20,0.16)');
+      rg.addColorStop(1,side===0?'rgba(179,77,255,0.68)':'rgba(57,255,20,0.62)');
+      ctx.save();ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a0,a1);ctx.closePath();ctx.fillStyle=rg;ctx.fill();ctx.restore();}
       for(let tick=0;tick<=4;tick++){
         const angle=(-150+30*tick)*Math.PI/180;
         ctx.strokeStyle='#ffffffaa';ctx.beginPath();ctx.moveTo(cx+Math.cos(angle)*(r-5),cy+Math.sin(angle)*(r-5));ctx.lineTo(cx+Math.cos(angle)*r,cy+Math.sin(angle)*r);ctx.stroke();
         ctx.fillStyle='#fff';ctx.fillText(String(-48+12*tick),cx+Math.cos(angle)*(r-15)-6,cy+Math.sin(angle)*(r-15));
       }
       const angle=(-150+120*state.needles[side])*Math.PI/180;
-      ctx.strokeStyle=colors[side];ctx.lineWidth=2;ctx.shadowColor=colors[side];ctx.shadowBlur=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(angle)*(r-3),cy+Math.sin(angle)*(r-3));ctx.stroke();ctx.lineWidth=1;ctx.shadowBlur=0;
-      ctx.fillStyle='#fff';ctx.fillText(`${side===0?'G':'D'} · RMS dBFS`,cx-32,14);
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(angle)*(r-3),cy+Math.sin(angle)*(r-3));ctx.stroke();ctx.lineWidth=1;
+      ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(side===0?(lang==='fr'?'G':'L'):(lang==='fr'?'D':'R'),side*pane+6,h-4);ctx.textAlign='right';ctx.fillText('RMS dBFS',(side+1)*pane-6,h-4);ctx.textAlign='left';
     }
   }
   ctx.restore();return true;

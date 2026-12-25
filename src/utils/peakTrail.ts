@@ -3,6 +3,12 @@ export class PeakTrail{
  private rows:PeakRow[]=[];
  private seconds=0;
  clear(){this.rows=[];this.seconds=0;}
+ push(row:PeakRow){
+  if(!Number.isFinite(row.seconds)||row.seconds<=0)return;
+  this.rows.push({seconds:row.seconds,input:Math.max(0,row.input),output:Math.max(0,row.output),reduction:Math.max(0,row.reduction)});
+  this.seconds+=row.seconds;
+  while(this.seconds>50&&this.rows.length>1)this.seconds-=this.rows.shift()!.seconds;
+ }
  append(input:Float32Array[],output:Float32Array[]|null,start:number,count:number,rate:number,offset=0,reduction?:Float32Array,hop=256,traceOffset=offset,direction=1){
   const total=input[0]?.length??0,n=Math.max(0,Math.floor(count));if(!total||!n||rate<=0)return;
   let inputPeak=0,outputPeak=0,cut=0;

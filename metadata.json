@@ -1,6 +1,0 @@
-{
-  "name": "Audio Toolz",
-  "description": "Éditeur audio de précision gratuit et open source (GPL v3) avec traitement local sans envoi en ligne.",
-  "requestFramePermissions": ["microphone"],
-  "majorCapabilities": []
-}

@@ -5,16 +5,14 @@
 #root#root#root [data-testid="header-brand-title"]::before{animation-duration:7s}
 #root#root#root#root .zonyx-advanced>header>h2::before{animation-duration:7s}
 
-/* Didacticiel : boutons de navigation et liens avec l'anneau tournant d'A propos (tailles inchangees). */
-@property --zonyx-tuto-angle{syntax:'<angle>';inherits:false;initial-value:0deg}
-.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link{position:relative;isolation:isolate;overflow:visible;background:#191320!important;border:1px solid #b34dffcc;border-radius:7px;color:#fff!important;box-shadow:none;outline:none;filter:none}
-.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav .zonyx-tuto-primary{background:#2a1a3d!important}
-.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button::before,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link::before{content:'';position:absolute;inset:-2px;padding:2px;border-radius:inherit;pointer-events:none;z-index:-1;box-shadow:none;background:conic-gradient(from var(--zonyx-tuto-angle),#39ff14 0deg 60deg,rgba(57,255,20,0) 100deg 180deg,#b34dff 180deg 240deg,rgba(179,77,255,0) 280deg 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;filter:drop-shadow(0 0 2px rgba(57,255,20,.75));animation:zonyx-tuto-ring 1.6s linear infinite}
-@keyframes zonyx-tuto-ring{to{--zonyx-tuto-angle:360deg}}
-.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button:disabled::before{display:none}
-.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button:hover:not(:disabled),.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button:focus-visible,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link:hover,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link:focus-visible{border-color:#39ff14;box-shadow:inset 0 0 0 1px #39ff14bf!important;outline:none;background:#191320!important}
-.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav .zonyx-tuto-primary:hover:not(:disabled){background:#2a1a3d!important}
-@media(prefers-reduced-motion:reduce){.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button::before,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link::before{animation:none}}
+/* Didacticiel : boutons neutres au repos, halo vert lumineux autour au survol. */
+.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link{position:relative;isolation:isolate;overflow:visible;background:#191320!important;border:1px solid #533271;border-radius:7px;color:#fff!important;box-shadow:none;outline:none;filter:none;transition:border-color 160ms ease,box-shadow 160ms ease,background-color 160ms ease}
+.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav .zonyx-tuto-primary{background:#231b31!important;border-color:#7d6299;box-shadow:none}
+.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button:disabled{opacity:.35;border-color:#b34dff66;box-shadow:none!important}
+.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button::before,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link::before{content:none!important}
+.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button:hover:not(:disabled),.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button:focus-visible,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link:hover,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link:focus-visible{border-color:#39ff14;box-shadow:inset 0 0 8px rgba(57,255,20,.34),0 0 12px rgba(57,255,20,.92),0 0 24px rgba(57,255,20,.48)!important;outline:none;background:#1f2824!important}
+.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav .zonyx-tuto-primary:hover:not(:disabled){background:#27342c!important}
+@media(prefers-reduced-motion:reduce){.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-nav button,.zonyx-tuto.zonyx-tuto.zonyx-tuto .zonyx-tuto-links>a.zonyx-tuto-link.zonyx-tuto-link{transition:none}}
 
 /* Bouton BPM actif : vert clair au repos, vert lumineux sur chaque temps, sans cadre. */
 @layer zonyx-header-motion{
@@ -29,3 +27,29 @@
 #root#root#root aside[aria-label="Fenêtre de contrôle flottante"] button[style*="--accent-primary"]:not(:disabled) svg{filter:drop-shadow(0 0 3px #39ff14) drop-shadow(0 0 8px #39ff14) drop-shadow(0 0 14px rgba(57,255,20,.7))}
 #root#root#root aside[aria-label="Fenêtre de contrôle flottante"] button[style*="border-color: var(--record-color)"]:not(:disabled){background-color:transparent!important;border-color:var(--border-subtle)!important;color:#ff5555!important}
 #root#root#root aside[aria-label="Fenêtre de contrôle flottante"] button[style*="border-color: var(--record-color)"]:not(:disabled) svg{filter:drop-shadow(0 0 3px #ff5555) drop-shadow(0 0 8px #ff5555) drop-shadow(0 0 14px rgba(255,85,85,.7))}
+
+/* Aimant kicks actif : centré, texte blanc au repos puis pulse plus grand en alternant vert -> blanc -> violet -> blanc sur chaque kick. */
+#root#root#root button[data-testid="snap-kicks-toggle"]{display:inline-block;border:0!important;border-color:transparent!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;outline:none!important;transform-origin:center center;transition:color 55ms ease,text-shadow 55ms ease,transform 55ms ease-out}
+#root#root#root button[data-testid="snap-kicks-toggle"][aria-pressed="false"]{color:var(--text-muted)!important;text-shadow:none!important;transform:none!important}
+#root#root#root button[data-testid="snap-kicks-toggle"][aria-pressed="false"]:not(:disabled):is(:hover,:focus-visible){color:#ffffff!important;text-shadow:0 0 6px rgba(255,255,255,.55)!important}
+#root#root#root button[data-testid="snap-kicks-toggle"][aria-pressed="true"]{color:var(--zonyx-kick-color,#ffffff)!important;text-shadow:0 0 calc(4px + 14px * var(--zonyx-kick-pulse,0)) var(--zonyx-kick-glow,rgba(255,255,255,.35)),0 0 calc(10px + 28px * var(--zonyx-kick-pulse,0)) var(--zonyx-kick-glow,rgba(255,255,255,.28))!important;transform:scaleX(calc(1 + .62 * var(--zonyx-kick-pulse,0))) scaleY(calc(1 + .42 * var(--zonyx-kick-pulse,0)))!important;will-change:transform,color}
+@media(prefers-reduced-motion:reduce){#root#root#root button[data-testid="snap-kicks-toggle"][aria-pressed="true"]{transform:none!important}}
+
+/* Mode GPU desactive : coupe tous les effets lumineux, halos, bloom, cadres animes, ondes musicales, aimant kick anime et mouvements ZØNYX (en gardant le logo rotatif). */
+html[data-gpu="off"] .zonyx-header-particles,
+html[data-gpu="off"] .zonyx-control-vibe,
+html[data-gpu="off"] .zonyx-december-snow{display:none!important}
+html[data-gpu="off"] #root#root#root [data-testid="header-brand-title"]::before,
+html[data-gpu="off"] #root#root#root [data-testid="header-brand-title"]::after,
+html[data-gpu="off"] #root#root#root#root .zonyx-advanced>header>h2::before,
+html[data-gpu="off"] #root#root#root#root .zonyx-advanced>header>h2::after{content:none!important;display:none!important;animation:none!important}
+html[data-gpu="off"] #root#root#root [data-testid="header-brand-title"]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;filter:none!important}
+html[data-gpu="off"] #root *:not(.zonyx-spinning-logo):not(.zonyx-brand-logo-spin):not(.zonyx-welcome-vinyl),
+html[data-gpu="off"] #root *::before,
+html[data-gpu="off"] #root *::after{animation:none!important;text-shadow:none!important;backdrop-filter:none!important}
+html[data-gpu="off"] #root button svg,
+html[data-gpu="off"] #root .zonyx-gpu-badge,
+html[data-gpu="off"] #root .zonyx-toolbar-action,
+html[data-gpu="off"] #root .zonyx-tuto-nav button,
+html[data-gpu="off"] #root .zonyx-tuto-link{filter:none!important;box-shadow:none!important}
+html[data-gpu="off"] #root#root#root button[data-testid="snap-kicks-toggle"][aria-pressed="true"]{color:#39ff14!important;text-shadow:none!important;transform:none!important;animation:none!important}

@@ -24,7 +24,7 @@ test('processing without a loop targets the whole file or the explicit selection
  assert.deepEqual(result[0].subarray(0,100),source.subarray(0,100));assert.deepEqual(result[0].subarray(200),source.subarray(200));
 });
 test('Delay text and restart callback are integrated',()=>{
- const modal=readFileSync('src/components/EffectModal.tsx','utf8');assert.ok(modal.includes("echo:'Delay'"));assert.ok(!modal.includes('Son original conservé.'));
+ const modal=readFileSync('src/components/EffectModal.tsx','utf8');assert.ok(modal.includes("echo:'Z-Delay'"));assert.ok(!modal.includes('Son original conservé.'));
  assert.ok(readFileSync('src/App.tsx','utf8').includes('onRestartPlayback={(sample)=>'));
  assert.ok(readFileSync('src/components/AdvancedEffects.tsx','utf8').includes('<DynamicsPeakGraph'));
 });

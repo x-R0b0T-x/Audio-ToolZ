@@ -10,6 +10,44 @@ export function equalize(source:Float32Array[],rate:number,bands:Band[]){return 
 export const CEILING_RANGE={min:-18,max:12} as const;
 export type Dynamics = { mode:'limiter'|'compressor';input:number;ceiling:number;threshold:number;ratio:number;knee:number;attack:number;release:number;makeup:number };
 export const dynamicsDefault = (mode:Dynamics['mode']='limiter'):Dynamics => ({mode,input:0,ceiling:0,threshold:-6,ratio:4,knee:6,attack:1,release:120,makeup:0});
+
+/**
+ * Équation mathématique exacte de réduction de gain statique (dB <= 0) du compresseur
+ * (identique à `dynamics()` et `advancedWorklet.ts`).
+ */
+export function compressorGainReductionDb(levelAfterInputDb: number, p: Pick<Dynamics, 'threshold' | 'ratio' | 'knee'>): number {
+  const threshold = clamp(p.threshold, -60, 0);
+  const ratio = clamp(p.ratio, 1, 20);
+  const knee = clamp(p.knee, 0, 24);
+  const over = levelAfterInputDb - threshold;
+  const slope = 1 / ratio - 1;
+  if (knee > 0 && over > -knee / 2 && over < knee / 2) {
+    return (slope * (over + knee / 2) ** 2) / (2 * knee);
+  }
+  if (over >= knee / 2) {
+    const gr = slope * over;
+    return gr === 0 ? 0 : gr;
+  }
+  return 0;
+}
+
+/**
+ * Courbe de transfert statique exacte du compresseur :
+ * `inputDb` (avant gain d'entrée) -> niveau de sortie statique en dBFS
+ * intégrant Input Gain, Threshold, Ratio, Hard/Soft Knee, Makeup et Safety Ceiling.
+ */
+export function compressorTransferDb(
+  inputDb: number,
+  p: Pick<Dynamics, 'input' | 'threshold' | 'ratio' | 'knee' | 'makeup' | 'ceiling'>
+): number {
+  const inputGain = clamp(p.input, -24, 24);
+  const makeup = clamp(p.makeup, -24, 24);
+  const ceiling = clamp(p.ceiling, CEILING_RANGE.min, CEILING_RANGE.max);
+  const drivenDb = inputDb + inputGain;
+  const grDb = compressorGainReductionDb(drivenDb, p);
+  const outDb = drivenDb + grDb + makeup;
+  return Math.min(ceiling, outDb);
+}
 export type Trace = { input:Float32Array;output:Float32Array;reduction:Float32Array;hop:number };
 export function dynamics(source:Float32Array[],rate:number,p:Dynamics) {
  const n=source[0]?.length??0;

@@ -1,23 +1,26 @@
 export const RELEASE_ADDITIONS = [
- "Nouveau bouton Pop/Clic dans la barre d’outils : sélectionnez une portion, choisissez un niveau de nettoyage (de Prudent à Très fort) et réparez les clics et les pops de vinyle, repérés en rouge sur la forme d’onde.",
- "Z-Chorus et Z-Flanger : deux nouveaux effets de modulation, avec onde animée et synchronisation possible sur le BPM détecté.",
- "Z-Denoiser refondu : profil de bruit capturé et mémorisé, atténuation de 0 à 36 dB et oscilloscope en lecture.",
- "Z-Fondus : courbe à points modifiables. Z-Limit/Comp : compresseur neutre à l’ouverture.",
- "Préécoute en temps réel pour Z-Reverbe, Z-Égaliseur, Z-Limit/Comp, Z-Pitcher, Z-Chorus et Z-Flanger.",
- "Effets neutres à l’ouverture : Appliquer reste inactif tant qu’aucun réglage n’a bougé.",
- "Réglage fin avec Maj, aimantation avec Ctrl et verrouillage d’axe avec Alt sur les points de l’égaliseur et les lignes de Z-Limit/Comp.",
- "Menu Effets classé par ordre alphabétique, avec une aide « ? » pour chaque effet.",
- "Fenêtre de confirmation à la fermeture : quitter sans sauvegarder, sauvegarder et fermer, ou annuler.",
- "Interface : logo qui tourne à 33 tours par minute, ondes autour du titre réactives à chaque canal, barres de défilement et halos lumineux, faders et potards éclairés.",
- "Numéro de version : v1.8.0."
+  "Nouveau studio Z-Mastering : console de mastering dédiée en 3 colonnes (Piste audio avec fader de précision +6 à -18 dB, trim G/D et largeur M/S Stéréo/Mono ; Rack d’effets réorganisable par glisser-déposer avec presets par module et par chaîne ; bus Master avec limiteur de sécurité brickwall à 0 dBFS, volumètres LED avec mémoire de crête rouge et mesures LUFS / dBFS / RMS / LRA) plus trois modules natifs intégrés : Z-Maximizer, Z-Bass Control et Z-Unlimiter.",
+  "Visualiseur studio 60 FPS dans Z-Mastering : analyseur spectral 3D volumétrique fidèle aux vraies fréquences (moyenne RMS, plancher -66 dB), mode Oscilloscope stéréo temps réel, titre de la piste néon pulsant au tempo, barre de lecture dédiée avec réglages sauvegardés et confirmation de fermeture ZØNYX.",
+  "Nouvel effet Z-Multiband Monster : processeur dynamique multibande configurable en 3 / 4 / 5 bandes avec coupures déplaçables, courbes interactives, étage Master indépendant, mesure True Peak 4x réelle en direct, 45 presets d’usine, presets personnels et fiche d’aide ZØNYX dédiée.",
+  "Nouvel effet Z-VoX : chaîne vocale complète à 4 colonnes (Dynamics avec compression et de-esser, Tone avec égaliseur vocal et AIR+, Space Reverb/Delay synchronisé BPM et Ping-Pong, SFX avec 8 moteurs créatifs) avec presets globaux et indépendants par bloc.",
+  "Nouveaux processeurs Z-Compressor, Z-Limiter et Z-Clipper : compresseur et limiteur dédiés avec Lookahead et True Peak 4x, plus écrêteur musical Soft / Warm / Tight / Hard avec suréchantillonnage.",
+  "Nouveaux modules temps réel Z-Pop/Clic (restauration vinyle LSAR/LPC avec écoute Diff), Z-Reviver (chaleur harmonique HQ 4x), Z-Transient (oscilloscope bipolaire 60 FPS), Z-Deesser (multibande avec écoute Filtre/Diff) et Z-Stéréo (imageur 4 bandes Linkwitz-Riley M/S, vectorscope polaire/Lissajous et Stereoize).",
+  "Z-Delay, Z-Reverb, Z-Chorus et Z-Flanger enrichis : Wow/Flutter et Ping-Pong alterné sur Z-Delay ; mode Spring et moteur FDN 8x8 Hadamard sur Z-Reverb ; refonte 3 compartiments, mode Through-Zero et oscilloscope LFO Bloom sur Z-Chorus et Z-Flanger.",
+  "Nouvel outil Z-Ripper (CD Audio) : extraction de CD Audio en pistes séparées ou image complète avec .cue, encodage WAV / FLAC / MP3 / OGG, identification automatique DiscID (MusicBrainz), recherche Apple Music & Discogs et pochettes HD.",
+  "Nouvel outil Z-Tag (Métadonnées) : édition atomique par lot sur 8 formats (MP3, FLAC, WAV, AIFF, M4A, OGG, OPUS, APE) avec Lofty 0.26.0, sauvegardes et restauration, champs personnalisés, synchronisation noms ↔ tags et recherche de pochettes HD.",
+  "Nouvel outil Z-Splitter (.cue) : découpe sans perte de fichiers audio via feuilles .cue simples ou multi-fichiers, gestion des pregaps, détection et extraction des pistes cachées (HTOA), modèles de nommage et écriture des tags.",
+  "Nouveaux outils Mix, Auto-Cue & Batch : Joindre des fichiers (assemblage de pistes ou d’onglets ouverts en un mix avec génération .cue), Auto-Cue (détection automatique des silences), import / export .cue, découpe par repères (.cue → WAV) et Traitement par lots (Batch).",
+  "Nouvel accueil international et traduction complète en 10 langues : écran ZØNYX avec 10 drapeaux SVG couleur cliquables (Français, English, Español, Deutsch, Italiano, Português, Nederlands, 日本語, 中文, 한국어), traduction complète des menus, effets, presets, tutoriel 9 étapes et fiches d’aide ZØNYX.",
+  "Moteur audio temps réel sans latence (AudioWorkletNode, ~2,6 ms), fluidité 60 FPS généralisée, accélération GPU WebGL2 (Bloom néon) et nouvelle option Édition → Inverser.",
+  "Identité visuelle harmonisée et vie du studio : titres d’effets uniformisés dans un cadre lumineux violet/vert, thème Matrix, interrupteur marche/arrêt sur les effets, ouverture neutre à zéro, horloge temps réel, cycle d’humeurs 24h de ZØNYX, neige de décembre et 8 easter eggs secrets chiffrés.",
+  "Exécutable Windows portable autonome v2.0 (~11,8 Mo, sans installeur) avec nouvelle icône haute définition multi-tailles."
 ];
+
 export const RELEASE_FIXES = [
- "Z-Reverbe : l’alerte 0 dBFS est retirée.",
- "Faders : le halo ne s’allume plus qu’au survol du bouton ou pendant le glissement.",
- "Z-Pitcher : calcul par fenêtre, sans boucle ni BPM.",
- "Z-Flanger : ondes fantômes supprimées.",
- "Z-Delay : détection du BPM allégée sur les longs fichiers.",
- "Lecture : Play fonctionne de nouveau après une lecture arrière.",
- "Vérification de la configuration plus rapide et musique du didacticiel discrète pendant la lecture.",
- "Spectrogramme coloré à deux canaux."
+  "Contrat Wet/Dry unifié dans Z-Mastering : suppression du double mélange sur Z-Delay, Z-Reverb, Z-Chorus et Z-Flanger, phase préservée en Flanger Through-Zero et désactivation explicite des potentiomètres Mix internes en mode rack (« Contrôlé par Mix du slot »).",
+  "Parité temps réel / export : alignement exact de la latence hors ligne sur Z-Clipper, initialisation propre des délais sur Z-Delay, bypass sans clic et neutralité bit-exacte à l’état neutre.",
+  "Fiabilité des métadonnées : migration vers Lofty 0.26.0 améliorant la compatibilité FLAC, WAV, AIFF, MP4, OGG et ID3v2 avec préservation bit-exacte de l’audio.",
+  "Performances audio et visuelles : suppression des lenteurs de calcul sur les effets AudioWorklet temps réel, levée des plafonds FPS et défilement fluide à 60 FPS des spectres et oscilloscopes.",
+  "Z-Égaliseur et forme d’onde : spectre musical coloré rétabli (lecture, pause et sélections), surbrillance croisée entre faders et points, et attaques de kicks recalées avec précision.",
+  "Ergonomie et finitions : mascotte ZØNYX d’inactivité masquée dès qu’une piste est chargée, arrêt immédiat de l’audio lors de l’easter egg d’auto-destruction, fenêtres de confirmation harmonisées et compression WebP haute qualité sans perte visuelle."
 ];

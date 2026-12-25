@@ -256,3 +256,442 @@ export function joinAudioTracks(
     cueTracks,
   };
 }
+
+// --- Extensions Z-Splitter (LOT 4.3) : parseur CUE détaillé (INDEX 00/01, pregaps, HTOA, multi-disques, validation) ---
+
+export type CuePregapPolicy = 'append-prev' | 'prepend-next' | 'skip';
+
+export interface DetailedCueTrack {
+  trackNumber: number;
+  title: string;
+  performer: string;
+  fileRef: string;
+  index00Timecode: string | null;
+  index01Timecode: string;
+  index00Sec: number | null;
+  index01Sec: number;
+  pregapCmdSec: number;
+  postgapCmdSec: number;
+}
+
+export interface DetailedCueHiddenTrack {
+  startSec: number;
+  endSec: number;
+  startTimecode: string;
+  endTimecode: string;
+  durationSec: number;
+}
+
+export interface DetailedCueSheet {
+  albumTitle: string;
+  albumPerformer: string;
+  genre: string;
+  year: number | null;
+  discNumber: number | null;
+  discTotal: number | null;
+  comment: string;
+  fileRefs: string[];
+  primaryFileRef: string;
+  isMultiFile: boolean;
+  tracks: DetailedCueTrack[];
+  hiddenTrack: DetailedCueHiddenTrack | null;
+  errors: string[];
+  warnings: string[];
+}
+
+export interface ComputedCueSplitTrack {
+  trackNumber: number;
+  isHiddenTrack: boolean;
+  title: string;
+  performer: string;
+  fileRef?: string;
+  startSec: number;
+  endSec: number;
+  durationSec: number;
+  startTimecode: string;
+  endTimecode: string;
+  pregapSec: number;
+  hasError: boolean;
+  error: string | null;
+}
+
+/** Convertit strictement un timecode CUE MM:SS:FF (SS < 60, FF < 75) en secondes, ou null si invalide. */
+export function parseCueTimecodeStrict(timecode: string): number | null {
+  const m = timecode.trim().match(/^(\d{1,3}):(\d{2}):(\d{2})$/);
+  if (!m) return null;
+  const minutes = parseInt(m[1], 10);
+  const seconds = parseInt(m[2], 10);
+  const frames = parseInt(m[3], 10);
+  if (seconds >= 60 || frames >= 75) return null;
+  return minutes * 60 + seconds + frames / 75;
+}
+
+/** Formate des secondes en timecode CUE MM:SS:FF (75 trames/s). */
+export function secondsToCueTimecode(sec: number): string {
+  if (!Number.isFinite(sec) || sec <= 0) return '00:00:00';
+  const totalFrames = Math.round(sec * 75);
+  const frames = totalFrames % 75;
+  const totalSec = Math.floor(totalFrames / 75);
+  const seconds = totalSec % 60;
+  const minutes = Math.floor(totalSec / 60);
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}:${String(frames).padStart(2, '0')}`;
+}
+
+/**
+ * Parse complet d'une feuille CUE pour Z-Splitter :
+ * - REM GENRE / DATE / DISCNUMBER / TOTALDISCS / COMMENT
+ * - FILE (mono-fichier ou multi-fichiers)
+ * - TRACK AUDIO, TITLE, PERFORMER, INDEX 00, INDEX 01, PREGAP, POSTGAP
+ * - Détection piste cachée HTOA (INDEX 00 00:00:00 + INDEX 01 > 0 sur piste 01)
+ * - Validation stricte des erreurs de syntaxe et cohérence temporelle.
+ */
+export function parseDetailedCueSheet(cueText: string, audioDurationSec?: number): DetailedCueSheet {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  if (!cueText || !cueText.trim()) {
+    return {
+      albumTitle: '',
+      albumPerformer: '',
+      genre: '',
+      year: null,
+      discNumber: null,
+      discTotal: null,
+      comment: '',
+      fileRefs: [],
+      primaryFileRef: '',
+      isMultiFile: false,
+      tracks: [],
+      hiddenTrack: null,
+      errors: ['Le fichier CUE est vide.'],
+      warnings,
+    };
+  }
+
+  const lines = cueText.split(/\r?\n/);
+  let albumTitle = '';
+  let albumPerformer = '';
+  let genre = '';
+  let year: number | null = null;
+  let discNumber: number | null = null;
+  let discTotal: number | null = null;
+  let comment = '';
+  const fileRefs: string[] = [];
+  let currentFile = '';
+
+  let cur: {
+    trackNumber: number;
+    title: string;
+    performer: string;
+    fileRef: string;
+    index00Timecode: string | null;
+    index01Timecode: string | null;
+    index00Sec: number | null;
+    index01Sec: number | null;
+    pregapCmdSec: number;
+    postgapCmdSec: number;
+  } | null = null;
+
+  const tracks: DetailedCueTrack[] = [];
+
+  const flush = () => {
+    if (!cur) return;
+    if (cur.index01Sec === null || cur.index01Timecode === null) {
+      errors.push(`Piste ${String(cur.trackNumber).padStart(2, '0')} : INDEX 01 manquant.`);
+    } else {
+      if (cur.index00Sec !== null && cur.index00Sec > cur.index01Sec) {
+        errors.push(
+          `Piste ${String(cur.trackNumber).padStart(2, '0')} : INDEX 00 (${cur.index00Timecode}) est postérieur à INDEX 01 (${cur.index01Timecode}).`
+        );
+      }
+      tracks.push({
+        trackNumber: cur.trackNumber,
+        title: cur.title || `Piste ${String(cur.trackNumber).padStart(2, '0')}`,
+        performer: cur.performer || albumPerformer,
+        fileRef: cur.fileRef,
+        index00Timecode: cur.index00Timecode,
+        index01Timecode: cur.index01Timecode,
+        index00Sec: cur.index00Sec,
+        index01Sec: cur.index01Sec,
+        pregapCmdSec: cur.pregapCmdSec,
+        postgapCmdSec: cur.postgapCmdSec,
+      });
+    }
+    cur = null;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+
+    const remMatch = line.match(/^REM\s+(\S+)\s+(.+)$/i);
+    if (remMatch) {
+      const key = remMatch[1].toUpperCase();
+      const val = unquoteCueValue(remMatch[2]);
+      if (key === 'GENRE') genre = val;
+      else if (key === 'DATE') {
+        const y = parseInt(val.slice(0, 4), 10);
+        if (Number.isFinite(y) && y > 1900 && y < 2200) year = y;
+      } else if (key === 'DISCNUMBER') {
+        const dn = parseInt(val, 10);
+        if (Number.isFinite(dn) && dn > 0) discNumber = dn;
+      } else if (key === 'TOTALDISCS') {
+        const dt = parseInt(val, 10);
+        if (Number.isFinite(dt) && dt > 0) discTotal = dt;
+      } else if (key === 'COMMENT') {
+        comment = val;
+      }
+      continue;
+    }
+
+    const fileMatch = line.match(/^FILE\s+(?:"([^"]+)"|(\S+))\s+(\S+)/i);
+    if (fileMatch) {
+      flush();
+      currentFile = (fileMatch[1] ?? fileMatch[2] ?? '').trim();
+      if (currentFile && !fileRefs.includes(currentFile)) {
+        fileRefs.push(currentFile);
+      }
+      continue;
+    }
+
+    const trackMatch = line.match(/^TRACK\s+(\d+)\s+(\S+)/i);
+    if (trackMatch) {
+      flush();
+      const mode = trackMatch[2].toUpperCase();
+      if (mode !== 'AUDIO') {
+        warnings.push(`Piste ${trackMatch[1]} ignorée (type ${mode} non audio).`);
+        continue;
+      }
+      cur = {
+        trackNumber: parseInt(trackMatch[1], 10),
+        title: '',
+        performer: '',
+        fileRef: currentFile,
+        index00Timecode: null,
+        index01Timecode: null,
+        index00Sec: null,
+        index01Sec: null,
+        pregapCmdSec: 0,
+        postgapCmdSec: 0,
+      };
+      continue;
+    }
+
+    const titleMatch = line.match(/^TITLE\s+(.+)$/i);
+    if (titleMatch) {
+      const val = unquoteCueValue(titleMatch[1]);
+      if (cur) cur.title = val;
+      else albumTitle = val;
+      continue;
+    }
+
+    const perfMatch = line.match(/^PERFORMER\s+(.+)$/i);
+    if (perfMatch) {
+      const val = unquoteCueValue(perfMatch[1]);
+      if (cur) cur.performer = val;
+      else albumPerformer = val;
+      continue;
+    }
+
+    const indexMatch = line.match(/^INDEX\s+(\d{2})\s+(\S+)/i);
+    if (indexMatch && cur) {
+      const idxNum = indexMatch[1];
+      const tc = indexMatch[2].trim();
+      const parsedSec = parseCueTimecodeStrict(tc);
+      if (parsedSec === null) {
+        errors.push(`Ligne ${i + 1} : timecode INDEX ${idxNum} invalide (« ${tc} »).`);
+        continue;
+      }
+      if (idxNum === '00') {
+        cur.index00Timecode = tc;
+        cur.index00Sec = parsedSec;
+      } else if (idxNum === '01') {
+        cur.index01Timecode = tc;
+        cur.index01Sec = parsedSec;
+      }
+      continue;
+    }
+
+    const pregapMatch = line.match(/^PREGAP\s+(\S+)/i);
+    if (pregapMatch && cur) {
+      const sec = parseCueTimecodeStrict(pregapMatch[1]);
+      if (sec !== null) cur.pregapCmdSec = sec;
+      else errors.push(`Ligne ${i + 1} : PREGAP invalide (« ${pregapMatch[1]} »).`);
+      continue;
+    }
+
+    const postgapMatch = line.match(/^POSTGAP\s+(\S+)/i);
+    if (postgapMatch && cur) {
+      const sec = parseCueTimecodeStrict(postgapMatch[1]);
+      if (sec !== null) cur.postgapCmdSec = sec;
+      else errors.push(`Ligne ${i + 1} : POSTGAP invalide (« ${postgapMatch[1]} »).`);
+      continue;
+    }
+  }
+  flush();
+
+  if (fileRefs.length === 0) {
+    errors.push('Aucune directive FILE trouvée dans la feuille CUE.');
+  }
+  if (tracks.length === 0) {
+    errors.push('Aucune piste AUDIO valide trouvée dans la feuille CUE.');
+  }
+
+  const isMultiFile = fileRefs.length > 1;
+  if (isMultiFile) {
+    warnings.push(`Feuille CUE multi-fichiers détectée (${fileRefs.length} références FILE) : découpage en une seule passe activé si tous les fichiers sont présents dans le dossier du CUE.`);
+  }
+
+  // Vérification de la monotonie temporelle (sur un même fichier)
+  for (let i = 1; i < tracks.length; i++) {
+    const prev = tracks[i - 1];
+    const next = tracks[i];
+    if (prev.fileRef === next.fileRef) {
+      if (next.index01Sec <= prev.index01Sec) {
+        errors.push(
+          `Incohérence temporelle : piste ${next.trackNumber} (${next.index01Timecode}) <= piste ${prev.trackNumber} (${prev.index01Timecode}).`
+        );
+      }
+      if (next.index00Sec !== null && next.index00Sec < prev.index01Sec) {
+        errors.push(
+          `Incohérence temporelle : INDEX 00 de la piste ${next.trackNumber} (${next.index00Timecode}) précède INDEX 01 de la piste ${prev.trackNumber}.`
+        );
+      }
+    }
+  }
+
+  if (typeof audioDurationSec === 'number' && Number.isFinite(audioDurationSec) && audioDurationSec > 0) {
+    for (const tr of tracks) {
+      if (tr.index01Sec >= audioDurationSec) {
+        errors.push(
+          `Piste ${String(tr.trackNumber).padStart(2, '0')} : INDEX 01 (${tr.index01Timecode}) dépasse la durée du fichier audio (${secondsToCueTimecode(audioDurationSec)}).`
+        );
+      }
+    }
+  }
+
+  // Détection piste cachée (HTOA) : piste 1 avec INDEX 01 > 0 (et éventuellement INDEX 00 à 00:00:00)
+  let hiddenTrack: DetailedCueHiddenTrack | null = null;
+  if (tracks.length > 0 && tracks[0].index01Sec > 0.25) {
+    const startSec = tracks[0].index00Sec ?? 0;
+    const endSec = tracks[0].index01Sec;
+    if (endSec > startSec + 0.25) {
+      hiddenTrack = {
+        startSec,
+        endSec,
+        startTimecode: secondsToCueTimecode(startSec),
+        endTimecode: secondsToCueTimecode(endSec),
+        durationSec: endSec - startSec,
+      };
+    }
+  }
+
+  return {
+    albumTitle,
+    albumPerformer,
+    genre,
+    year,
+    discNumber,
+    discTotal,
+    comment,
+    fileRefs,
+    primaryFileRef: fileRefs[0] ?? '',
+    isMultiFile,
+    tracks,
+    hiddenTrack,
+    errors,
+    warnings,
+  };
+}
+
+/**
+ * Calcule les bornes exactes (startSec, endSec, durationSec, pregapSec) de chaque piste à découper
+ * selon la politique de pregap et l'option d'extraction de piste cachée HTOA.
+ */
+export function computeCueSplitRanges(
+  tracks: DetailedCueTrack[],
+  totalDurationSec: number,
+  options: {
+    pregapPolicy: CuePregapPolicy;
+    includeHiddenTrack: boolean;
+    hiddenTrack?: DetailedCueHiddenTrack | null;
+    fileDurations?: Record<string, number>;
+  }
+): ComputedCueSplitTrack[] {
+  const out: ComputedCueSplitTrack[] = [];
+
+  if (options.includeHiddenTrack && options.hiddenTrack && options.hiddenTrack.durationSec > 0) {
+    const ht = options.hiddenTrack;
+    const firstFileRef = tracks[0]?.fileRef;
+    const htFileDur = (firstFileRef && options.fileDurations?.[firstFileRef]) || totalDurationSec;
+    out.push({
+      trackNumber: 0,
+      isHiddenTrack: true,
+      title: 'Piste cachée (HTOA)',
+      performer: tracks[0]?.performer ?? '',
+      fileRef: firstFileRef,
+      startSec: ht.startSec,
+      endSec: ht.endSec,
+      durationSec: ht.durationSec,
+      startTimecode: ht.startTimecode,
+      endTimecode: ht.endTimecode,
+      pregapSec: 0,
+      hasError: ht.endSec > htFileDur,
+      error: ht.endSec > htFileDur ? 'La piste cachée dépasse la durée du fichier audio.' : null,
+    });
+  }
+
+  for (let i = 0; i < tracks.length; i++) {
+    const cur = tracks[i];
+    const next = tracks[i + 1] ?? null;
+    const sameFileAsNext = Boolean(next && (!cur.fileRef || !next.fileRef || cur.fileRef === next.fileRef));
+    const fileDur = (cur.fileRef && options.fileDurations?.[cur.fileRef]) || totalDurationSec;
+
+    const startSec =
+      options.pregapPolicy === 'prepend-next' && cur.index00Sec !== null && i > 0 && (!tracks[i - 1].fileRef || tracks[i - 1].fileRef === cur.fileRef)
+        ? cur.index00Sec
+        : cur.index01Sec;
+
+    let endSec = fileDur;
+    if (sameFileAsNext && next) {
+      if (options.pregapPolicy === 'append-prev') {
+        endSec = next.index01Sec;
+      } else {
+        // 'skip' ou 'prepend-next' : la piste précédente s'arrête à INDEX 00 de la suivante si présent
+        endSec = next.index00Sec !== null ? next.index00Sec : next.index01Sec;
+      }
+    }
+
+    const pregapSec =
+      cur.index00Sec !== null && cur.index01Sec > cur.index00Sec
+        ? cur.index01Sec - cur.index00Sec
+        : cur.pregapCmdSec;
+
+    const durationSec = Math.max(0, endSec - startSec);
+    let error: string | null = null;
+    if (startSec < 0 || startSec >= fileDur) {
+      error = 'Index de début hors limites du fichier audio.';
+    } else if (endSec <= startSec) {
+      error = 'Durée calculée nulle ou négative.';
+    } else if (endSec > fileDur + 0.05) {
+      error = 'Index de fin dépasse la durée du fichier audio.';
+    }
+
+    out.push({
+      trackNumber: cur.trackNumber,
+      isHiddenTrack: false,
+      title: cur.title,
+      performer: cur.performer,
+      fileRef: cur.fileRef,
+      startSec,
+      endSec: Math.min(endSec, fileDur),
+      durationSec,
+      startTimecode: secondsToCueTimecode(startSec),
+      endTimecode: secondsToCueTimecode(Math.min(endSec, fileDur)),
+      pregapSec,
+      hasError: error !== null,
+      error,
+    });
+  }
+
+  return out;
+}

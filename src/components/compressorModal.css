@@ -1,0 +1,29 @@
+/* Spécificités légères Z-Compressor (mise en page commune dans effectStudioStandard.css) */
+.zonyx-comp-transfer-host > * {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Masque le HUD interne du graphe car le bandeau studio supérieur affiche déjà IN / OUT / GR / MAX */
+.zonyx-comp-transfer-host .zonyx-transfer-hud {
+  display: none;
+}
+
+.zonyx-comp-deck .atz-studio-knobs-row {
+  gap: 6px;
+}
+
+.zonyx-comp-deck .atz-studio-knobs-row .zonyx-parameter.compact > button {
+  width: 38px;
+  height: 38px;
+}
+
+.zonyx-comp-deck .atz-studio-knobs-row .zonyx-value-entry {
+  min-width: 44px;
+}
+
+.zonyx-comp-deck .atz-studio-knobs-row .zonyx-value-entry output {
+  min-width: 42px;
+  font-size: 10.5px;
+}

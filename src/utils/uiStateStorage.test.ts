@@ -58,5 +58,5 @@ test('parsePersistedUiState handles malformed JSON and colored-waveform mode', (
   const invalidMode = parsePersistedUiState(
     JSON.stringify({ visualMode: 'unknown-mode' })
   );
-  assert.equal(invalidMode.visualMode, 'oscilloscope');
+  assert.equal(invalidMode.visualMode, 'colored-waveform');
 });

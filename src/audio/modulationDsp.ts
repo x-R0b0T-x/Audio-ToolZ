@@ -13,6 +13,9 @@ export function applyModulation(source: Float32Array[], sampleRate: number, s: M
   const [lo, hi] = delayRangeMs(s), depth = clamp(s.depth, 0, 1);
   const voices = s.kind === 'chorus' ? clamp(Math.round(s.voices), 1, 4) : 1, fb = s.kind === 'flanger' ? clamp(s.feedback, -.95, .95) : 0;
   const samplesPerMs = sampleRate / 1000, size = Math.ceil(hi * samplesPerMs) + 4, center = Math.round(s.delayMs * samplesPerMs);
+  // En mode Flanger Through-Zero, le décalage interne `center` retarde ensemble le Dry et le Wet
+  // afin que le balayage modulé traverse le zéro et produise les annulations de phase caractéristiques.
+  // Il est volontairement conservé à l'export hors ligne (sans recadrage ni troncature) pour la parité Worklet.
   const tz = s.kind === 'flanger' && s.throughZero, dryRing = tz ? center + 1 : 1, cycle = clamp(s.rateHz, 0, 40) / sampleRate;
   return source.map((input, channel) => {
     const out = new Float32Array(input.length), line = new Float32Array(size), dry = new Float32Array(dryRing);

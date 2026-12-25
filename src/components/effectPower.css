@@ -1,0 +1,12 @@
+#root#root#root .zonyx-advanced>footer>button.zonyx-power{position:relative;flex:0 0 auto;width:46px!important;min-width:46px!important;height:24px!important;min-height:24px!important;padding:0!important;border-radius:999px!important;border:1px solid #39ff14!important;background:rgba(57,255,20,.2)!important;box-shadow:0 0 9px #39ff1480,inset 0 0 6px #39ff1440!important;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+#root#root#root .zonyx-advanced>footer>button.zonyx-power .zonyx-power-thumb{position:absolute;top:2px;left:24px;width:18px;height:18px;border-radius:50%;background:#39ff14;box-shadow:0 0 8px #39ff14;transition:left .15s ease,background-color .15s ease,box-shadow .15s ease}
+#root#root#root .zonyx-advanced>footer>button.zonyx-power.is-off{border-color:#ff3b3b!important;background:rgba(255,59,59,.18)!important;box-shadow:0 0 9px #ff3b3b80,inset 0 0 6px #ff3b3b40!important}
+#root#root#root .zonyx-advanced>footer>button.zonyx-power.is-off .zonyx-power-thumb{left:2px;background:#ff3b3b;box-shadow:0 0 8px #ff3b3b}
+#root#root#root .zonyx-advanced>footer>button.zonyx-power.is-on:not(:disabled):is(:hover,:focus-visible){box-shadow:0 0 13px #39ff14,inset 0 0 7px #39ff1460!important}
+#root#root#root .zonyx-advanced>footer>button.zonyx-power.is-off:not(:disabled):is(:hover,:focus-visible){border-color:#ff3b3b!important;box-shadow:0 0 13px #ff3b3b,inset 0 0 7px #ff3b3b60!important}
+
+#root#root [data-effect-power="off"]>main{filter:grayscale(1) brightness(.75);opacity:.38;pointer-events:none;transition:opacity .2s ease,filter .2s ease}
+#root#root [data-effect-power="off"]>header h2{filter:grayscale(1);opacity:.5}
+#root#root [data-effect-power="off"]>footer>.zonyx-effect-status{filter:grayscale(1);opacity:.35}
+#root#root [data-effect-power="off"]>footer>button:last-of-type{opacity:.4;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#root#root#root .zonyx-advanced>footer>button.zonyx-power,#root#root#root .zonyx-advanced>footer>button.zonyx-power .zonyx-power-thumb,#root#root [data-effect-power="off"]>main{transition:none}}

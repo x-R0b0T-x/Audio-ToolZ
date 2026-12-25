@@ -5,5 +5,13 @@ coverage/
 .DS_Store
 *.log
 .env*
-!.env.example
 src-tauri/target/
+audit-output/
+single-staging/
+single-output/
+single-extracted/
+*.tmp
+*.bak
+*.orig
+Thumbs.db
+Desktop.ini
