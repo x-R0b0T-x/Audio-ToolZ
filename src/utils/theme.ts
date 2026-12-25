@@ -1,14 +1,19 @@
 import { useSyncExternalStore } from 'react';
 
-export type Theme = 'default' | 'matrix';
-export const THEMES: Theme[] = ['default', 'matrix'];
+export type Theme = 'default' | 'matrix' | 'foundry';
+export const THEMES: Theme[] = ['default', 'matrix', 'foundry'];
 
 const STORAGE_KEY = 'audiotoolz.theme';
 const listeners = new Set<() => void>();
 
+export function isValidTheme(value: unknown): value is Theme {
+  return typeof value === 'string' && (THEMES as readonly string[]).includes(value);
+}
+
 function readStored(): Theme {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'matrix' ? 'matrix' : 'default';
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return isValidTheme(raw) ? raw : 'default';
   } catch {
     return 'default';
   }
@@ -17,6 +22,7 @@ function readStored(): Theme {
 let current: Theme = readStored();
 
 function apply(theme: Theme): void {
+  if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (theme === 'default') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
@@ -45,6 +51,6 @@ function subscribe(cb: () => void): () => void {
 }
 
 export function useTheme() {
-  const theme = useSyncExternalStore(subscribe, getTheme);
+  const theme = useSyncExternalStore(subscribe, getTheme, () => 'default');
   return { theme, setTheme };
 }

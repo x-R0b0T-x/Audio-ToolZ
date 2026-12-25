@@ -676,7 +676,7 @@ export function ReverbModal(p: Props) {
               <div className="zonyx-rv-faders">
                 {(['direct', 'reflections', 'reverb'] as const).map((id, i) => (
                   <label key={id}>
-                    <div className="zonyx-rv-fader-track" style={{ '--zonyx-level': settings[id] / 100 } as React.CSSProperties}>
+                    <div className="zonyx-rv-fader-track" style={{ '--zonyx-level': settings[id] / 100, '--mh-fill': `${Math.max(0, Math.min(100, settings[id]))}%` } as React.CSSProperties}>
                       <div className="zonyx-rv-ticks" aria-hidden="true">
                         {[100, 75, 50, 25, 0].map((v) => (
                           <span key={v}>{v}</span>

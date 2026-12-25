@@ -14,6 +14,34 @@ import { drawShadedBar, makeShadeTable, zoomBlend } from '../utils/waveformShadi
 import { queryWaveformMinMax } from '../utils/waveformMipmap';
 import { refinedBpmInfo } from '../utils/refinedBpm';
 import { useI18n } from '../i18n';
+import foundryBrushedSteelUrl from '../assets/themes/foundry/plate-brushed-steel.png';
+import foundryBoltHexUrl from '../assets/themes/foundry/bolt-hex.png';
+
+let foundrySteelImg: HTMLImageElement | null = null;
+let foundryBoltImg: HTMLImageElement | null = null;
+let foundryAssetsListeners = new Set<() => void>();
+function ensureFoundryCanvasAssets(onLoad: () => void) {
+  if (typeof Image === 'undefined') return;
+  if (!foundrySteelImg) {
+    foundrySteelImg = new Image();
+    foundrySteelImg.onload = () => {
+      foundryAssetsListeners.forEach((fn) => fn());
+    };
+    foundrySteelImg.src = foundryBrushedSteelUrl;
+  }
+  if (!foundryBoltImg) {
+    foundryBoltImg = new Image();
+    foundryBoltImg.onload = () => {
+      foundryAssetsListeners.forEach((fn) => fn());
+    };
+    foundryBoltImg.src = foundryBoltHexUrl;
+  }
+  if (!foundrySteelImg.complete || !foundryBoltImg.complete) {
+    foundryAssetsListeners.add(onLoad);
+  } else {
+    foundryAssetsListeners.delete(onLoad);
+  }
+}
 
 export type SelectionChangeReason =
   | 'new'
@@ -124,6 +152,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
     borderSubtle: '#35394b',
     surfaceBg: '#1f222d',
     recordColor: '#fb4d6d',
+    foundryTheme: false,
   });
   const mainStaticCacheRef = useRef<{
     canvas: HTMLCanvasElement | null;
@@ -159,6 +188,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
     tc.borderSubtle = get('--border-subtle', '#35394b');
     tc.surfaceBg = get('--bg-surface', '#1f222d');
     tc.recordColor = get('--record-color', '#fb4d6d');
+    tc.foundryTheme = root.getAttribute('data-theme') === 'foundry';
     tc.key = key;
     tc.lastMs = now;
     return tc;
@@ -181,6 +211,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
       borderSubtle,
       surfaceBg,
       recordColor,
+      foundryTheme,
     } = theme;
     const textMuted = '#ffffff';
 
@@ -205,16 +236,83 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
         const plotW = Math.max(1, w - leftMargin);
         const plotH = Math.max(1, h - rulerHeight);
         const rulerTop = plotH;
-        if (isRecording) {
-          const ctx = mainCtx;
+        const paintSurface = (
+          ctx: CanvasRenderingContext2D,
+          x: number,
+          y: number,
+          width: number,
+          height: number,
+          sidePanel: boolean
+        ) => {
+          if (!foundryTheme) {
+            ctx.fillStyle = surfaceBg;
+            ctx.fillRect(x, y, width, height);
+            return;
+          }
+
+          ensureFoundryCanvasAssets(drawAll);
+
+          // Heavy raw rolled steel base gradient (never flat black!)
+          const gradient = sidePanel
+            ? ctx.createLinearGradient(x, y, x + width, y)
+            : ctx.createLinearGradient(x, y, x, y + height);
+          if (sidePanel) {
+            gradient.addColorStop(0, '#3a3632');
+            gradient.addColorStop(0.24, '#272421');
+            gradient.addColorStop(0.76, '#1f1c1a');
+            gradient.addColorStop(1, '#312c28');
+          } else {
+            gradient.addColorStop(0, '#3c3733');
+            gradient.addColorStop(0.28, '#262320');
+            gradient.addColorStop(0.78, '#1b1917');
+            gradient.addColorStop(1, '#2f251e');
+          }
+          ctx.fillStyle = gradient;
+          ctx.fillRect(x, y, width, height);
+
+          // Real seamless scratched brushed steel texture overlay
+          if (foundrySteelImg && foundrySteelImg.complete && foundrySteelImg.naturalWidth > 0) {
+            const pattern = ctx.createPattern(foundrySteelImg, 'repeat');
+            if (pattern) {
+              ctx.save();
+              ctx.globalAlpha = 0.72;
+              ctx.fillStyle = pattern;
+              ctx.fillRect(x, y, width, height);
+              ctx.restore();
+            }
+          }
+
+          // Subtle bevel lip & furnace heat patina along bottom edge
           ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.fillStyle = bg;
-          ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = surfaceBg;
-          ctx.fillRect(0, 0, leftMargin, h);
-          ctx.fillRect(0, rulerTop, w, rulerHeight);
-          ctx.strokeStyle = borderSubtle;
+          if (sidePanel) {
+            ctx.fillStyle = 'rgba(215, 203, 184, 0.14)';
+            ctx.fillRect(x, y, 1, height);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+            ctx.fillRect(x + width - 2, y, 2, height);
+          } else {
+            const heat = ctx.createLinearGradient(x, y, x, y + height);
+            heat.addColorStop(0, 'rgba(215, 203, 184, 0.10)');
+            heat.addColorStop(0.65, 'rgba(0, 0, 0, 0.12)');
+            heat.addColorStop(1, 'rgba(255, 101, 0, 0.22)');
+            ctx.fillStyle = heat;
+            ctx.fillRect(x, y, width, height);
+          }
+          ctx.restore();
+        };
+        const drawRivet = (ctx: CanvasRenderingContext2D, cx: number, cy: number, size = 14) => {
+          if (foundryBoltImg && foundryBoltImg.complete && foundryBoltImg.naturalWidth > 0) {
+            ctx.drawImage(foundryBoltImg, cx - size / 2, cy - size / 2, size, size);
+            return;
+          }
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#55504a';
+          ctx.fill();
+          ctx.restore();
+        };
+        const drawFrameEdges = (ctx: CanvasRenderingContext2D) => {
+          ctx.strokeStyle = foundryTheme ? 'rgba(182, 170, 154, 0.42)' : borderSubtle;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(0, rulerTop + 0.5);
@@ -222,6 +320,30 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           ctx.moveTo(leftMargin - 0.5, 0);
           ctx.lineTo(leftMargin - 0.5, h);
           ctx.stroke();
+          if (foundryTheme) {
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
+            ctx.beginPath();
+            ctx.moveTo(0, rulerTop + 1.5);
+            ctx.lineTo(w, rulerTop + 1.5);
+            ctx.moveTo(leftMargin + 0.5, 0);
+            ctx.lineTo(leftMargin + 0.5, h);
+            ctx.stroke();
+            // Chunky bolts ONLY at physical structural plate ends
+            drawRivet(ctx, 11, 11, 13);
+            drawRivet(ctx, 11, rulerTop + rulerHeight / 2, 14);
+            drawRivet(ctx, w - 11, rulerTop + rulerHeight / 2, 14);
+          }
+        };
+
+        if (isRecording) {
+          const ctx = mainCtx;
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+          paintSurface(ctx, 0, 0, leftMargin, h, true);
+          paintSurface(ctx, 0, rulerTop, w, rulerHeight, false);
+          drawFrameEdges(ctx);
 
           const rec = getRecordingPreview();
           ctx.fillStyle = recordColor;
@@ -270,6 +392,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             selBorder,
             borderSubtle,
             surfaceBg,
+            foundryTheme ? 1 : 0,
             activeDoc.id,
             total,
             sr,
@@ -300,18 +423,9 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
               ctx.fillStyle = bg;
               ctx.fillRect(0, 0, w, h);
 
-              ctx.fillStyle = surfaceBg;
-              ctx.fillRect(0, 0, leftMargin, h);
-              ctx.fillRect(0, rulerTop, w, rulerHeight);
-
-              ctx.strokeStyle = borderSubtle;
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.moveTo(0, rulerTop + 0.5);
-              ctx.lineTo(w, rulerTop + 0.5);
-              ctx.moveTo(leftMargin - 0.5, 0);
-              ctx.lineTo(leftMargin - 0.5, h);
-              ctx.stroke();
+              paintSurface(ctx, 0, 0, leftMargin, h, true);
+              paintSurface(ctx, 0, rulerTop, w, rulerHeight, false);
+              drawFrameEdges(ctx);
 
               const viewDuration = viewLen / sr;
               const targetTicks = Math.max(4, Math.floor(plotW / 100));
@@ -514,7 +628,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                   ctx.closePath();
                   ctx.fill();
                 };
-                ctx.fillStyle = '#39ff14';
+                ctx.fillStyle = foundryTheme ? '#ff6a00' : '#39ff14';
                 for (const m of marks) {
                   if (hoverSnapSample === m.sample) continue;
                   triangles(m.isDownbeat ? 5 : 4, m.isDownbeat ? 7 : 6, m.x);
@@ -548,7 +662,9 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                           leftMargin + ((Math.max(seg.startSample, viewStart) - viewStart) / viewLen) * plotW
                         ) + 0.5;
                       if (seg.startSample > viewStart) {
-                        ctx.strokeStyle = 'rgba(179, 77, 255, 0.45)';
+                        ctx.strokeStyle = foundryTheme
+                          ? 'rgba(255, 111, 20, 0.58)'
+                          : 'rgba(179, 77, 255, 0.45)';
                         ctx.lineWidth = 1;
                         ctx.setLineDash([5, 3]);
                         ctx.beginPath();
@@ -578,7 +694,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                       Math.round(leftMargin + ((cand.sample - viewStart) / viewLen) * plotW) + 0.5;
                     if (cand.accepted) {
                       if (pxPerBeat >= 36) {
-                        ctx.fillStyle = '#39ff14';
+                        ctx.fillStyle = foundryTheme ? '#ffad1f' : '#39ff14';
                         ctx.fillText(`K ${Math.round(cand.confidence * 100)}%`, cx + 4, 14);
                       }
                       continue;
@@ -661,7 +777,9 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                       leftMargin + ((track.startSample - viewStart) / viewLen) * plotW
                     ) + 0.5;
 
-                  ctx.strokeStyle = 'rgba(241, 250, 140, 0.58)';
+                  ctx.strokeStyle = foundryTheme
+                    ? 'rgba(255, 133, 24, 0.74)'
+                    : 'rgba(241, 250, 140, 0.58)';
                   ctx.lineWidth = 1.2;
                   ctx.setLineDash([4, 3]);
                   ctx.beginPath();
@@ -682,7 +800,9 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                   if (boxX > lastLabelRight + 6) {
                     ctx.fillStyle = 'rgba(19, 21, 28, 0.88)';
                     ctx.fillRect(boxX, badgeY, boxW, 17);
-                    ctx.strokeStyle = 'rgba(241, 250, 140, 0.65)';
+                    ctx.strokeStyle = foundryTheme
+                      ? 'rgba(255, 151, 34, 0.82)'
+                      : 'rgba(241, 250, 140, 0.65)';
                     ctx.lineWidth = 1;
                     ctx.strokeRect(boxX + 0.5, badgeY + 0.5, boxW - 1, 16);
 
@@ -719,7 +839,9 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
 
                   const drawBoundaryLine = (lx: number, isHovered: boolean) => {
                     if (isHovered) {
-                      ctx.fillStyle = 'rgba(57, 255, 20, 0.18)';
+                      ctx.fillStyle = foundryTheme
+                        ? 'rgba(255, 88, 0, 0.2)'
+                        : 'rgba(57, 255, 20, 0.18)';
                       ctx.fillRect(lx - 3, 0, 6, plotH);
                     }
                     ctx.strokeStyle = selBorder;
@@ -886,8 +1008,9 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             const vx0 = overviewRangeRef.current[0] / total * w, vx1 = overviewRangeRef.current[1] / total * w;
             ovCtx.fillStyle = selBg; ovCtx.fillRect(vx0, 0, Math.max(3, vx1 - vx0), h);
             const gpuOn = document.documentElement.getAttribute('data-gpu') !== 'off';
-            ovCtx.strokeStyle = '#39ff14'; ovCtx.lineWidth = 2;
-            if (gpuOn) { ovCtx.shadowColor = '#39ff14'; ovCtx.shadowBlur = 7; }
+            const selectionColor = foundryTheme ? selBorder : '#39ff14';
+            ovCtx.strokeStyle = selectionColor; ovCtx.lineWidth = 2;
+            if (gpuOn) { ovCtx.shadowColor = selectionColor; ovCtx.shadowBlur = 7; }
             ovCtx.strokeRect(vx0 + 0.5, 0.5, Math.max(3, vx1 - vx0) - 1, h - 1);
             ovCtx.shadowBlur = 0;
 

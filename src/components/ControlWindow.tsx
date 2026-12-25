@@ -36,6 +36,8 @@ export type TransportPlayMode = 'idle' | 'play' | 'loop' | 'reverse' | 'fast';
 
 /* Position 3 : nombre de colonnes ajoutees par seconde dans la waveform coloree (plus c'est haut, plus les pics sont fins). */
 const COLORED_COLUMNS_PER_SECOND = 120;
+const rangeFillPercent = (value: number, min: number, max: number) =>
+  Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
 
 interface ControlWindowProps {
   visible: boolean;
@@ -581,7 +583,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
     <aside
       ref={controlAsideRef}
       aria-label={tx("Fenêtre de contrôle flottante", "Floating control window", lang)}
-      className="fixed z-40 rounded-xl border shadow-2xl overflow-hidden select-none"
+      className="zonyx-control-window fixed z-40 rounded-xl border shadow-2xl overflow-hidden select-none"
       style={{
         right: `${rightOffset}px`,
         bottom: `${bottomOffset}px`,
@@ -654,6 +656,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
           <div className="flex items-center gap-1">
             <button
               type="button"
+              data-transport="play"
               title={tx("Lecture", "Play", lang)}
               disabled={!hasDocument || isRecording}
               onClick={onPlay}
@@ -699,6 +702,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
             <div className="col-span-5 space-y-1.5">
               <div className="grid grid-cols-4 gap-1">
                 <TransportButton
+                  transportRole="play"
                   label={tx("Lecture", "Play", lang)}
                   active={isPlaying && playMode === 'play'}
                   disabled={!hasDocument || isRecording}
@@ -706,6 +710,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
                   icon={<Play className="w-3.5 h-3.5" />}
                 />
                 <TransportButton
+                  transportRole="loop"
                   label={tx("Boucle", "Loop", lang)}
                   active={isPlaying && isLooping}
                   disabled={!hasDocument || isRecording}
@@ -713,6 +718,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
                   icon={<Repeat className="w-3.5 h-3.5" />}
                 />
                 <TransportButton
+                  transportRole="pause"
                   label="Pause"
                   active={isPaused}
                   disabled={!isPlaying}
@@ -720,6 +726,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
                   icon={<Pause className="w-3.5 h-3.5" />}
                 />
                 <TransportButton
+                  transportRole="stop"
                   label="Stop"
                   disabled={!isPlaying && !isPaused && !isRecording}
                   onClick={onStop}
@@ -728,6 +735,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
               </div>
               <div className="grid grid-cols-3 gap-1">
                 <TransportButton
+                  transportRole="reverse"
                   label={tx("<< Envers", "<< Reverse", lang)}
                   active={isPlaying && playMode === 'reverse'}
                   disabled={!hasDocument || isRecording}
@@ -735,6 +743,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
                   icon={<Rewind className="w-4 h-4" />}
                 />
                 <TransportButton
+                  transportRole="fast"
                   label=">> 2x"
                   active={isPlaying && playMode === 'fast'}
                   disabled={!hasDocument || isRecording}
@@ -742,6 +751,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
                   icon={<FastForward className="w-4 h-4" />}
                 />
                 <TransportButton
+                  transportRole="record"
                   label={tx("Enregistrer", "Record", lang)}
                   active={isRecording}
                   isRecord
@@ -767,6 +777,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
                   step={0.5}
                   value={volumeDb}
                   data-zonyx-default="0"
+                  style={{ '--mh-fill-start': '0%', '--mh-fill-end': `${rangeFillPercent(volumeDb, -40, 12)}%` } as React.CSSProperties}
                   onDoubleClick={() => onVolumeChange(0)}
                   onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
                   className="w-full studio-slider"
@@ -786,6 +797,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
                   step={0.05}
                   value={balance}
                   data-zonyx-default="0"
+                  style={{ '--mh-fill-start': `${Math.min(50, rangeFillPercent(balance, -1, 1))}%`, '--mh-fill-end': `${Math.max(50, rangeFillPercent(balance, -1, 1))}%` } as React.CSSProperties}
                   onDoubleClick={() => onBalanceChange(0)}
                   onChange={(e) => onBalanceChange(parseFloat(e.target.value))}
                   className="w-full studio-slider"
@@ -805,6 +817,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
                   step={0.05}
                   value={speedRatio}
                   data-zonyx-default="1"
+                  style={{ '--mh-fill-start': '0%', '--mh-fill-end': `${rangeFillPercent(speedRatio, 0.5, 2)}%` } as React.CSSProperties}
                   onDoubleClick={() => onSpeedChange(1)}
                   onChange={(e) => onSpeedChange(parseFloat(e.target.value))}
                   className="w-full studio-slider"
@@ -843,6 +856,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
 };
 
 function TransportButton({
+  transportRole,
   label,
   icon,
   active,
@@ -850,6 +864,7 @@ function TransportButton({
   isRecord,
   onClick,
 }: {
+  transportRole?: string;
   label: string;
   icon: React.ReactNode;
   active?: boolean;
@@ -861,6 +876,7 @@ function TransportButton({
   return (
     <button
       type="button"
+      data-transport={transportRole}
       title={label}
       disabled={disabled}
       onClick={onClick}

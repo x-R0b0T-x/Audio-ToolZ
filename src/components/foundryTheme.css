@@ -1,0 +1,2921 @@
+/*
+ * Theme FOUNDRY (Realisme industriel extreme) pour Audio ToolZ v2.1.
+ *
+ * Direction artistique :
+ * - Machine industrielle lourde, vieillie, rayee et patinee, posee au-dessus d'un four incandescent.
+ * - Acier noirci, fonte, anthracite profond, acier vieilli et metal brule (#743313).
+ * - Panneaux et ecrans en plexiglas industriel fume, raye, legerement voile et abime.
+ * - Potards vieux metal lourd (40-50 ans d'usage), ecailles, differencies individuellement.
+ * - Faders mecaniques massifs encastres, suivis par une lumiere incandescente intense.
+ * - Eclairage d'interaction extreme (data-foundry-hot="active" / "cooling") avec braise residuelle.
+ * - Preservation stricte des couleurs fonctionnelles audio (vumetres vert/jaune/orange/rouge).
+ * - Zero accent violet, vert neon ou bleu futuriste. Zero tiret cadratin.
+ */
+
+html:root[data-theme="foundry"] {
+  color-scheme: dark;
+
+  /* Palette officielle Foundry */
+  --fd-anthracite: #171717;
+  --fd-blackened: #202020;
+  --fd-black: #0B0B0B;
+  --fd-graphite: #292929;
+  --fd-aged-steel: #55504A;
+  --fd-bare-steel: #7A736A;
+  --fd-burnt: #743313;
+  --fd-molten: #FF6500;
+  --fd-incandescent: #FF8A00;
+  --fd-hot: #FFC078;
+  --fd-white-hot: #FFF1D0;
+  --fd-ivory: #D7CBB8;
+  --fd-ivory-dim: #9E9281;
+  --fd-ivory-muted: #766D61;
+
+  /* Micro-textures SVG data-URI (zéro asset externe, 60 FPS) */
+  --fd-grain-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E");
+  --fd-scratches-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M8 22 L92 17 M124 44 L214 39 M18 86 L76 92 M146 112 L232 104 M4 152 L116 144 M130 184 L224 192 M44 218 L142 206 M172 16 L236 28' stroke='%23a69c8e' stroke-opacity='0.10' stroke-width='0.7'/%3E%3Cpath d='M36 6 L108 32 M182 62 L212 108 M28 118 L68 172 M156 142 L196 178 M92 188 L128 232' stroke='%23000' stroke-opacity='0.34' stroke-width='0.9'/%3E%3Cpath d='M62 66 L142 61 M10 198 L66 194 M188 214 L234 211 M108 98 L138 96' stroke='%23d7cbb8' stroke-opacity='0.07' stroke-width='0.5'/%3E%3C/g%3E%3C/svg%3E");
+  --fd-plexiglass-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='none'%3E%3Cpath d='M-10 42 L270 18 M-10 156 L270 128 M24 -10 L118 270 M188 -10 L146 270' stroke='%23e8dfd2' stroke-opacity='0.045' stroke-width='0.6'/%3E%3Cpath d='M16 94 Q92 84 148 112 M112 202 Q178 188 238 220 M42 18 Q84 44 134 28' stroke='%23ffffff' stroke-opacity='0.04' stroke-width='1.1'/%3E%3Ccircle cx='68' cy='76' r='34' stroke='%23d7cbb8' stroke-opacity='0.032' stroke-width='0.7'/%3E%3Ccircle cx='206' cy='186' r='44' stroke='%23d7cbb8' stroke-opacity='0.028' stroke-width='0.8'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* Surfaces acier lamine, fonte, graphite et plexiglas fume (anti-repetition par tailles premieres) */
+  --fd-plate-cast:
+    url("../assets/themes/foundry/plate-wear-overlay.png") 17px 29px / 479px 479px repeat,
+    radial-gradient(ellipse at 14% 8%, rgb(175 162 146 / 8%), transparent 40%),
+    radial-gradient(ellipse at 86% 96%, rgb(116 51 19 / 22%), transparent 44%),
+    linear-gradient(155deg, rgb(28 25 23 / 18%) 0%, rgb(14 12 11 / 34%) 100%),
+    url("../assets/themes/foundry/plate-cast-iron.png") center / 643px 643px repeat;
+
+  --fd-plate-anthracite:
+    url("../assets/themes/foundry/plate-wear-overlay.png") 93px 47px / 479px 479px repeat,
+    radial-gradient(ellipse at 8% 0%, rgb(148 138 126 / 8%), transparent 36%),
+    radial-gradient(ellipse at 92% 100%, rgb(116 51 19 / 20%), transparent 42%),
+    linear-gradient(176deg, rgb(24 22 20 / 26%) 0%, rgb(12 11 10 / 42%) 100%),
+    url("../assets/themes/foundry/plate-cast-iron.png") 41px 67px / 593px 593px repeat;
+
+  --fd-plate-graphite:
+    url("../assets/themes/foundry/plate-wear-overlay.png") 53px 113px / 479px 479px repeat,
+    radial-gradient(ellipse at 80% 10%, rgb(138 128 118 / 9%), transparent 36%),
+    radial-gradient(ellipse at 16% 96%, rgb(116 51 19 / 24%), transparent 42%),
+    linear-gradient(142deg, rgb(26 24 22 / 14%) 0%, rgb(14 13 12 / 30%) 100%),
+    url("../assets/themes/foundry/plate-brushed-steel.png") center / 643px 643px repeat;
+
+  --fd-plate-beam:
+    url("../assets/themes/foundry/plate-wear-overlay.png") 13px 19px / 479px 479px repeat,
+    radial-gradient(ellipse at 50% 110%, rgb(255 101 0 / 24%), transparent 62%),
+    linear-gradient(180deg, rgb(42 38 34 / 36%) 0%, rgb(18 16 15 / 48%) 62%, rgb(40 20 10 / 52%) 100%),
+    url("../assets/themes/foundry/plate-brushed-steel.png") center / 593px 593px repeat;
+
+  --fd-plexiglass-bg:
+    url("../assets/themes/foundry/plexiglass-scratched.png") center / cover no-repeat,
+    radial-gradient(ellipse at 18% 10%, rgb(235 224 206 / 6%), transparent 38%),
+    radial-gradient(ellipse at 84% 90%, rgb(116 51 19 / 14%), transparent 42%),
+    linear-gradient(160deg, rgb(20 18 17 / 92%) 0%, rgb(9 9 9 / 96%) 62%, rgb(16 12 10 / 95%) 100%);
+
+  /* Boulons hexagonaux et vis fendues 3D en PNG transparent */
+  --mh-fastener: url("../assets/themes/foundry/bolt-hex.png");
+  --mh-corner-bolts:
+    url("../assets/themes/foundry/bolt-hex.png"),
+    url("../assets/themes/foundry/screw-slotted.png"),
+    url("../assets/themes/foundry/screw-slotted.png"),
+    url("../assets/themes/foundry/bolt-hex.png");
+
+  /* Alias compatibilite avec tests et variables partagees */
+  --mh-black: var(--fd-black);
+  --mh-cavity: #090808;
+  --mh-steel: var(--fd-anthracite);
+  --mh-panel: var(--fd-blackened);
+  --mh-raised: var(--fd-graphite);
+  --mh-edge: var(--fd-aged-steel);
+  --mh-edge-light: #8d8478;
+  --mh-text: var(--fd-ivory);
+  --mh-text-soft: var(--fd-ivory-dim);
+  --mh-text-dim: var(--fd-ivory-muted);
+  --mh-amber: var(--fd-molten);
+  --mh-amber-bright: var(--fd-incandescent);
+  --mh-amber-hot: var(--fd-hot);
+  --mh-molten-core: var(--fd-white-hot);
+  --mh-molten-amber: var(--fd-incandescent);
+  --mh-molten-orange: var(--fd-molten);
+
+  /* Variables systeme Audio ToolZ rebindees vers Foundry */
+  --green: var(--fd-molten);
+  --green-rgb: 255, 101, 0;
+  --violet: #a04714;
+  --violet-rgb: 160, 71, 20;
+  --violet-hover: var(--fd-incandescent);
+  --violet-icon: var(--fd-hot);
+  --violet-strong: var(--fd-burnt);
+  --violet-knob-dark: #141312;
+  --violet-knob: #2f2c29;
+  --red: #df421f;
+  --yellow: var(--fd-hot);
+  --cyan: var(--fd-incandescent);
+  --canvas: var(--fd-black);
+  --canvas-wave: #060505;
+  --wave-bg: #050505;
+  --wave-grid: rgb(255 120 20 / 11%);
+  --playhead: var(--fd-white-hot);
+  --border-line: #3a3632;
+  --halo-green-line: rgb(255 138 0 / 88%);
+  --halo-green-inner: rgb(255 101 0 / 24%);
+  --halo-green-outer: rgb(116 51 19 / 46%);
+  --halo-green-icon: rgb(255 192 120 / 74%);
+  --halo-green-window: var(--fd-molten);
+  --halo-green-window-inner: rgb(255 101 0 / 28%);
+  --halo-green-window-outer: rgb(116 51 19 / 58%);
+  --halo-green-window-far: rgb(62 24 8 / 42%);
+  --halo-green-knob: rgb(255 101 0 / 82%);
+  --halo-green-thumb: rgb(255 138 0 / 88%);
+  --bg-canvas: var(--fd-black);
+  --bg-surface: var(--fd-anthracite);
+  --bg-elevated: var(--fd-blackened);
+  --bg-hover: #2d2824;
+  --bg-input: #0e0d0c;
+  --bg-panel: #121110;
+  --border-subtle: #322f2b;
+  --border-strong: var(--fd-aged-steel);
+  --text-primary: var(--fd-ivory);
+  --text-secondary: var(--fd-ivory-dim);
+  --text-muted: var(--fd-ivory-muted);
+  --accent-primary: var(--fd-molten);
+  --accent-primary-hover: var(--fd-incandescent);
+  --accent-secondary: var(--fd-hot);
+  --accent-soft: rgb(255 101 0 / 16%);
+  --wave-left: #ff4500;
+  --wave-right: #ff9924;
+  --wave-selection: rgb(255 101 0 / 22%);
+  --wave-selection-border: #ffc078;
+  --meter-low: #38c96b;
+  --meter-mid: #f0d34f;
+  --meter-high: #ed4944;
+  --icon-stroke: var(--fd-ivory);
+  --icon-fill: rgb(255 101 0 / 14%);
+  --icon-accent: var(--fd-molten);
+}
+
+/* ===========================
+ * 1. MACHINE AU-DESSUS D'UN FOUR INCANDESCENT
+ * =========================== */
+html[data-theme="foundry"],
+html[data-theme="foundry"] body {
+  color: var(--fd-ivory);
+  background: var(--fd-black);
+}
+
+html[data-theme="foundry"] #root > div {
+  position: relative;
+  isolation: isolate;
+  user-select: none;
+  background:
+    radial-gradient(ellipse 90% 24% at 50% 106%, rgb(255 101 0 / 34%) 0%, rgb(116 51 19 / 28%) 42%, transparent 74%),
+    radial-gradient(ellipse 50% 14% at 22% 104%, rgb(255 192 120 / 20%), transparent 62%),
+    radial-gradient(ellipse 50% 14% at 78% 104%, rgb(255 138 0 / 22%), transparent 62%),
+    var(--fd-grain-svg),
+    linear-gradient(180deg, #0b0b0b 0%, #141312 68%, #1d100a 100%);
+}
+
+/* Foyer incandescent sous toute la base de la machine */
+html[data-theme="foundry"] #root > div::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to top,
+      rgb(255 101 0 / 28%) 0%,
+      rgb(180 62 8 / 12%) 34%,
+      transparent 100%
+    ),
+    url("../assets/themes/foundry/furnace-embers.png") bottom center / 512px 56px repeat-x;
+  animation: foundry-furnace-pulse 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes foundry-furnace-pulse {
+  0% { opacity: 0.72; }
+  50% { opacity: 0.96; }
+  100% { opacity: 0.8; }
+}
+
+html[data-theme="foundry"] #root :is(input, textarea, select) {
+  user-select: auto;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root {
+  --green: var(--fd-molten) !important;
+  --violet: #a04714 !important;
+  --accent-primary: var(--fd-molten) !important;
+  --accent-secondary: var(--fd-hot) !important;
+  --accent-primary-hover: var(--fd-incandescent) !important;
+  --icon-stroke: var(--fd-ivory) !important;
+  --icon-fill: rgb(255 101 0 / 16%) !important;
+  --icon-highlight: var(--fd-hot) !important;
+  --border-strong: var(--fd-aged-steel) !important;
+  --halo-green-line: rgb(255 138 0 / 88%) !important;
+  --halo-green-window: var(--fd-molten) !important;
+  --halo-green-knob: rgb(255 101 0 / 88%) !important;
+  --halo-green-thumb: rgb(255 138 0 / 92%) !important;
+  --zonyx-control-color: var(--fd-molten) !important;
+  --zonyx-fader-glow: var(--fd-molten) !important;
+}
+
+/* Chambre vide : four sombre sous plexiglas fume, zero vert neon */
+html[data-theme="foundry"] main[data-testid="empty-workspace"] {
+  position: relative;
+  background:
+    radial-gradient(ellipse 84% 34% at 50% 106%, rgb(255 101 0 / 48%) 0%, rgb(116 51 19 / 34%) 38%, transparent 72%),
+    radial-gradient(ellipse 40% 16% at 50% 102%, rgb(255 241 208 / 28%) 0%, rgb(255 138 0 / 18%) 40%, transparent 78%),
+    var(--fd-plexiglass-svg),
+    var(--fd-grain-svg),
+    linear-gradient(180deg, #0b0b0b 0%, #121110 56%, #1f110a 100%) !important;
+  box-shadow: inset 0 -4px 48px rgb(255 101 0 / 28%), inset 0 2px 24px #000 !important;
+}
+
+html[data-theme="foundry"] #root#root#root .zonyx-mood-thought {
+  background: var(--fd-plexiglass-bg) !important;
+  border: 2px solid var(--fd-burnt) !important;
+  color: var(--fd-ivory) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(215 203 184 / 16%),
+    inset 0 -10px 24px rgb(255 101 0 / 14%),
+    0 12px 28px #000e,
+    0 0 18px rgb(255 101 0 / 28%) !important;
+  text-shadow: 0 2px 4px #000, 0 0 10px rgb(255 101 0 / 40%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root .zonyx-mood-thought::before {
+  border-top-color: var(--fd-burnt) !important;
+}
+
+html[data-theme="foundry"] #root#root#root .zonyx-mood-thought::after {
+  border-top-color: #131110 !important;
+}
+
+html[data-theme="foundry"] #root#root#root [data-zonyx-welcome-art] [data-zonyx-brand="audio"],
+html[data-theme="foundry"] #root#root#root [data-zonyx-welcome-art] [data-zonyx-brand="tool"],
+html[data-theme="foundry"] #root#root#root [data-zonyx-welcome-art] [data-zonyx-brand="z"] {
+  color: var(--fd-incandescent) !important;
+  text-shadow:
+    0 2px 0 #1c0800,
+    0 0 10px rgb(255 101 0 / 88%),
+    0 0 22px rgb(255 101 0 / 50%) !important;
+}
+
+/* ===========================
+ * 2. EN-TETE, PLAQUE TITRE & BARRE D'OUTILS
+ * =========================== */
+html[data-theme="foundry"] header.zonyx-top-header {
+  position: relative;
+  gap: 8px !important;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+  background: var(--fd-plate-beam);
+  border-bottom: 2px solid var(--fd-black);
+  box-shadow:
+    inset 0 1px rgb(138 128 116 / 45%),
+    inset 0 -1px rgb(255 101 0 / 30%),
+    0 4px 12px #000e;
+}
+
+html[data-theme="foundry"] header.zonyx-top-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--mh-fastener), var(--mh-fastener);
+  background-size: 9px 9px;
+  background-position: left 4px center, right 4px center;
+  background-repeat: no-repeat;
+  opacity: 0.92;
+}
+
+html[data-theme="foundry"] header.zonyx-top-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="foundry"] header.zonyx-top-header .zonyx-menu-nav {
+  gap: 2px !important;
+}
+
+html[data-theme="foundry"] header.zonyx-top-header .zonyx-menu-trigger {
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  font-size: 13px !important;
+}
+
+html[data-theme="foundry"] header.zonyx-top-header .zonyx-menu-nav > span[aria-hidden="true"] {
+  margin-left: 2px !important;
+  margin-right: 2px !important;
+  background: rgb(85 80 74 / 50%) !important;
+}
+
+/* Plaque industrielle centrale Audio ToolZ entierement en orange incandescent */
+html[data-theme="foundry"] #root#root#root#root#root [data-testid="header-brand-title"] {
+  position: relative;
+  padding-inline: 24px !important;
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 2px !important;
+  background:
+    radial-gradient(ellipse at 50% 115%, rgb(255 101 0 / 42%) 0%, rgb(116 51 19 / 22%) 46%, transparent 76%),
+    var(--fd-grain-svg),
+    var(--fd-scratches-svg),
+    linear-gradient(180deg, #24211f 0%, #100f0e 65%, #1d120c 100%) !important;
+  box-shadow:
+    inset 0 1px rgb(160 148 134 / 45%),
+    inset 0 -2px rgb(255 101 0 / 46%),
+    0 3px 10px #000e,
+    0 0 14px rgb(255 101 0 / 26%) !important;
+  filter: none !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-testid="header-brand-title"]::before {
+  content: none !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-testid="header-brand-title"]::after {
+  background:
+    radial-gradient(ellipse at 50% 108%, rgb(255 101 0 / 28%), transparent 72%),
+    linear-gradient(180deg, #1d1b19, #0c0b0a) !important;
+  box-shadow: inset 0 1px rgb(120 112 102 / 40%), inset 0 -1px #060606 !important;
+  border-radius: 1px !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-testid="header-brand-title"] > span[data-zonyx-brand="audio"],
+html[data-theme="foundry"] #root#root#root#root#root [data-testid="header-brand-title"] > span[data-zonyx-brand="tool"],
+html[data-theme="foundry"] #root#root#root#root#root [data-testid="header-brand-title"] > span[data-zonyx-brand="z"] {
+  position: relative;
+  z-index: 3;
+  color: var(--fd-incandescent) !important;
+  text-shadow:
+    0 1px 0 #1c0800,
+    0 0 7px rgb(255 101 0 / 92%),
+    0 0 16px rgb(255 101 0 / 56%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-testid="header-brand-title"] > span[data-zonyx-brand="z"] {
+  color: var(--fd-hot) !important;
+  text-shadow:
+    0 1px 0 #1c0800,
+    0 0 8px rgb(255 192 120 / 90%),
+    0 0 18px rgb(255 101 0 / 74%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-spinning-logo,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-brand-logo {
+  filter: grayscale(1) sepia(0.95) saturate(2.1) hue-rotate(346deg) contrast(1.14) !important;
+}
+
+html[data-theme="foundry"] .zonyx-main-effect-toolbar {
+  position: relative;
+  color: var(--fd-ivory);
+  background: var(--fd-plate-anthracite);
+  border-top: 2px solid var(--fd-black);
+  border-bottom: 2px solid var(--fd-black);
+  box-shadow:
+    inset 0 1px rgb(120 112 102 / 36%),
+    inset 0 -1px rgb(255 101 0 / 22%),
+    0 3px 8px #000e;
+  padding-left: 18px !important;
+  padding-right: 18px !important;
+}
+
+html[data-theme="foundry"] .zonyx-main-effect-toolbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--mh-fastener), var(--mh-fastener);
+  background-size: 14px 14px;
+  background-position: left 5px center, right 5px center;
+  background-repeat: no-repeat;
+  opacity: 0.95;
+}
+
+/* ===========================
+ * 3. BOUTONS ET COMMUTATEURS INDUSTRIELS LOURDS
+ * =========================== */
+html[data-theme="foundry"] .zonyx-menu-trigger,
+html[data-theme="foundry"] .zonyx-toolbar-action,
+html[data-theme="foundry"] .zonyx-doc-tab,
+html[data-theme="foundry"] #root button:not([role="slider"]):not(.zonyx-power):not(.zonyx-resize-grip):not([role="menuitem"]):not(.zonyx-eq-point):not(.zonyx-help-trigger),
+html[data-theme="foundry"] #root select {
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plate-beam) !important;
+  border: 1.5px solid #090808 !important;
+  border-radius: 2px !important;
+  box-shadow:
+    inset 0 1px rgb(166 152 136 / 38%),
+    inset 0 -2px #050505,
+    inset 0 0 0 1px rgb(85 80 74 / 24%),
+    0 2px 5px #000e !important;
+  text-shadow: 0 1px #000;
+}
+
+/* Boutons enclencheurs d'usine forges en 9-slice PBR (Annuler, Appliquer, menu, Tempo, Freeze, Prereglages, Room/Hall/...) */
+html[data-theme="foundry"] #root#root#root#root#root :is(
+  nav.zonyx-menu-nav > button,
+  button.zonyx-gpu-badge,
+  .zonyx-advanced > footer > button:not(.zonyx-power):not(.zonyx-resize-grip),
+  .zonyx-rv-tempo,
+  button.atz-studio-toggle,
+  .atz-studio-seg > button,
+  .zonyx-rv-topbar button:not(.zonyx-help-trigger),
+  section.zonyx-mastering-panel button:not(.zm-switch):not(.zonyx-help-trigger):not(.zm-slot-name)
+) {
+  color: var(--fd-ivory) !important;
+  background: transparent !important;
+  border: 2px solid transparent !important;
+  border-radius: 0 !important;
+  border-image: url("../assets/themes/foundry/switch-idle.png") 20 fill / 8px stretch !important;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 75%) !important;
+  text-shadow: 0 1px 1px #000 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(
+  nav.zonyx-menu-nav > button,
+  button.zonyx-gpu-badge,
+  .zonyx-advanced > footer > button:not(.zonyx-power):not(.zonyx-resize-grip),
+  .zonyx-rv-tempo,
+  button.atz-studio-toggle,
+  .atz-studio-seg > button,
+  .zonyx-rv-topbar button:not(.zonyx-help-trigger),
+  section.zonyx-mastering-panel button:not(.zm-switch):not(.zonyx-help-trigger):not(.zm-slot-name)
+):not(:disabled):hover {
+  color: var(--fd-white-hot) !important;
+  border-image: url("../assets/themes/foundry/switch-hover.png") 20 fill / 8px stretch !important;
+  text-shadow: 0 1px #000, 0 0 7px rgb(255 138 0 / 72%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(
+  nav.zonyx-menu-nav > button[aria-expanded="true"],
+  button.zonyx-gpu-badge.is-active,
+  .zonyx-advanced > footer > button:not(.zonyx-power):not(.zonyx-resize-grip):active,
+  .zonyx-rv-tempo[aria-pressed="true"],
+  button.atz-studio-toggle.is-on,
+  .atz-studio-seg > button.is-on,
+  .zonyx-rv-topbar button[aria-pressed="true"]:not(.zonyx-help-trigger),
+  section.zonyx-mastering-panel button:is(.is-on, .is-active, [aria-pressed="true"]):not(.zm-switch):not(.zonyx-help-trigger)
+) {
+  transform: translateY(1px);
+  color: var(--fd-white-hot) !important;
+  border-image: url("../assets/themes/foundry/switch-pressed.png") 20 fill / 8px stretch !important;
+  box-shadow: inset 0 2px 6px #000, 0 0 12px rgb(255 101 0 / 48%) !important;
+  text-shadow: 0 1px #000, 0 0 9px rgb(255 192 120 / 85%) !important;
+}
+
+html[data-theme="foundry"] #root button:not(:disabled):not([aria-disabled="true"]):not([role="slider"]):not(.zonyx-power):not(.zonyx-resize-grip):not([role="menuitem"]):not(.zonyx-eq-point):is(:hover, :focus-visible),
+html[data-theme="foundry"] #root button[aria-pressed="true"]:not([role="slider"]):not(.zonyx-power),
+html[data-theme="foundry"] #root button.is-on:not(.zonyx-power) {
+  color: var(--fd-white-hot) !important;
+  border-color: var(--fd-burnt) !important;
+  background:
+    radial-gradient(ellipse at 50% 85%, rgb(255 101 0 / 38%), transparent 68%),
+    var(--fd-grain-svg),
+    linear-gradient(180deg, #4f260d 0%, #2b1508 55%, #160c05 100%) !important;
+  box-shadow:
+    inset 0 1px rgb(255 192 120 / 62%),
+    inset 0 -2px #090503,
+    inset 0 0 10px rgb(255 101 0 / 32%),
+    0 0 12px rgb(255 101 0 / 42%) !important;
+  text-shadow: 0 1px #000, 0 0 6px rgb(255 138 0 / 62%) !important;
+}
+
+html[data-theme="foundry"] #root button:not([role="slider"]):not(.zonyx-power):not(.zonyx-resize-grip):not([role="menuitem"]):active {
+  transform: translateY(1px);
+  color: var(--fd-hot) !important;
+  background: linear-gradient(180deg, #0b0a09, #221d1a 82%, #110f0e) !important;
+  box-shadow: inset 0 3px 7px #000e, inset 0 0 8px rgb(255 101 0 / 26%) !important;
+}
+
+html[data-theme="foundry"] #root button:disabled,
+html[data-theme="foundry"] #root [aria-disabled="true"] {
+  color: #6b645c !important;
+  filter: saturate(0.28);
+  opacity: 0.56;
+}
+
+html[data-theme="foundry"] #root :is(button, input, select, [role="slider"]):focus-visible {
+  outline: 1.5px solid var(--fd-incandescent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Menus deroulants en plexiglas fume usure */
+html[data-theme="foundry"] [role="menu"] {
+  background: var(--fd-plexiglass-bg) !important;
+  backdrop-filter: blur(4px);
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  box-shadow:
+    inset 0 1px rgb(160 148 134 / 30%),
+    inset 0 -1px rgb(255 101 0 / 26%),
+    0 16px 38px #000f !important;
+}
+
+html[data-theme="foundry"] [role="menu"] hr {
+  border-color: #2e2a26 !important;
+}
+
+html[data-theme="foundry"] [role="menu"] [role="menuitem"] {
+  color: var(--fd-ivory) !important;
+  border-radius: 2px !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root [role="menu"] button:not(:disabled):is(:hover, :focus-visible),
+html[data-theme="foundry"] [role="menu"] [role="menuitem"]:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--fd-white-hot) !important;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgb(255 101 0 / 34%), transparent 70%),
+    linear-gradient(180deg, #4b240e, #1d0e06) !important;
+  box-shadow: inset 0 0 0 1px var(--fd-burnt) !important;
+  text-shadow: 0 0 7px rgb(255 138 0 / 60%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root [role="menu"] button:not(:disabled):is(:hover, :focus-visible) :is(span, small, .zonyx-effect-name, .zonyx-effect-name > span) {
+  color: var(--fd-white-hot) !important;
+}
+
+@layer zonyx-header-motion {
+  html[data-theme="foundry"] #root#root button.zonyx-menu-trigger:not(:disabled):is(:hover, :focus-visible),
+  html[data-theme="foundry"] #root#root button.zonyx-menu-trigger[aria-expanded="true"] {
+    color: var(--fd-white-hot) !important;
+    border-color: var(--fd-burnt) !important;
+    background:
+      radial-gradient(ellipse at 50% 90%, rgb(255 101 0 / 36%), transparent 70%),
+      linear-gradient(180deg, #4f260d, #1a0d06) !important;
+    box-shadow: inset 0 1px rgb(255 192 120 / 56%), inset 0 -2px #070503, 0 0 10px rgb(255 101 0 / 42%) !important;
+    text-shadow: 0 0 7px rgb(255 138 0 / 62%) !important;
+  }
+
+  html[data-theme="foundry"] #root#root button.zonyx-toolbar-action:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) {
+    --icon-stroke: var(--fd-hot) !important;
+    --icon-highlight: var(--fd-white-hot) !important;
+    --icon-accent: var(--fd-incandescent) !important;
+    --icon-fill: rgb(255 101 0 / 26%) !important;
+    background: linear-gradient(180deg, #4f260d, #1a0d06) !important;
+    border-color: var(--fd-burnt) !important;
+    box-shadow: inset 0 1px rgb(255 192 120 / 52%), 0 0 10px rgb(255 101 0 / 44%) !important;
+  }
+
+  html[data-theme="foundry"] #root#root button.zonyx-toolbar-action:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) svg {
+    color: var(--fd-hot) !important;
+    --icon-stroke: var(--fd-hot) !important;
+    --icon-highlight: var(--fd-white-hot) !important;
+    --icon-accent: var(--fd-incandescent) !important;
+    filter: drop-shadow(0 0 3px rgb(255 101 0 / 70%)) !important;
+  }
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-toolbar-action {
+  --icon-stroke: var(--fd-ivory) !important;
+  --icon-fill: rgb(255 101 0 / 12%) !important;
+  --icon-highlight: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-toolbar-action svg circle {
+  stroke: var(--fd-aged-steel) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-toolbar-action svg [stroke="#39ff14"],
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-toolbar-action svg [stroke="#b34dff"],
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-toolbar-action svg [fill="#39ff14"],
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-toolbar-action svg [fill="#b34dff"] {
+  stroke: var(--fd-incandescent) !important;
+  fill: var(--fd-molten) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root button.zonyx-gpu-badge,
+html[data-theme="foundry"] #root#root#root#root#root button.zonyx-gpu-badge.is-active {
+  --icon-stroke: var(--fd-hot) !important;
+  --icon-fill: rgb(255 101 0 / 24%) !important;
+  --icon-highlight: var(--fd-white-hot) !important;
+  color: var(--fd-hot) !important;
+  background: transparent !important;
+  border: 2px solid transparent !important;
+  border-radius: 0 !important;
+  border-image: url("../assets/themes/foundry/switch-idle.png") 20 fill / 8px stretch !important;
+  text-shadow: 0 0 6px rgb(255 101 0 / 50%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root button.zonyx-gpu-badge.is-active {
+  border-image: url("../assets/themes/foundry/switch-pressed.png") 20 fill / 8px stretch !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root button.zonyx-gpu-badge svg,
+html[data-theme="foundry"] #root#root#root#root#root button.zonyx-gpu-badge svg * {
+  color: var(--fd-hot) !important;
+  fill: var(--fd-molten) !important;
+  stroke: var(--fd-hot) !important;
+  filter: none !important;
+}
+
+html[data-theme="foundry"] #root button[data-transport="play"],
+html[data-theme="foundry"] #root .zm-bottom-player button[aria-label="Lecture"] {
+  color: #1c0800 !important;
+  background:
+    linear-gradient(180deg, #ffe8be 0%, #ffad42 22%, #e85c00 66%, #882c05 100%) !important;
+  border-color: #461c06 !important;
+  box-shadow:
+    inset 0 1px #fff3d6,
+    inset 0 -2px #5a1c04,
+    0 0 14px rgb(255 101 0 / 62%),
+    0 3px 6px #000 !important;
+}
+
+html[data-theme="foundry"] #root input[type="checkbox"],
+html[data-theme="foundry"] #root input[type="radio"],
+html[data-theme="foundry"] #root input[type="range"] {
+  accent-color: var(--fd-molten) !important;
+}
+
+/* ===========================
+ * 4. ECRANS AUDIO EN PLEXIGLAS FUME, RAYE & VIEILLI
+ * =========================== */
+html[data-theme="foundry"] #root main div:has(> canvas[data-testid="waveform-canvas"]) {
+  position: relative;
+  padding: 7px;
+  background:
+    var(--fd-grain-svg),
+    var(--fd-scratches-svg),
+    linear-gradient(150deg, #1b1918 0%, #090808 58%, #1d1510 100%);
+  border: 2px solid var(--fd-black);
+  outline: 1px solid var(--fd-aged-steel);
+  box-shadow:
+    inset 0 1px rgb(150 140 128 / 36%),
+    inset 0 -2px rgb(255 101 0 / 22%),
+    inset 0 0 0 2px #070707,
+    0 4px 16px #000f;
+}
+
+html[data-theme="foundry"] #root main div:has(> canvas[data-testid="waveform-canvas"])::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background-image: var(--mh-corner-bolts);
+  background-size: 9px 9px;
+  background-position:
+    left 2px top 2px,
+    right 2px top 2px,
+    left 2px bottom 2px,
+    right 2px bottom 2px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Voile de plexiglas fume raye au-dessus du canvas principal */
+html[data-theme="foundry"] #root main div:has(> canvas[data-testid="waveform-canvas"])::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 7px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgb(255 245 225 / 5%), transparent 34%),
+    radial-gradient(ellipse at 86% 94%, rgb(255 101 0 / 9%), transparent 36%),
+    var(--fd-plexiglass-svg);
+  box-shadow: inset 0 0 28px rgb(0 0 0 / 62%), inset 0 -10px 22px rgb(116 51 19 / 18%);
+}
+
+html[data-theme="foundry"] #root canvas[data-testid="waveform-canvas"] {
+  filter: saturate(1.25) contrast(1.14) brightness(1.06) !important;
+}
+
+/* ===========================
+ * 5. FENETRE FLOTTANTE CONTROLE (PLEXIGLAS FUME & ACCOMODATION THERMIQUE)
+ * =========================== */
+html[data-theme="foundry"] aside.zonyx-control-window {
+  position: fixed !important;
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plexiglass-bg) !important;
+  backdrop-filter: blur(4px);
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 3px !important;
+  box-shadow:
+    inset 0 1px rgb(160 148 134 / 38%),
+    inset 0 -2px rgb(255 101 0 / 34%),
+    0 16px 40px #000f,
+    0 8px 26px rgb(255 101 0 / 16%) !important;
+}
+
+html[data-theme="foundry"] aside.zonyx-control-window > div:first-child {
+  color: var(--fd-ivory);
+  background: var(--fd-plate-beam);
+  border-bottom: 2px solid var(--fd-black) !important;
+  box-shadow: inset 0 1px rgb(156 146 134 / 38%), inset 0 -1px rgb(255 101 0 / 24%);
+}
+
+html[data-theme="foundry"] aside.zonyx-control-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: var(--mh-corner-bolts);
+  background-size: 9px 9px;
+  background-position:
+    left 4px top 4px,
+    right 4px top 4px,
+    left 4px bottom 4px,
+    right 4px bottom 4px;
+  background-repeat: no-repeat;
+}
+
+html[data-theme="foundry"] aside.zonyx-control-window canvas {
+  filter: grayscale(1) sepia(1) saturate(3.0) hue-rotate(350deg) contrast(1.16) brightness(0.92) !important;
+}
+
+html[data-theme="foundry"] aside.zonyx-control-window button {
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root aside.zonyx-control-window .font-mono-tabular {
+  color: var(--fd-hot) !important;
+  background-color: #080706 !important;
+  border: 1px solid #3c3631 !important;
+  box-shadow: inset 0 2px 6px #000, 0 1px rgb(138 128 116 / 26%);
+  text-shadow: 0 0 7px rgb(255 138 0 / 48%);
+}
+
+/* ===========================
+ * 6. FADERS MECANIQUES LOURDS + ERUPTION THERMIQUE AU DEPLACEMENT
+ * =========================== */
+html[data-theme="foundry"] [data-foundry-hot] {
+  transition: filter 750ms ease-out, box-shadow 750ms ease-out;
+}
+
+/* Faders horizontaux (Controle, studio-slider, Pitcher) */
+html[data-theme="foundry"] #root#root#root#root#root [data-zonyx-fader-band],
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-pitcher-fader {
+  position: relative;
+  border-radius: 3px;
+  padding: 2px 4px;
+  transition: box-shadow 800ms ease-out, background-color 800ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-zonyx-fader-band][data-foundry-hot="active"],
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-pitcher-fader[data-foundry-hot="active"] {
+  background:
+    radial-gradient(ellipse 64% 120% at var(--fd-thumb-pos, 50%) 72%, rgb(255 101 0 / 34%) 0%, rgb(116 51 19 / 14%) 54%, transparent 82%);
+  box-shadow: 0 0 18px rgb(255 101 0 / 28%);
+  transition: box-shadow 90ms ease-out, background 60ms linear;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-zonyx-fader-band][data-foundry-hot="cooling"],
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-pitcher-fader[data-foundry-hot="cooling"] {
+  background:
+    radial-gradient(ellipse 52% 100% at var(--fd-thumb-pos, 50%) 72%, rgb(255 101 0 / 15%) 0%, transparent 72%);
+  box-shadow: 0 0 10px rgb(116 51 19 / 32%);
+}
+
+html[data-theme="foundry"] #root aside.zonyx-control-window input[type="range"],
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].studio-slider,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].zonyx-pitcher-horizontal {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]::-webkit-slider-runnable-track,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].studio-slider::-webkit-slider-runnable-track,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].zonyx-pitcher-horizontal::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid #35302b;
+  border-radius: 1px;
+  background:
+    linear-gradient(
+      90deg,
+      #090808 0 var(--mh-fill-start, 0%),
+      #743313 var(--mh-fill-start, 0%),
+      #ff6500 calc((var(--mh-fill-start, 0%) + var(--mh-fill-end, 0%)) * 0.5),
+      #ff8a00 var(--mh-fill-end, 0%),
+      #090808 var(--mh-fill-end, 0%) 100%
+    ) !important;
+  box-shadow: inset 0 2px 4px #000, 0 0 6px rgb(255 101 0 / 22%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]::-moz-range-track,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].studio-slider::-moz-range-track,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].zonyx-pitcher-horizontal::-moz-range-track {
+  height: 8px;
+  border: 1px solid #35302b;
+  border-radius: 1px;
+  background:
+    linear-gradient(
+      90deg,
+      #090808 0 var(--mh-fill-start, 0%),
+      #743313 var(--mh-fill-start, 0%),
+      #ff6500 calc((var(--mh-fill-start, 0%) + var(--mh-fill-end, 0%)) * 0.5),
+      #ff8a00 var(--mh-fill-end, 0%),
+      #090808 var(--mh-fill-end, 0%) 100%
+    ) !important;
+  box-shadow: inset 0 2px 4px #000, 0 0 6px rgb(255 101 0 / 22%) !important;
+}
+
+/* Rail embrase blanc-chaud quand le fader est actif */
+html[data-theme="foundry"] #root#root#root#root#root [data-foundry-hot="active"] input[type="range"]::-webkit-slider-runnable-track {
+  border-color: var(--fd-molten) !important;
+  box-shadow:
+    inset 0 1px 2px #000,
+    0 0 10px rgb(255 138 0 / 88%),
+    0 0 22px rgb(255 101 0 / 62%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-foundry-hot="active"] input[type="range"]::-moz-range-track {
+  border-color: var(--fd-molten) !important;
+  box-shadow:
+    inset 0 1px 2px #000,
+    0 0 10px rgb(255 138 0 / 88%),
+    0 0 22px rgb(255 101 0 / 62%) !important;
+}
+
+/* Poignee horizontale 3D incurvee en PNG transparent (repos) */
+html[data-theme="foundry"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].studio-slider::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].zonyx-pitcher-horizontal::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 28px !important;
+  height: 22px !important;
+  margin-top: -8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: url("../assets/themes/foundry/fader-h-idle.png") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 88%)) !important;
+  transition: filter 700ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].studio-slider::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].zonyx-pitcher-horizontal::-moz-range-thumb {
+  width: 28px !important;
+  height: 22px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: url("../assets/themes/foundry/fader-h-idle.png") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 88%)) !important;
+}
+
+/* Eruption incandescente extreme sous la poignee horizontale active (PNG incandescent) */
+html[data-theme="foundry"] #root#root#root#root#root [data-foundry-hot="active"] input[type="range"]::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]:is(:active, :focus-visible)::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].studio-slider:not(:disabled):is([data-thumb-hover="true"], [data-thumb-grab="true"], [data-thumb-active="true"], :active)::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].zonyx-pitcher-horizontal:is(:active, :focus-visible)::-webkit-slider-thumb {
+  border: 0 !important;
+  background: url("../assets/themes/foundry/fader-h-hot.png") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  filter:
+    drop-shadow(0 0 6px rgb(255 192 120 / 92%))
+    drop-shadow(0 0 16px rgb(255 101 0 / 88%))
+    drop-shadow(0 3px 6px rgb(0 0 0 / 90%)) !important;
+  transition: filter 80ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-foundry-hot="active"] input[type="range"]::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]:is(:active, :focus-visible)::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].studio-slider:not(:disabled):is([data-thumb-hover="true"], [data-thumb-grab="true"], [data-thumb-active="true"], :active)::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].zonyx-pitcher-horizontal:is(:active, :focus-visible)::-moz-range-thumb {
+  border: 0 !important;
+  background: url("../assets/themes/foundry/fader-h-hot.png") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  filter:
+    drop-shadow(0 0 6px rgb(255 192 120 / 92%))
+    drop-shadow(0 0 16px rgb(255 101 0 / 88%)) !important;
+}
+
+/* Faders verticaux (Reverbe, EQ gain, Effects, Z-Mastering) */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-fader-track,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain .zonyx-fader-track {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #3c3631 !important;
+  background:
+    repeating-linear-gradient(to top, transparent 0, transparent calc(10% - 1px), rgb(215 203 184 / 42%) calc(10% - 1px), rgb(215 203 184 / 42%) 10%) 15px 10px / 9px calc(100% - 20px) no-repeat,
+    linear-gradient(90deg, #060606, #181615 45%, #060606) !important;
+  box-shadow: inset 0 0 8px #000, 0 0 0 1px #060606 !important;
+  transition: box-shadow 800ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-fader-track::before,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain .zonyx-fader-track::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 10px;
+  bottom: 10px;
+  left: 6px;
+  width: 27px;
+  background: linear-gradient(90deg, transparent, #743313 18%, #ff6500 50%, #743313 82%, transparent);
+  clip-path: inset(calc(100% - var(--mh-fill, 0%)) 0 0 0);
+  filter: blur(6px);
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 800ms ease-out, filter 800ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-fader-track::after,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain .zonyx-fader-track::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 10px;
+  bottom: 10px;
+  left: 16px;
+  width: 7px;
+  background: linear-gradient(90deg, #992e00, #ff6500 38%, #ffc078 52%, #992e00);
+  clip-path: inset(calc(100% - var(--mh-fill, 0%)) 0 0 0);
+  box-shadow: 0 0 8px rgb(255 101 0 / 88%), 0 0 18px rgb(255 101 0 / 56%);
+  pointer-events: none;
+  transition: box-shadow 800ms ease-out, background 800ms ease-out;
+}
+
+/* Eruption thermique verticale quand le fader est saisi/deplace */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-fader-track[data-foundry-hot="active"],
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain .zonyx-fader-track[data-foundry-hot="active"],
+html[data-theme="foundry"] #root#root#root#root#root .zm-fader[data-foundry-hot="active"] {
+  box-shadow:
+    inset 0 0 10px rgb(255 101 0 / 60%),
+    0 0 24px 4px rgb(255 101 0 / 68%),
+    0 0 46px 10px rgb(255 101 0 / 34%) !important;
+  transition: box-shadow 80ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-fader-track[data-foundry-hot="active"]::before,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain .zonyx-fader-track[data-foundry-hot="active"]::before {
+  opacity: 1;
+  filter: blur(8px) brightness(1.45);
+  background: linear-gradient(90deg, transparent, #ff6500 18%, #fff1d0 50%, #ff6500 82%, transparent);
+  transition: opacity 70ms ease-out, filter 70ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-fader-track[data-foundry-hot="active"]::after,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain .zonyx-fader-track[data-foundry-hot="active"]::after {
+  background: linear-gradient(90deg, #ff6500, #ffc078 28%, #fff1d0 50%, #ffc078 72%, #ff6500);
+  box-shadow:
+    0 0 12px 2px var(--fd-white-hot),
+    0 0 24px 6px var(--fd-incandescent),
+    0 0 42px 10px rgb(255 101 0 / 78%);
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-fader-track[data-foundry-hot="cooling"]::before,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain .zonyx-fader-track[data-foundry-hot="cooling"]::before {
+  opacity: 0.92;
+  filter: blur(7px) brightness(1.18);
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-fader-track > input,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain .zonyx-fader-track > input {
+  z-index: 1;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-fader-track > input {
+  left: 8px !important;
+  right: auto !important;
+  width: 22px !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-ticks,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain .zonyx-fader-ticks {
+  z-index: 2;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-faders input::-webkit-slider-runnable-track,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-faders input::-moz-range-track,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain input::-webkit-slider-runnable-track,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-gain input::-moz-range-track {
+  background: transparent !important;
+  box-shadow: inset 0 0 3px #000 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].studio-fader-vertical::-webkit-slider-runnable-track,
+html[data-theme="foundry"] #root#root#root#root#root input[type="range"].studio-fader-vertical::-moz-range-track {
+  width: 8px !important;
+  border: 1px solid #3c3631 !important;
+  border-radius: 1px !important;
+  background:
+    linear-gradient(
+      to top,
+      #743313 0%,
+      #ff6500 var(--mh-fill, 50%),
+      #090808 var(--mh-fill, 50%) 100%
+    ) !important;
+  box-shadow: inset 0 0 3px #000, 0 0 8px rgb(255 101 0 / 30%) !important;
+}
+
+/* Info-bulle flottante des faders Reverbe */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-rv-exact {
+  color: var(--fd-white-hot) !important;
+  background: #0c0a09 !important;
+  border: 1px solid var(--fd-molten) !important;
+  box-shadow: 0 0 12px rgb(255 101 0 / 62%), 0 2px 6px #000f !important;
+  text-shadow: 0 0 6px rgb(255 138 0 / 65%) !important;
+}
+
+/* Poignee verticale 3D incurvee en PNG transparent (repos) */
+html[data-theme="foundry"] #root#root#root#root#root#root .zonyx-rv-faders input::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root .zonyx-gain input::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root input[type="range"].studio-fader-vertical::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 34px !important;
+  height: 22px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: url("../assets/themes/foundry/fader-v-idle.png") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 88%)) !important;
+  transition: filter 700ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root#root .zonyx-rv-faders input::-webkit-slider-thumb {
+  margin-left: -14px !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-webkit-slider-thumb {
+  margin-left: -12px !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root#root .zonyx-rv-faders input::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root .zonyx-gain input::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root input[type="range"].studio-fader-vertical::-moz-range-thumb {
+  width: 34px !important;
+  height: 22px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: url("../assets/themes/foundry/fader-v-idle.png") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 88%)) !important;
+}
+
+/* Eruption incandescente extreme sur la poignee verticale active (PNG incandescent) */
+html[data-theme="foundry"] #root#root#root#root#root#root [data-foundry-hot="active"] input[type="range"]::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root .zonyx-advanced .zonyx-rv-faders input:is(:active, :focus-visible)::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root .zonyx-gain input:is(:active, :focus-visible)::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input:not(:disabled):is(:active, [data-thumb-grab="true"], [data-thumb-active="true"])::-webkit-slider-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root input[type="range"].studio-fader-vertical:not(:disabled):is([data-thumb-grab="true"], [data-thumb-active="true"], :active)::-webkit-slider-thumb {
+  border: 0 !important;
+  background: url("../assets/themes/foundry/fader-v-hot.png") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  filter:
+    drop-shadow(0 0 6px rgb(255 192 120 / 92%))
+    drop-shadow(0 0 18px rgb(255 101 0 / 90%))
+    drop-shadow(0 3px 6px rgb(0 0 0 / 90%)) !important;
+  transition: filter 80ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root#root [data-foundry-hot="active"] input[type="range"]::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root .zonyx-advanced .zonyx-rv-faders input:is(:active, :focus-visible)::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root .zonyx-gain input:is(:active, :focus-visible)::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input:not(:disabled):is(:active, [data-thumb-grab="true"], [data-thumb-active="true"])::-moz-range-thumb,
+html[data-theme="foundry"] #root#root#root#root#root#root input[type="range"].studio-fader-vertical:not(:disabled):is([data-thumb-grab="true"], [data-thumb-active="true"], :active)::-moz-range-thumb {
+  border: 0 !important;
+  background: url("../assets/themes/foundry/fader-v-hot.png") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  filter:
+    drop-shadow(0 0 6px rgb(255 192 120 / 92%))
+    drop-shadow(0 0 18px rgb(255 101 0 / 90%)) !important;
+}
+
+/* ===========================
+ * 7. POTARDS VIEUX METAL LOURD, ECAILLES, DIFFERENCIES & FOYER INCANDESCENT
+ * =========================== */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-knob,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob {
+  position: relative;
+  --zonyx-control-color: var(--fd-molten) !important;
+  --zonyx-fader-glow: var(--fd-molten) !important;
+  overflow: visible !important;
+}
+
+/* Lueur thermique etendue sur la tole autour du potard actif */
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob)[data-foundry-hot="active"] > span:first-child,
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob).is-adjusting > span:first-child {
+  color: var(--fd-white-hot) !important;
+  text-shadow: 0 0 8px rgb(255 138 0 / 82%), 0 1px #000 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter > button[role="slider"],
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob [role="slider"] {
+  position: relative;
+  isolation: isolate;
+  color: var(--fd-ivory) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+
+/* Sprite PNG 3D centre sur le SVG du potard (visible sous le trait indicateur et les graduations) */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter > button[role="slider"]::before,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob [role="slider"]::before {
+  content: none !important;
+}
+
+/* Halo thermique cache sous la base du potard (explose a l'interaction) */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter > button[role="slider"]::after,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob [role="slider"]::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--fd-white-hot) 0%,
+    var(--fd-hot) 26%,
+    var(--fd-incandescent) 46%,
+    rgb(255 101 0 / 62%) 62%,
+    rgb(116 51 19 / 28%) 78%,
+    transparent 96%
+  );
+  opacity: 0;
+  transform: scale(0.86);
+  pointer-events: none;
+  transition: opacity 780ms ease-out, transform 780ms ease-out;
+}
+
+/* 4 variantes de potards 3D acier vieilli (PNG transparents) */
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-advanced .zonyx-parameter, .zonyx-knob, .zm-studio-knob) [role="slider"] > svg {
+  background: url("../assets/themes/foundry/knob-1.png") center / 76% 76% no-repeat !important;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 82%));
+  transition: filter 700ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob):nth-of-type(4n+2) [role="slider"] > svg {
+  background-image: url("../assets/themes/foundry/knob-2.png") !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob):nth-of-type(4n+3) [role="slider"] > svg {
+  background-image: url("../assets/themes/foundry/knob-3.png") !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob):nth-of-type(4n+4) [role="slider"] > svg {
+  background-image: url("../assets/themes/foundry/knob-4.png") !important;
+}
+
+/* Neutralisation du cercle SVG opaque pour laisser apparaitre le vrai potard PNG */
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-advanced .zonyx-parameter, .zonyx-knob, .zm-studio-knob) [role="slider"] > svg circle {
+  fill: transparent !important;
+  stroke: transparent !important;
+}
+
+/* Hover doux : leve une premiere braise sous le potard */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter > button[role="slider"]:hover::after,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob [role="slider"]:hover::after {
+  opacity: 0.34;
+  transform: scale(0.96);
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+
+/* INTERACTION ACTIVE : ERUPTION INCANDESCENTE EXTREME SOUS LE POTARD */
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob)[data-foundry-hot="active"] [role="slider"]::after,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter.is-adjusting > button[role="slider"]::after,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter > button[role="slider"]:active::after,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob.is-adjusting [role="slider"]::after,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob [role="slider"]:active::after {
+  opacity: 0.96;
+  transform: scale(1.18);
+  transition: opacity 65ms ease-out, transform 90ms ease-out;
+}
+
+/* REFROIDISSEMENT : BRAISE RESIDUELLE QUI DECROIT DOUCEMENT */
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob)[data-foundry-hot="cooling"] [role="slider"]::after {
+  opacity: 0.36;
+  transform: scale(1.0);
+  transition: opacity 900ms ease-out, transform 900ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob)[data-foundry-hot="active"] [role="slider"] > svg,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter.is-adjusting > button[role="slider"] > svg,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter > button[role="slider"]:active > svg,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob.is-adjusting [role="slider"] > svg,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob [role="slider"]:active > svg {
+  filter:
+    drop-shadow(0 0 8px rgb(255 192 120 / 72%))
+    drop-shadow(0 0 18px rgb(255 101 0 / 88%))
+    drop-shadow(0 3px 6px rgb(0 0 0 / 90%)) !important;
+  transition: filter 70ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob)[data-foundry-hot="cooling"] [role="slider"] > svg {
+  filter:
+    drop-shadow(0 0 10px rgb(255 101 0 / 42%))
+    drop-shadow(0 3px 5px rgb(0 0 0 / 85%)) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter > button[role="slider"] svg,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knob [role="slider"] svg {
+  position: relative;
+  z-index: 1;
+  color: var(--fd-ivory) !important;
+  overflow: visible;
+}
+
+/* Graduations et repere de position ivoire vieilli */
+html[data-theme="foundry"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick="idle"] {
+  --zm-tick-stroke: #857b6e !important;
+  --zm-tick-filter: none !important;
+  stroke: #857b6e !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick="neighbor"] {
+  --zm-tick-stroke: #b56522 !important;
+  --zm-tick-filter: drop-shadow(0 0 2px rgb(255 101 0 / 48%)) !important;
+  stroke: #b56522 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick="selected"] {
+  --zm-tick-stroke: var(--fd-hot) !important;
+  --zm-tick-filter: drop-shadow(0 0 3px var(--fd-molten)) drop-shadow(0 0 7px rgb(255 101 0 / 85%)) !important;
+  --zm-tick-opacity: 1 !important;
+  stroke: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick][data-zonyx-range-lit="false"] {
+  --zm-tick-stroke: #746b60 !important;
+  --zm-tick-filter: none !important;
+  --zm-tick-opacity: 0.62 !important;
+  stroke: #746b60 !important;
+  filter: none !important;
+  opacity: 0.62 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick][data-zonyx-range-lit="true"] {
+  --zm-tick-stroke: var(--fd-molten) !important;
+  --zm-tick-filter: drop-shadow(0 0 2px var(--fd-molten)) drop-shadow(0 0 6px rgb(255 101 0 / 84%)) !important;
+  --zm-tick-opacity: 1 !important;
+  stroke: var(--fd-molten) !important;
+  filter: drop-shadow(0 0 2px var(--fd-molten)) drop-shadow(0 0 6px rgb(255 101 0 / 84%)) !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick][data-zonyx-range-lit="true"][data-zonyx-tick="selected"] {
+  --zm-tick-stroke: var(--fd-hot) !important;
+  --zm-tick-filter: drop-shadow(0 0 3px var(--fd-white-hot)) drop-shadow(0 0 9px var(--fd-molten)) !important;
+  stroke: var(--fd-hot) !important;
+  filter: drop-shadow(0 0 3px var(--fd-white-hot)) drop-shadow(0 0 9px var(--fd-molten)) !important;
+}
+
+/* Ligne indicatrice ivoire vieilli au repos, blanc-chaud en interaction */
+html[data-theme="foundry"] #root#root#root#root#root [role="slider"] svg line:last-child {
+  stroke: var(--fd-ivory) !important;
+  filter: drop-shadow(0 1px 1px #000) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-foundry-hot="active"] [role="slider"] svg line:last-child,
+html[data-theme="foundry"] #root#root#root#root#root .is-adjusting [role="slider"] svg line:last-child {
+  stroke: var(--fd-white-hot) !important;
+  filter: drop-shadow(0 0 4px var(--fd-white-hot)) drop-shadow(0 0 11px var(--fd-molten)) !important;
+}
+
+/* Arc de plaque de feu cache sous chaque potard */
+html[data-theme="foundry"] #root#root#root#root#root [role="slider"] svg path[data-zonyx-metal-track] {
+  display: block;
+  stroke: #341306 !important;
+  stroke-width: 4px !important;
+  opacity: 0.92 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [role="slider"] svg path[data-zonyx-metal-fill] {
+  display: block;
+  stroke: var(--fd-molten) !important;
+  stroke-width: 4px !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 3px var(--fd-molten)) drop-shadow(0 0 9px rgb(255 101 0 / 82%)) !important;
+  transition: stroke 700ms ease-out, filter 700ms ease-out;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root [data-foundry-hot="active"] [role="slider"] svg path[data-zonyx-metal-fill],
+html[data-theme="foundry"] #root#root#root#root#root .is-adjusting [role="slider"] svg path[data-zonyx-metal-fill] {
+  stroke: var(--fd-white-hot) !important;
+  filter:
+    drop-shadow(0 0 4px var(--fd-white-hot))
+    drop-shadow(0 0 11px var(--fd-incandescent))
+    drop-shadow(0 0 22px rgb(255 101 0 / 98%)) !important;
+}
+
+/* ===========================
+ * 8. FENETRES D'EFFETS, COMPARTIMENTS ASYMETRIQUES & PLEXIGLAS
+ * =========================== */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced {
+  color: var(--fd-ivory) !important;
+  user-select: none;
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 3px !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 36%),
+    inset 0 -3px rgb(255 101 0 / 30%),
+    0 22px 54px #000f,
+    0 10px 30px rgb(255 101 0 / 16%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced :is(input, textarea, select) {
+  user-select: auto;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > header,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > footer,
+html[data-theme="foundry"] #root#root#root#root#root .zm-command-bar {
+  position: relative;
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plate-beam) !important;
+  border-color: var(--fd-black) !important;
+  box-shadow: inset 0 1px rgb(146 136 124 / 34%), inset 0 -1px rgb(255 101 0 / 26%), 0 2px 8px #000e !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > header::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--mh-fastener), var(--mh-fastener);
+  background-size: 14px 14px;
+  background-position: left 6px center, right 6px center;
+  background-repeat: no-repeat;
+  opacity: 0.92;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > header h2,
+html[data-theme="foundry"] #root#root#root#root#root .zm-command-bar h2 {
+  color: var(--fd-incandescent) !important;
+  text-shadow: 0 1px #000, 0 0 9px rgb(255 101 0 / 58%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > header > h2 {
+  border-radius: 2px !important;
+  border: 2px solid var(--fd-black) !important;
+  box-shadow: inset 0 1px rgb(138 128 116 / 38%), inset 0 -2px rgb(255 101 0 / 34%), 0 0 0 1px var(--fd-aged-steel) !important;
+  filter: none !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > header > h2::before {
+  content: none !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > header > h2::after {
+  border-radius: 1px !important;
+  background:
+    radial-gradient(ellipse at 50% 108%, rgb(255 101 0 / 26%), transparent 72%),
+    linear-gradient(180deg, #1d1b19, #0c0b0a) !important;
+  box-shadow: inset 0 1px rgb(120 112 102 / 34%), inset 0 -2px #050505 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced main,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced footer {
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plate-anthracite) !important;
+  border-color: #322e2a !important;
+  box-shadow: inset 0 1px rgb(116 108 98 / 26%), inset 0 -2px #050505 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced button:not([role="slider"]):not(.zonyx-power):not(.zonyx-resize-grip):not(.zonyx-eq-point):not(.zonyx-help-trigger),
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced select {
+  color: var(--fd-ivory) !important;
+  background:
+    var(--fd-grain-svg),
+    linear-gradient(180deg, #2b2724 0%, #171615 55%, #0c0b0a 100%) !important;
+  border: 1px solid #090808 !important;
+  box-shadow: inset 0 1px rgb(146 136 124 / 32%), inset 0 -2px #050505, 0 2px 4px #000e !important;
+}
+
+/* Compartiments metalliques assembles avec asymetrie naturelle et vis d'angles */
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-group,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-control-group,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-eq-rack,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-knobs,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-colour,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-levels,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-de-card,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-tr-card,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-rev-card,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-mod-card,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-st-faders-card,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-st-bottom-bar {
+  position: relative;
+  overflow: visible !important;
+  color: var(--fd-ivory) !important;
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid #443f3a !important;
+  border-radius: 2px !important;
+  background: var(--fd-plate-cast) !important;
+  box-shadow:
+    inset 0 1px rgb(138 128 116 / 30%),
+    inset 0 -2px rgb(116 51 19 / 44%),
+    inset 0 0 12px #000e,
+    0 3px 8px #000e !important;
+}
+
+/* Variation de patine entre compartiments voisins */
+html[data-theme="foundry"] #root#root#root#root#root :is(.atz-studio-group, .zonyx-settings-panel section, .zonyx-rv-colour):nth-child(3n+2) {
+  background: var(--fd-plate-anthracite) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(.atz-studio-group, .zonyx-settings-panel section, .zonyx-rv-levels):nth-child(3n+3) {
+  background: var(--fd-plate-graphite) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(.atz-studio-group, .zonyx-control-group, .zonyx-eq-rack, .zonyx-advanced .zonyx-rv-knobs, .zonyx-advanced .zonyx-rv-colour, .zonyx-advanced .zonyx-rv-levels, .zonyx-de-card, .zonyx-tr-card, .zonyx-rev-card, .zonyx-mod-card, .zonyx-st-faders-card, .zonyx-st-bottom-bar)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: var(--mh-corner-bolts);
+  background-size: 16px 16px;
+  background-position:
+    left 5px top 5px,
+    right 5px top 5px,
+    left 5px bottom 5px,
+    right 5px bottom 5px;
+  background-repeat: no-repeat;
+  opacity: 0.96;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-group-title {
+  color: var(--fd-hot) !important;
+  border-bottom-color: #4a2a16 !important;
+  text-shadow: 0 0 6px rgb(255 101 0 / 38%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-topbar,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-topbar {
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plate-beam) !important;
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid #443f3a !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 1px rgb(138 128 116 / 28%), inset 0 -2px #050505, 0 3px 10px #000e !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-rack {
+  color: var(--fd-ivory) !important;
+  overflow: visible !important;
+  background:
+    var(--fd-grain-svg),
+    linear-gradient(155deg, #11100f, #060606 60%, #16110e) !important;
+  border: 2px solid var(--fd-black) !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 2px 12px #000f, inset 0 0 0 1px #1d1a18 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-effect-name > .zonyx-name-z,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-effect-name > .zonyx-name-effect {
+  position: relative;
+  z-index: 3;
+  color: var(--fd-incandescent) !important;
+  border-color: var(--fd-aged-steel) !important;
+  text-shadow: 0 1px #000, 0 0 9px rgb(255 101 0 / 56%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-seg {
+  border: 2px solid #090808 !important;
+  outline: 1px solid #443f3a !important;
+  border-radius: 2px !important;
+  padding: 2px !important;
+  gap: 2px !important;
+  background: var(--fd-plate-cast) !important;
+  box-shadow: inset 0 2px 8px #000, inset 0 -1px rgb(138 128 116 / 26%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-seg > button {
+  padding: 0 9px !important;
+  color: var(--fd-ivory) !important;
+  background: transparent !important;
+  border: 2px solid transparent !important;
+  border-radius: 0 !important;
+  border-image: url("../assets/themes/foundry/switch-idle.png") 20 fill / 7px stretch !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-seg > button:hover {
+  border-image: url("../assets/themes/foundry/switch-hover.png") 20 fill / 7px stretch !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-seg > button.is-on,
+html[data-theme="foundry"] #root#root#root#root#root button.atz-studio-toggle.is-on {
+  transform: translateY(1px);
+  color: var(--fd-white-hot) !important;
+  border-image: url("../assets/themes/foundry/switch-pressed.png") 20 fill / 7px stretch !important;
+  box-shadow: inset 0 2px 6px #000, 0 0 10px rgb(255 101 0 / 48%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-led {
+  background: var(--fd-incandescent) !important;
+  box-shadow: 0 0 7px rgb(255 101 0 / 82%) !important;
+}
+
+/* Compteurs et afficheurs d'usine emboutis (contours industriels encastres) */
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-badge,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-value-entry output {
+  color: var(--fd-hot) !important;
+  border: 1.5px solid #090808 !important;
+  border-bottom-color: #6b6258 !important;
+  border-radius: 1px !important;
+  background: linear-gradient(180deg, #060606 0%, #141210 100%) !important;
+  box-shadow: inset 0 2px 6px #000, 0 1px 0 rgb(138 128 116 / 24%) !important;
+  font-family: "JetBrains Mono", Consolas, monospace !important;
+  letter-spacing: 0.04em !important;
+  padding: 1px 5px !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-badge .k {
+  color: var(--fd-ivory-dim) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-badge .v {
+  color: var(--fd-hot) !important;
+}
+
+/* Ecrans d'instruments et scopes en plexiglas fume raye */
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-canvas-box,
+html[data-theme="foundry"] #root#root#root#root#root .atz-studio-meter-rail,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-graph,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-graph.detailed,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-delay-scope-wrap,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-de-monitor-box,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-de-gr-track,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-tr-scope-box,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-rev-scope-box,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-mod-scope-box,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-st-spec-box,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-st-vector-card,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-st-history-card {
+  background: var(--fd-plexiglass-bg) !important;
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid #443f3a !important;
+  box-shadow: inset 0 2px 14px #000f, inset 0 -6px 16px rgb(116 51 19 / 18%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > footer > button.zonyx-power.is-on {
+  border-color: var(--fd-molten) !important;
+  background: rgb(255 101 0 / 24%) !important;
+  box-shadow: 0 0 12px rgb(255 101 0 / 50%), inset 0 0 6px rgb(255 101 0 / 28%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > footer > button.zonyx-power.is-on .zonyx-power-thumb {
+  background: var(--fd-hot) !important;
+  box-shadow: 0 0 9px rgb(255 138 0 / 90%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced button.zonyx-resize-grip {
+  color: var(--fd-molten) !important;
+  border-color: var(--fd-aged-steel) !important;
+  filter: drop-shadow(0 0 3px rgb(255 101 0 / 48%)) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced button.zonyx-resize-grip svg path {
+  fill: currentColor !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-position-label {
+  color: var(--fd-hot) !important;
+  text-shadow: 0 0 5px rgb(255 101 0 / 32%) !important;
+}
+
+/* Reverbe: chambre sous verre fume */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-knobs,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-colour,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-levels {
+  padding: 10px 8px !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-room {
+  color: var(--fd-ivory) !important;
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid #443f3a !important;
+  border-radius: 2px !important;
+  background:
+    var(--fd-plexiglass-svg),
+    linear-gradient(rgb(255 138 0 / 9%) 1px, transparent 1px) 0 0 / 20px 20px repeat,
+    linear-gradient(90deg, rgb(255 138 0 / 9%) 1px, transparent 1px) 0 0 / 20px 20px repeat,
+    radial-gradient(ellipse at 50% 60%, rgb(255 101 0 / 24%), transparent 48%),
+    linear-gradient(155deg, #090808, #030303) !important;
+  box-shadow: inset 0 2px 14px #000f, inset 0 -10px 26px rgb(116 51 19 / 24%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-room::before {
+  background: #b85818 !important;
+  box-shadow:
+    inset 0 0 calc(var(--wet) * 58px) calc(var(--wet) * 16px) rgb(255 101 0 / 60%),
+    inset 0 0 calc(var(--wet) * 12px) calc(var(--wet) * 2px) rgb(255 192 120 / 78%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-bloom {
+  filter: grayscale(1) sepia(1) saturate(3.2) hue-rotate(350deg) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-room circle {
+  fill: none !important;
+  stroke: var(--fd-incandescent) !important;
+  filter: drop-shadow(0 0 7px rgb(255 101 0 / 85%)) !important;
+}
+
+/* Couleurs audio de vumetre STRICTEMENT preservees (vert/jaune/orange/rouge) */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced meter.zonyx-effect-meter {
+  --green: #38c96b;
+  --green-rgb: 56, 201, 107;
+  --yellow: #f0d34f;
+  --red: #ed4944;
+  accent-color: #38c96b;
+}
+
+/* Autres modules Studio */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-delay-mode {
+  border-color: var(--fd-aged-steel) !important;
+  background: #0b0a09 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-delay-mode-position[aria-checked="true"] .zonyx-delay-mode-contact {
+  border-color: var(--fd-hot) !important;
+  background: var(--fd-molten) !important;
+  box-shadow: 0 0 10px rgb(255 101 0 / 85%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-denoiser .zonyx-dn-profile {
+  border-color: var(--fd-aged-steel) !important;
+  background: #0d0c0b !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-denoiser .zonyx-dn-profile[data-ready="true"] {
+  border-color: var(--fd-incandescent) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-mod-led,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-rev-os-led,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-tr-clip-led {
+  background: #48423c !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-mod-toggle[aria-pressed="true"] .zonyx-mod-led,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-rev-os-btn[aria-pressed="true"] .zonyx-rev-os-led {
+  background: var(--fd-incandescent) !important;
+  box-shadow: 0 0 9px rgb(255 101 0 / 88%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-parameter.compact > span:first-child,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-value-entry output {
+  color: var(--fd-ivory) !important;
+}
+
+/* ===========================
+ * 9. Z-MASTERING : CHASSIS D'ACIER VIEILLI & FOUR INTERIEUR
+ * =========================== */
+html[data-theme="foundry"] #root#root#root#root#root section.zonyx-mastering-panel.zm-studio-shell {
+  --zm-bg: var(--fd-black);
+  --zm-panel: var(--fd-anthracite);
+  --zm-line: var(--fd-aged-steel);
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-black) !important;
+  box-shadow: inset 0 1px rgb(146 136 124 / 36%), inset 0 -3px rgb(255 101 0 / 32%), 0 18px 44px #000f !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-main,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-body,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-master {
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plate-anthracite) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-command-bar,
+html[data-theme="foundry"] #root#root#root#root#root .zm-chain-strip,
+html[data-theme="foundry"] #root#root#root#root#root .zm-io-rack,
+html[data-theme="foundry"] #root#root#root#root#root .zm-master-deck,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knobs,
+html[data-theme="foundry"] #root#root#root#root#root .zm-track-lcd {
+  position: relative;
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid #443f3a !important;
+  border-radius: 2px !important;
+  box-shadow:
+    inset 0 1px rgb(138 128 116 / 28%),
+    inset 0 -2px rgb(116 51 19 / 38%),
+    0 3px 8px #000e !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knobs {
+  overflow: visible !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root :is(.zm-chain-strip, .zm-io-rack, .zm-master-deck, .zm-studio-knobs)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: var(--mh-corner-bolts);
+  background-size: 16px 16px;
+  background-position:
+    left 5px top 5px,
+    right 5px top 5px,
+    left 5px bottom 5px,
+    right 5px bottom 5px;
+  background-repeat: no-repeat;
+  opacity: 0.94;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-fader-slot {
+  position: absolute !important;
+  border: 1px solid #3c3631 !important;
+  outline: 0 !important;
+  background: linear-gradient(90deg, #060606, #181615 50%, #060606) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-viewport,
+html[data-theme="foundry"] #root#root#root#root#root .zm-meter {
+  color: var(--fd-ivory-dim) !important;
+  background: var(--fd-plexiglass-bg) !important;
+  border-color: #443f3a !important;
+  box-shadow: inset 0 2px 10px #000, inset 0 0 0 1px #171514 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-master-title-row :is(h3, .zm-master-badge),
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-knobs :is(span, label, output),
+html[data-theme="foundry"] #root#root#root#root#root .zm-io-col-tag,
+html[data-theme="foundry"] #root#root#root#root#root .zm-io-sub-lbl {
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-flow-node {
+  color: var(--fd-ivory-dim) !important;
+  background: linear-gradient(180deg, #272421, #0e0d0c) !important;
+  border-color: var(--fd-aged-steel) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-flow-node.is-in,
+html[data-theme="foundry"] #root#root#root#root#root .zm-flow-node.is-out,
+html[data-theme="foundry"] #root#root#root#root#root .zm-chain-tile.is-selected {
+  color: var(--fd-white-hot) !important;
+  border-color: var(--fd-burnt) !important;
+  background: linear-gradient(180deg, #4f260d, #1a0d06) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-chain-add,
+html[data-theme="foundry"] #root#root#root#root#root .zm-tile-pwr.is-on,
+html[data-theme="foundry"] #root#root#root#root#root .zm-tile-solo.is-on {
+  color: var(--fd-hot) !important;
+  border-color: var(--fd-burnt) !important;
+  box-shadow: inset 0 1px rgb(255 192 120 / 40%), 0 0 9px rgb(255 101 0 / 34%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-io-zero-line {
+  background: var(--fd-incandescent) !important;
+  box-shadow: 0 0 6px rgb(255 101 0 / 56%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-cmd-views {
+  border-color: #443f3a !important;
+  background: #0d0c0b !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-view-tab {
+  color: var(--fd-ivory-dim) !important;
+  border-color: #36322d !important;
+  background: linear-gradient(180deg, #24211e, #0e0d0c) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-view-tab.is-active {
+  color: var(--fd-white-hot) !important;
+  border-color: var(--fd-burnt) !important;
+  background: linear-gradient(180deg, #56290e, #1d0e06) !important;
+  box-shadow: inset 0 1px rgb(255 192 120 / 52%), 0 0 9px rgb(255 101 0 / 36%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-fader-glow,
+html[data-theme="foundry"] #root#root#root#root#root .zm-seek-fill,
+html[data-theme="foundry"] #root#root#root#root#root .zm-player-seek .zm-seek-fill {
+  background: linear-gradient(90deg, #743313, #ff6500 54%, #ffc078) !important;
+  box-shadow: 0 0 9px rgb(255 101 0 / 58%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-fader[data-foundry-hot="active"] .zm-fader-glow {
+  background: linear-gradient(to top, #ff6500 0%, #ffc078 58%, #fff1d0 100%) !important;
+  box-shadow: 0 0 12px 2px var(--fd-white-hot), 0 0 24px 6px var(--fd-molten) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-player-seek .zm-seek-rail {
+  background: linear-gradient(180deg, #070707, #1c1a18) !important;
+  border-color: #443f3a !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-seek-input::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 13px !important;
+  height: 13px !important;
+  border: 2px solid #0e0d0c !important;
+  border-radius: 50% !important;
+  background: var(--fd-incandescent) !important;
+  box-shadow: 0 0 9px rgb(255 101 0 / 78%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-seek-input::-moz-range-thumb {
+  width: 13px !important;
+  height: 13px !important;
+  border: 2px solid #0e0d0c !important;
+  border-radius: 50% !important;
+  background: var(--fd-incandescent) !important;
+  box-shadow: 0 0 9px rgb(255 101 0 / 78%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-master-title-row,
+html[data-theme="foundry"] #root#root#root#root#root .z-mastering-column.zm-studio-master,
+html[data-theme="foundry"] #root#root#root#root#root .zm-studio-viewport img,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced img {
+  border-color: #4a453f !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zm-hero-img {
+  box-shadow: 0 22px 60px #000e, 0 0 0 1px var(--fd-aged-steel) !important;
+}
+
+/* ===========================
+ * 10. PARAMETRES, AIDE, TUTORIEL, BARRES DE DEFILEMENT & STATUT
+ * =========================== */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-settings-panel,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-help-dialog,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-tuto {
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plexiglass-bg) !important;
+  backdrop-filter: blur(4px);
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 3px !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 36%),
+    inset 0 -3px rgb(255 101 0 / 30%),
+    0 22px 54px #000f !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-settings-panel > header,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-settings-panel > footer,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-tuto-head,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-tuto-foot {
+  background: var(--fd-plate-beam) !important;
+  border-color: var(--fd-black) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-settings-panel > header h2 {
+  color: var(--fd-incandescent) !important;
+  text-shadow: 0 1px #000, 0 0 8px rgb(255 101 0 / 50%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-settings-panel section {
+  position: relative;
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid #443f3a !important;
+  box-shadow: inset 0 1px rgb(138 128 116 / 28%), inset 0 -2px rgb(116 51 19 / 34%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-settings-panel section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: var(--mh-corner-bolts);
+  background-size: 16px 16px;
+  background-position:
+    left 6px top 6px,
+    right 6px top 6px,
+    left 6px bottom 6px,
+    right 6px bottom 6px;
+  background-repeat: no-repeat;
+  opacity: 0.94;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-settings-panel section h3 {
+  color: var(--fd-hot) !important;
+}
+
+/* Barres de defilement forgees */
+html[data-theme="foundry"] *::-webkit-scrollbar {
+  background: var(--fd-black) !important;
+}
+
+html[data-theme="foundry"] *::-webkit-scrollbar-track {
+  background: var(--fd-black) !important;
+  box-shadow: inset 0 0 5px #000 !important;
+}
+
+html[data-theme="foundry"] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff8a00 0%, #c84b0c 52%, #743313 100%) !important;
+  background-clip: padding-box !important;
+  border: 3px solid transparent !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 2px #ffc078, 0 0 6px rgb(255 101 0 / 55%) !important;
+}
+
+html[data-theme="foundry"] *::-webkit-scrollbar-thumb:hover,
+html[data-theme="foundry"] *::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #fff1d0 0%, #ff8a00 45%, #ff6500 100%) !important;
+  background-clip: padding-box !important;
+  box-shadow: inset 0 0 3px #fff, 0 0 12px rgb(255 101 0 / 90%) !important;
+}
+
+html[data-theme="foundry"] *::-webkit-scrollbar-corner {
+  background: var(--fd-black) !important;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html[data-theme="foundry"] * {
+    scrollbar-color: #ff6500 #0b0b0b !important;
+  }
+}
+
+/* Popovers, horloge, badges et barre de statut inferieure au-dessus du four */
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-egg-popover,
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-help-bubble {
+  background: var(--fd-plexiglass-bg) !important;
+  border-color: var(--fd-burnt) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 101 0 / 26%), 0 0 16px rgb(255 101 0 / 34%), 0 14px 32px #000f !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-egg-icon path:first-child {
+  fill: #131211 !important;
+  stroke: var(--fd-burnt) !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-egg-icon path:not(:first-child),
+html[data-theme="foundry"] #root .zonyx-egg-icon circle,
+html[data-theme="foundry"] #root .zonyx-status-shape,
+html[data-theme="foundry"] #root .zonyx-status-chevron {
+  fill: var(--fd-molten) !important;
+  stroke: var(--fd-incandescent) !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-egg-badge,
+html[data-theme="foundry"] #root .zonyx-studio-clock {
+  color: var(--fd-hot) !important;
+  background: linear-gradient(180deg, #060606 0%, #151210 100%) !important;
+  border: 2px solid #090808 !important;
+  border-bottom-color: #6b6258 !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 2px 7px #000, 0 1px 0 rgb(138 128 116 / 26%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root .zonyx-egg-badge .zonyx-egg-total,
+html[data-theme="foundry"] #root#root#root .zonyx-studio-clock .zonyx-clock-hm,
+html[data-theme="foundry"] #root .zonyx-egg-total,
+html[data-theme="foundry"] #root .zonyx-clock-hm,
+html[data-theme="foundry"] #root .zonyx-position-label {
+  color: var(--fd-hot) !important;
+  text-shadow: 0 0 7px rgb(255 101 0 / 56%) !important;
+}
+
+/* 100% metal hors grille audio : onglets, barre Apercu et barre de statut */
+html[data-theme="foundry"] #root#root#root#root#root main > div.border-b.overflow-x-auto {
+  background: var(--fd-plate-graphite) !important;
+  border-bottom: 2px solid var(--fd-black) !important;
+  box-shadow: inset 0 1px rgb(156 146 134 / 26%), 0 2px 6px #000e !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root main > div.h-11.border-t {
+  background: var(--fd-plate-beam) !important;
+  border-top: 2px solid var(--fd-black) !important;
+  box-shadow: inset 0 1px rgb(156 146 134 / 28%), inset 0 -2px rgb(255 101 0 / 32%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root main > div.h-11.border-t canvas[data-testid="overview-canvas"] {
+  border: 2px solid #090808 !important;
+  outline: 1px solid #55504a !important;
+  border-radius: 1px !important;
+  box-shadow: inset 0 2px 8px #000 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root main div[class*="border-t"][class*="shrink-0"] {
+  position: relative;
+  z-index: 19;
+  color: var(--fd-ivory) !important;
+  background: var(--fd-plate-beam) !important;
+  border-top: 2px solid var(--fd-black) !important;
+  box-shadow: inset 0 1px rgb(120 112 102 / 30%), inset 0 -2px rgb(255 101 0 / 56%), 0 -6px 20px rgb(255 101 0 / 20%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root main div[class*="border-t"][class*="shrink-0"] * {
+  color: var(--fd-ivory-dim) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root main div[class*="border-t"][class*="shrink-0"] .font-semibold,
+html[data-theme="foundry"] #root#root#root#root#root main div[class*="border-t"][class*="shrink-0"] .font-mono-tabular {
+  color: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] #root [class*="border-[#b34dff]"] {
+  color: var(--fd-ivory) !important;
+  background: #0b0a09 !important;
+  border-color: var(--fd-molten) !important;
+}
+
+html[data-theme="foundry"] #root [class*="border-[#b34dff]"] span {
+  color: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] aside.zonyx-control-window [role="status"] {
+  color: var(--fd-ivory) !important;
+  border-color: var(--fd-molten) !important;
+  box-shadow: 0 8px 20px #000f, 0 0 12px rgb(255 101 0 / 38%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-status-shape {
+  fill: var(--fd-molten) !important;
+  stroke: var(--fd-molten) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-status-chevron {
+  stroke: var(--fd-incandescent);
+  animation: foundry-chevron-pulse 1.5s linear infinite !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-effect-status.is-control-active .zonyx-status-badge {
+  animation: foundry-control-halo 0.7s ease-in-out infinite alternate !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced > footer > button:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--fd-molten) !important;
+  box-shadow: 0 0 12px rgb(255 101 0 / 82%) !important;
+}
+
+@keyframes foundry-chevron-pulse {
+  0%, 32% { stroke: #fff1d0; }
+  33%, 100% { stroke: #743313; }
+}
+
+@keyframes foundry-control-halo {
+  from { filter: drop-shadow(0 0 6px rgb(255 101 0 / 80%)); }
+  to { filter: drop-shadow(0 0 14px rgb(255 138 0 / 98%)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="foundry"] *,
+  html[data-theme="foundry"] *::before,
+  html[data-theme="foundry"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-status-chevron {
+    animation: none !important;
+    stroke: var(--fd-molten) !important;
+  }
+
+  html[data-theme="foundry"] #root#root#root#root#root .zonyx-advanced .zonyx-effect-status.is-control-active .zonyx-status-badge {
+    animation: none !important;
+    filter: drop-shadow(0 0 10px rgb(255 101 0 / 92%)) !important;
+  }
+}
+
+/* ===========================
+ * 11. PORTAILS HORS #root (document.body : Tooltip, Aide ZØNYX, Didacticiel, Chargement)
+ * REGLE IMPERATIVE : ne JAMAIS prefixer ces selecteurs par #root.
+ * =========================== */
+
+/* Tooltip global #zonyx-description (ecrase le inline #39ff14 / #17131f de finalUi.ts) */
+html[data-theme="foundry"] #zonyx-description {
+  background: #131110 !important;
+  border: 1px solid var(--fd-burnt) !important;
+  border-radius: 3px !important;
+  color: var(--fd-ivory) !important;
+  box-shadow:
+    inset 0 1px rgb(215 203 184 / 16%),
+    inset 0 -4px 10px rgb(255 101 0 / 16%),
+    0 0 10px rgb(255 101 0 / 48%),
+    0 10px 24px #000e !important;
+  text-shadow: 0 1px #000 !important;
+}
+
+/* Aide contextuelle ZØNYX (EffectHelp) */
+html[data-theme="foundry"] :where(.zonyx-effect-help, .zonyx-help-offer, .zonyx-help-dialog) {
+  --zonyx-help-green: var(--fd-incandescent) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root button.zonyx-help-trigger,
+html[data-theme="foundry"] .zonyx-help-trigger.zonyx-help-trigger {
+  color: var(--fd-ivory) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root button.zonyx-help-trigger:is(:hover, :focus-visible, :active, [aria-expanded="true"]),
+html[data-theme="foundry"] .zonyx-help-trigger.zonyx-help-trigger:is(:hover, :focus-visible, :active, [aria-expanded="true"]) {
+  color: var(--fd-hot) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: 0 0 7px var(--fd-molten), 0 0 16px rgb(255 101 0 / 85%) !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-offer span {
+  background: var(--fd-plexiglass-bg) !important;
+  border: 1.5px solid var(--fd-burnt) !important;
+  border-radius: 6px !important;
+  color: var(--fd-ivory) !important;
+  box-shadow:
+    inset 0 1px rgb(215 203 184 / 16%),
+    inset 0 -6px 14px rgb(255 101 0 / 18%),
+    0 0 10px rgb(255 101 0 / 48%),
+    0 10px 26px #000f !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-dialog.zonyx-help-dialog {
+  position: fixed;
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-burnt) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 4px !important;
+  color: var(--fd-ivory) !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 32%),
+    inset 0 -3px rgb(255 101 0 / 32%),
+    0 0 18px rgb(255 101 0 / 36%),
+    0 20px 54px #000f !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-dialog.zonyx-help-dialog::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: var(--mh-corner-bolts);
+  background-size: 16px 16px;
+  background-position:
+    left 6px top 6px,
+    right 6px top 6px,
+    left 6px bottom 6px,
+    right 6px bottom 6px;
+  background-repeat: no-repeat;
+  opacity: 0.94;
+}
+
+html[data-theme="foundry"] .zonyx-help-dialog .zonyx-help-bar {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="foundry"] .zonyx-help-dialog .zonyx-help-bar h2 {
+  color: var(--fd-incandescent) !important;
+  text-shadow: 0 1px #000, 0 0 9px rgb(255 101 0 / 54%) !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-dialog .zonyx-help-bar > button {
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-dialog .zonyx-help-bar > button:is(:hover, :focus-visible, :active) {
+  color: var(--fd-hot) !important;
+  text-shadow: 0 0 8px var(--fd-molten), 0 0 16px rgb(255 101 0 / 82%) !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-bubble {
+  background: var(--fd-plexiglass-bg) !important;
+  border: 2px solid var(--fd-burnt) !important;
+  border-radius: 6px !important;
+  color: var(--fd-ivory) !important;
+  box-shadow: inset 0 2px 14px #000f, 0 0 14px rgb(255 101 0 / 22%) !important;
+  scrollbar-color: #ff6500 #0b0b0b !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-bubble::-webkit-scrollbar-track {
+  background: #0b0b0b !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-bubble::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff8a00 0%, #c84b0c 52%, #743313 100%) !important;
+  background-clip: padding-box !important;
+  border: 2px solid transparent !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-bubble::-webkit-scrollbar-thumb:hover,
+html[data-theme="foundry"] .zonyx-help-bubble::-webkit-scrollbar-thumb:active,
+html[data-theme="foundry"] .zonyx-help-bubble[data-zonyx-scroll]::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #fff1d0 0%, #ff8a00 45%, #ff6500 100%) !important;
+  box-shadow: 0 0 8px rgb(255 101 0 / 85%) !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-topic .zonyx-help-link {
+  color: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-topic .zonyx-help-link:is(:hover, :focus-visible) {
+  color: var(--fd-white-hot) !important;
+  text-shadow: 0 0 6px rgb(255 101 0 / 62%) !important;
+}
+
+html[data-theme="foundry"] .zonyx-help-dialog .zonyx-effect-name > .zonyx-name-z,
+html[data-theme="foundry"] .zonyx-help-dialog .zonyx-effect-name > .zonyx-name-effect {
+  color: var(--fd-incandescent) !important;
+}
+
+/* Didacticiel (#zonyx-tutorial-root) */
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-backdrop {
+  background:
+    radial-gradient(ellipse 80% 34% at 50% 106%, rgb(255 101 0 / 34%) 0%, rgb(116 51 19 / 24%) 42%, transparent 74%),
+    rgba(6, 5, 5, 0.88) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto {
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-burnt) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 4px !important;
+  color: var(--fd-ivory) !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 32%),
+    inset 0 -3px rgb(255 101 0 / 34%),
+    0 0 22px rgb(255 101 0 / 34%),
+    0 24px 64px #000f !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-head,
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-foot {
+  background: var(--fd-plate-beam) !important;
+  border-color: var(--fd-black) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root #zonyx-tuto-title {
+  border: 2px solid var(--fd-black) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 1px rgb(156 146 134 / 38%), inset 0 -2px rgb(255 101 0 / 40%), 0 0 12px rgb(255 101 0 / 28%) !important;
+  filter: none !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root #zonyx-tuto-title::before {
+  content: none !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root #zonyx-tuto-title::after {
+  background: linear-gradient(180deg, #1d1b19, #0c0b0a) !important;
+  border-radius: 1px !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-w,
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-g,
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-v {
+  color: var(--fd-incandescent) !important;
+  text-shadow: 0 0 8px rgb(255 101 0 / 72%) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-head small {
+  color: var(--fd-ivory-dim) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-close {
+  color: var(--fd-hot) !important;
+  border-color: var(--fd-aged-steel) !important;
+  background: #171514 !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-close:hover {
+  border-color: var(--fd-molten) !important;
+  box-shadow: 0 0 10px rgb(255 101 0 / 70%) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-backdrop > .zonyx-party-wave {
+  filter: grayscale(0.75) sepia(1) saturate(4.2) hue-rotate(-36deg) brightness(0.95) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto label.zonyx-tuto-skip input[type="checkbox"],
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-skip input {
+  accent-color: var(--fd-molten) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-mascot-name::before {
+  background: linear-gradient(90deg, transparent, rgb(116 51 19 / 85%), var(--fd-molten)) !important;
+  box-shadow: 0 0 6px rgb(255 101 0 / 68%) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-mascot-name::after {
+  background: linear-gradient(90deg, var(--fd-molten), rgb(116 51 19 / 85%), transparent) !important;
+  box-shadow: 0 0 6px rgb(255 101 0 / 68%) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-mascot-word {
+  background: linear-gradient(180deg, var(--fd-white-hot) 0%, var(--fd-hot) 44%, var(--fd-molten) 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 2px 3px #000) drop-shadow(0 0 12px rgb(255 101 0 / 62%)) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-bubble::before {
+  border-right-color: var(--fd-burnt) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-bubble::after {
+  border-right-color: #131110 !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-card {
+  background: var(--fd-plexiglass-bg) !important;
+  border-color: var(--fd-burnt) !important;
+  color: var(--fd-ivory) !important;
+  box-shadow: inset 0 2px 12px #000e, 0 0 12px rgb(255 101 0 / 18%) !important;
+  scrollbar-color: #ff6500 #0b0b0b !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-card::-webkit-scrollbar-track {
+  background: #0b0b0b !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-card::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff8a00 0%, #c84b0c 52%, #743313 100%) !important;
+  background-clip: padding-box !important;
+  border: 3px solid transparent !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-copy :is(h3, h4, strong) {
+  color: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-copy li::marker {
+  color: var(--fd-molten) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-dots span {
+  background: #3d352e !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-dots span[data-active] {
+  background: radial-gradient(circle, var(--fd-white-hot) 0%, var(--fd-molten) 70%) !important;
+  box-shadow: 0 0 5px #fff, 0 0 10px var(--fd-molten), 0 0 20px rgb(255 101 0 / 72%) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root :is(.zonyx-tuto-nav button, .zonyx-tuto-links > a.zonyx-tuto-link) {
+  background: var(--fd-plate-cast) !important;
+  border-color: var(--fd-aged-steel) !important;
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root :is(.zonyx-tuto-nav button, .zonyx-tuto-links > a.zonyx-tuto-link)::before {
+  background: conic-gradient(from var(--zonyx-tuto-angle), var(--fd-incandescent) 0deg 60deg, transparent 100deg 180deg, var(--fd-burnt) 180deg 240deg, transparent 280deg 360deg) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root :is(.zonyx-tuto-nav button, .zonyx-tuto-links > a.zonyx-tuto-link):not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--fd-molten) !important;
+  color: var(--fd-white-hot) !important;
+  box-shadow: 0 0 10px rgb(255 101 0 / 62%) !important;
+}
+
+/* Panneau GPU & Scan config dans le didacticiel */
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-gpu-panel {
+  background: #131110 !important;
+  border-color: var(--fd-burnt) !important;
+  box-shadow: inset 0 1px rgb(215 203 184 / 10%), 0 0 12px rgb(255 101 0 / 18%) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-gpu-panel-icon {
+  background: rgb(255 101 0 / 12%) !important;
+  border-color: var(--fd-burnt) !important;
+  color: var(--fd-hot) !important;
+  --icon-stroke: var(--fd-hot) !important;
+  --icon-highlight: var(--fd-white-hot) !important;
+  --icon-accent: var(--fd-molten) !important;
+  --icon-fill: rgb(255 101 0 / 22%) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-gpu-panel-meta strong,
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-gpu-panel-status.is-capable,
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-config-status,
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-config-list [data-state="ok"] h4 {
+  color: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-gpu-panel-vram,
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-gpu-panel-hint {
+  color: var(--fd-ivory-dim) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-config-list[data-scan-finished="true"] {
+  scrollbar-color: #ff6500 #0b0b0b !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root :is(.zonyx-gpu-toggle-btn, .zonyx-gpu-recheck-btn) {
+  background: var(--fd-plate-cast) !important;
+  border-color: var(--fd-aged-steel) !important;
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-gpu-toggle-btn.is-active {
+  border-color: var(--fd-molten) !important;
+  background: rgb(255 101 0 / 20%) !important;
+  color: var(--fd-white-hot) !important;
+  box-shadow: 0 0 12px rgb(255 101 0 / 56%), inset 0 0 8px rgb(255 101 0 / 24%) !important;
+}
+
+/* Overlay de chargement (FileOpeningOverlay) */
+html[data-theme="foundry"] .zonyx-opening-progress {
+  background: var(--fd-plexiglass-bg) !important;
+  border: 1.5px solid var(--fd-burnt) !important;
+  color: var(--fd-ivory) !important;
+  box-shadow: 0 0 14px rgb(255 101 0 / 36%), 0 14px 32px #000f !important;
+}
+
+/* ===========================
+ * 12. FENETRE A PROPOS, LANGUES PREMIER LANCEMENT & FERMETURE
+ * =========================== */
+html[data-theme="foundry"] #root .zonyx-about-dialog {
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-burnt) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  color: var(--fd-ivory) !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 32%),
+    inset 0 -3px rgb(255 101 0 / 32%),
+    0 0 18px rgb(255 101 0 / 34%),
+    0 22px 54px #000f !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog > div:first-child {
+  background: var(--fd-plate-beam) !important;
+  border-bottom: 2px solid var(--fd-black) !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog #about-title [data-zonyx-brand="audio"],
+html[data-theme="foundry"] #root .zonyx-about-dialog #about-title [data-zonyx-brand="tool"],
+html[data-theme="foundry"] #root .zonyx-about-dialog #about-title [data-zonyx-brand="z"] {
+  color: var(--fd-incandescent) !important;
+  text-shadow: 0 1px #000, 0 0 9px rgb(255 101 0 / 68%) !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog #about-title .zonyx-about-version {
+  color: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog .zonyx-about-mood-phrase {
+  color: var(--fd-hot) !important;
+  text-shadow: 0 0 10px rgb(255 101 0 / 55%), 0 2px 4px #000 !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog .zonyx-about-scroll {
+  background: var(--fd-plexiglass-bg) !important;
+  border-color: var(--fd-burnt) !important;
+  color: var(--fd-ivory) !important;
+  scrollbar-color: #ff6500 #0b0b0b !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog .zonyx-about-scroll:focus-visible {
+  outline-color: var(--fd-incandescent) !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog #about-changelog-title,
+html[data-theme="foundry"] #root .zonyx-about-dialog .zonyx-about-scroll h4 {
+  color: var(--fd-hot) !important;
+  text-shadow: 0 0 7px rgb(255 101 0 / 48%) !important;
+}
+
+html[data-theme="foundry"] #root header.zonyx-top-header [data-testid="header-right-controls"] button:not(:disabled):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--fd-white-hot) !important;
+  border-color: var(--fd-burnt) !important;
+  background: linear-gradient(180deg, #4f260d, #1a0d06) !important;
+  --icon-stroke: var(--fd-hot) !important;
+  --icon-highlight: var(--fd-white-hot) !important;
+  --icon-accent: var(--fd-incandescent) !important;
+  box-shadow: inset 0 1px rgb(255 192 120 / 50%), 0 0 10px rgb(255 101 0 / 56%) !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog .zonyx-about-actions > a.zonyx-about-community,
+html[data-theme="foundry"] #root .zonyx-about-dialog .zonyx-about-actions > a.zonyx-about-link {
+  background: var(--fd-plate-cast) !important;
+  border: 1px solid var(--fd-aged-steel) !important;
+  color: var(--fd-ivory) !important;
+  box-shadow: inset 0 1px rgb(156 146 134 / 30%), inset 0 -2px #050505, 0 2px 5px #000e !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog .zonyx-about-actions > a.zonyx-about-community::before {
+  content: none !important;
+}
+
+html[data-theme="foundry"] #root .zonyx-about-dialog .zonyx-about-actions > a.zonyx-about-community:is(:hover, :focus-visible),
+html[data-theme="foundry"] #root .zonyx-about-dialog .zonyx-about-actions > a.zonyx-about-link:is(:hover, :focus-visible) {
+  background: linear-gradient(180deg, #52270d, #1c0e06) !important;
+  border-color: var(--fd-molten) !important;
+  color: var(--fd-white-hot) !important;
+  box-shadow: inset 0 0 8px rgb(255 101 0 / 34%), 0 0 12px rgb(255 101 0 / 72%) !important;
+}
+
+html[data-theme="foundry"] #root#root .zonyx-about-resize {
+  color: var(--fd-molten) !important;
+  filter: drop-shadow(0 0 4px rgb(255 101 0 / 82%)) !important;
+}
+
+/* Selecteur de langue au premier lancement (drapeaux SVG preserves) */
+html[data-theme="foundry"] .lang-gate {
+  background:
+    radial-gradient(ellipse 84% 32% at 50% 106%, rgb(255 101 0 / 42%) 0%, rgb(116 51 19 / 28%) 40%, transparent 74%),
+    var(--fd-grain-svg),
+    #0b0b0b !important;
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] .lang-gate-card {
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-burnt) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 4px !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 30%),
+    inset 0 -3px rgb(255 101 0 / 34%),
+    0 0 22px rgb(255 101 0 / 36%),
+    0 24px 54px #000f !important;
+}
+
+html[data-theme="foundry"] .lang-gate-main,
+html[data-theme="foundry"] .lang-gate-welcome [data-zonyx-brand="audio"],
+html[data-theme="foundry"] .lang-gate-welcome [data-zonyx-brand="tool"],
+html[data-theme="foundry"] .lang-gate-welcome [data-zonyx-brand="z"] {
+  color: var(--fd-incandescent) !important;
+  text-shadow: 0 2px #000, 0 0 12px rgb(255 101 0 / 78%) !important;
+}
+
+html[data-theme="foundry"] .lang-gate-prep,
+html[data-theme="foundry"] .lang-gate-prep-inline,
+html[data-theme="foundry"] .lang-gate-prompt {
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] .lang-gate-btn {
+  background: var(--fd-plate-anthracite) !important;
+  border: 1.5px solid var(--fd-aged-steel) !important;
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] .lang-gate-btn:is(:hover, :focus-visible, .is-preview) {
+  border-color: var(--fd-molten) !important;
+  background: linear-gradient(180deg, #4f260d, #1a0d06) !important;
+  color: var(--fd-white-hot) !important;
+  outline-color: var(--fd-incandescent) !important;
+  box-shadow: inset 0 0 8px rgb(255 101 0 / 30%), 0 0 12px rgb(255 101 0 / 68%) !important;
+}
+
+html[data-theme="foundry"] .lang-gate-notes {
+  background: #0d0c0b !important;
+  border-color: var(--fd-burnt) !important;
+}
+
+html[data-theme="foundry"] .lang-gate-notes p {
+  color: var(--fd-ivory-dim) !important;
+}
+
+/* Dialogue de confirmation de fermeture (CloseGuard) */
+html[data-theme="foundry"] .zonyx-close-guard {
+  background: rgba(8, 5, 4, 0.78) !important;
+}
+
+html[data-theme="foundry"] .zonyx-close-guard .zonyx-close-guard-panel {
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-burnt) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 4px !important;
+  color: var(--fd-ivory) !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 30%),
+    inset 0 -3px rgb(255 101 0 / 34%),
+    0 0 22px rgb(255 101 0 / 38%),
+    0 24px 54px #000f !important;
+}
+
+html[data-theme="foundry"] .zonyx-close-guard .zonyx-close-guard-wave path {
+  stroke: var(--fd-molten) !important;
+  filter: drop-shadow(0 0 4px var(--fd-molten)) drop-shadow(0 0 8px rgb(255 138 0 / 72%)) !important;
+}
+
+html[data-theme="foundry"] .zonyx-close-guard h2 {
+  background: var(--fd-plexiglass-bg) !important;
+  border: 2px solid var(--fd-burnt) !important;
+  color: var(--fd-ivory) !important;
+  box-shadow: 0 0 14px rgb(255 101 0 / 34%), 0 8px 20px #000f !important;
+}
+
+html[data-theme="foundry"] .zonyx-close-guard h2::before {
+  border-top-color: var(--fd-burnt) !important;
+}
+
+html[data-theme="foundry"] .zonyx-close-guard h2::after {
+  border-top-color: #131110 !important;
+}
+
+html[data-theme="foundry"] .zonyx-close-guard button.zonyx-close-btn {
+  background: var(--fd-plate-anthracite) !important;
+  border: 1px solid var(--fd-aged-steel) !important;
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] .zonyx-close-guard.zonyx-close-guard button.zonyx-close-btn.zonyx-close-btn:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--fd-molten) !important;
+  background: linear-gradient(180deg, #4f260d, #1a0d06) !important;
+  color: var(--fd-white-hot) !important;
+  box-shadow: 0 0 12px rgb(255 101 0 / 72%) !important;
+}
+
+/* ===========================
+ * 13. MODALES GENERIQUES, OUTILS (Z-Tag, Z-Ripper, Export, Batch, Join) & RESIDUS EFFETS
+ * =========================== */
+html[data-theme="foundry"] [role="dialog"].fixed.inset-0 > div,
+html[data-theme="foundry"] [role="dialog"].fixed:not(.inset-0) {
+  border-color: var(--fd-burnt) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 30%),
+    inset 0 -3px rgb(255 101 0 / 28%),
+    0 0 18px rgb(255 101 0 / 28%),
+    0 24px 54px -10px #000f !important;
+}
+
+/* Z-Tag et Z-Ripper : elimination totale du violet/vert Studio Dark */
+html[data-theme="foundry"] :is(.ztag-backdrop, .zrip-backdrop) {
+  background: rgba(8, 5, 4, 0.84) !important;
+}
+
+html[data-theme="foundry"] :is(.ztag-modal, .zrip-modal) {
+  background: var(--fd-plate-cast) !important;
+  border: 2px solid var(--fd-burnt) !important;
+  outline: 1px solid var(--fd-aged-steel) !important;
+  border-radius: 4px !important;
+  color: var(--fd-ivory) !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 30%),
+    inset 0 -3px rgb(255 101 0 / 32%),
+    0 0 18px rgb(255 101 0 / 32%),
+    0 24px 64px #000f !important;
+}
+
+html[data-theme="foundry"] :is(.ztag-header, .ztag-toolbar, .ztag-footer, .zrip-header, .zrip-toolbar, .zrip-footer) {
+  background: var(--fd-plate-beam) !important;
+  border-color: var(--fd-black) !important;
+}
+
+html[data-theme="foundry"] :is(.ztag-left, .ztag-right, .ztag-list-head, .ztag-tabs) {
+  background: var(--fd-plate-anthracite) !important;
+  border-color: #2f2b27 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root .ztag-title,
+html[data-theme="foundry"] #root#root#root#root#root .ztag-title > span,
+html[data-theme="foundry"] #root#root#root#root#root :is(.ztag-title, .zrip-title) .zonyx-effect-name > :is(.zonyx-name-z, .zonyx-name-effect),
+html[data-theme="foundry"] .ztag-title,
+html[data-theme="foundry"] .ztag-title > span,
+html[data-theme="foundry"] .ztag-title .zonyx-effect-name > .zonyx-name-z,
+html[data-theme="foundry"] .ztag-title .zonyx-effect-name > .zonyx-name-effect {
+  color: var(--fd-incandescent) !important;
+  text-shadow: 0 1px #000, 0 0 8px rgb(255 101 0 / 56%) !important;
+}
+
+html[data-theme="foundry"] .ztag-subtitle,
+html[data-theme="foundry"] .ztag-empty,
+html[data-theme="foundry"] .ztag-file-meta,
+html[data-theme="foundry"] .ztag-check-label {
+  color: var(--fd-ivory-dim) !important;
+}
+
+html[data-theme="foundry"] .ztag-empty svg {
+  color: var(--fd-incandescent) !important;
+  stroke: var(--fd-incandescent) !important;
+  filter: drop-shadow(0 0 8px rgb(255 101 0 / 55%));
+}
+
+html[data-theme="foundry"] .ztag-pill {
+  border-color: var(--fd-aged-steel) !important;
+  background: #1a1715 !important;
+  color: var(--fd-ivory) !important;
+}
+
+html[data-theme="foundry"] :is(.ztag-pill-green, .zrip-pill-green) {
+  border-color: var(--fd-burnt) !important;
+  background: rgb(255 101 0 / 16%) !important;
+  color: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] .ztag-sep {
+  background: #3d3731 !important;
+}
+
+html[data-theme="foundry"] .ztag-file-row {
+  background: #161413 !important;
+  border-color: #2f2b27 !important;
+}
+
+html[data-theme="foundry"] .ztag-file-row.is-selected {
+  border-color: var(--fd-molten) !important;
+  background: rgb(255 101 0 / 12%) !important;
+}
+
+html[data-theme="foundry"] .ztag-dot-dirty {
+  background: var(--fd-molten) !important;
+  box-shadow: 0 0 7px var(--fd-molten) !important;
+}
+
+html[data-theme="foundry"] .ztag-tab {
+  background: #1a1715 !important;
+  border-color: #3a342f !important;
+  color: var(--fd-ivory-dim) !important;
+}
+
+html[data-theme="foundry"] .ztag-tab.is-active {
+  border-color: var(--fd-molten) !important;
+  color: var(--fd-white-hot) !important;
+  background: linear-gradient(180deg, #4f260d, #1a0d06) !important;
+}
+
+html[data-theme="foundry"] .ztag-diff-table th,
+html[data-theme="foundry"] .ztag-diff-after {
+  color: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] .ztag-check-label input[type="checkbox"] {
+  accent-color: var(--fd-molten) !important;
+}
+
+/* Z-Mastering : neutralisation des 3 residus (GAIN 0.0, fond hero violet, piste vumetre) */
+html[data-theme="foundry"] #root#root#root#root#root section.zonyx-mastering-panel .zm-lcd-cell b.is-gain {
+  color: var(--fd-hot) !important;
+  text-shadow: 0 0 8px rgb(255 101 0 / 68%) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root section.zonyx-mastering-panel .zm-hero-splash {
+  background: #0a0909 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root section.zonyx-mastering-panel .zm-meter,
+html[data-theme="foundry"] #root#root#root#root#root section.zonyx-mastering-panel .zm-bar {
+  background: #0a0909 !important;
+  border-color: #3c3631 !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root section.zonyx-mastering-panel .zm-bar::after {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 4px,
+    rgba(10, 9, 9, 0.92) 4px,
+    rgba(10, 9, 9, 0.92) 5px
+  ) !important;
+}
+
+html[data-theme="foundry"] #root#root#root#root#root section.zonyx-mastering-panel .zm-io-ruler {
+  background: #0a0909 !important;
+  color: var(--fd-ivory-dim) !important;
+}
+
+/* Checkbox sombre & orange dans Foundry (evite le vert systeme/Studio Dark) */
+html[data-theme="foundry"] input[type="checkbox"] {
+  accent-color: var(--fd-molten) !important;
+}
+
+/* Residus internes des effets et Z-Mastering */
+html[data-theme="foundry"] .zonyx-value-entry input {
+  background: #0c0b0a !important;
+  border-color: var(--fd-molten) !important;
+  color: var(--fd-white-hot) !important;
+}
+
+html[data-theme="foundry"] :is(
+  .zonyx-shape-options button[aria-pressed="true"],
+  .zonyx-eq-sel-stat b,
+  .zonyx-delay-panel .zonyx-knob output,
+  .atz-studio-badge.is-green .v,
+  .atz-studio-badge.is-violet .v,
+  .atz-studio-vmeter.is-gr .val
+) {
+  color: var(--fd-hot) !important;
+  border-color: var(--fd-molten) !important;
+}
+
+html[data-theme="foundry"] .zonyx-dyn-mode-pill.is-limiter {
+  background: rgb(255 101 0 / 16%) !important;
+  border-color: var(--fd-burnt) !important;
+  color: var(--fd-hot) !important;
+}
+
+html[data-theme="foundry"] .atz-studio-vmeter .fill-down {
+  background: linear-gradient(to bottom, var(--fd-incandescent) 0%, var(--fd-molten) 55%, var(--fd-burnt) 100%) !important;
+  box-shadow: 0 0 7px rgb(255 101 0 / 68%) !important;
+}
+
+/* Neutralisation des halos vert/violet dans gpuBloom.css quand GPU Bloom est actif */
+html[data-theme="foundry"][data-gpu-bloom="on"] [data-testid="header-brand-title"] {
+  filter:
+    drop-shadow(0 0 4px rgb(255 241 208 / 65%))
+    drop-shadow(0 0 10px rgb(255 138 0 / 92%))
+    drop-shadow(0 0 22px rgb(255 101 0 / 82%)) !important;
+}
+
+html[data-theme="foundry"][data-gpu-bloom="on"] #zonyx-tutorial-root #zonyx-tuto-title {
+  filter:
+    drop-shadow(0 0 3px rgb(255 241 208 / 55%))
+    drop-shadow(0 0 9px rgb(255 138 0 / 88%))
+    drop-shadow(0 0 20px rgb(255 101 0 / 72%)) !important;
+}
+
+html[data-theme="foundry"][data-gpu-bloom="on"] :is(.zonyx-tuto, .zonyx-advanced, .zonyx-help-dialog.zonyx-help-dialog, .zonyx-close-guard-panel, [role="dialog"].fixed.inset-0 > div, [role="dialog"].fixed:not(.inset-0)) {
+  border-color: var(--fd-burnt) !important;
+  box-shadow:
+    inset 0 1px rgb(156 146 134 / 32%),
+    inset 0 -3px rgb(255 101 0 / 36%),
+    0 0 14px 2px rgb(255 101 0 / 52%),
+    0 0 32px 4px rgb(116 51 19 / 48%),
+    0 24px 54px -10px #000f !important;
+}
+
+html[data-theme="foundry"][data-gpu-bloom="on"] #root :is(.zonyx-advanced > header > h2, .zmb-title-halo) {
+  filter:
+    drop-shadow(0 0 3px rgb(255 241 208 / 45%))
+    drop-shadow(0 0 9px rgb(255 138 0 / 82%))
+    drop-shadow(0 0 18px rgb(255 101 0 / 68%)) !important;
+}
+
+html[data-theme="foundry"][data-gpu-bloom="on"] #root button.zonyx-toolbar-action:not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) svg,
+html[data-theme="foundry"][data-gpu-bloom="on"] #root button.zonyx-toolbar-action[aria-pressed="true"]:not(:disabled) svg {
+  filter:
+    drop-shadow(0 0 2px var(--fd-white-hot))
+    drop-shadow(0 0 6px var(--fd-incandescent))
+    drop-shadow(0 0 12px rgb(255 101 0 / 85%)) !important;
+}
+
+html[data-theme="foundry"][data-gpu-bloom="on"] #root button.zonyx-gpu-badge.is-active {
+  box-shadow:
+    inset 0 0 7px rgb(255 192 120 / 50%),
+    0 0 4px rgb(255 241 208 / 65%),
+    0 0 12px rgb(255 138 0 / 92%),
+    0 0 22px rgb(255 101 0 / 62%) !important;
+}
+
+html[data-theme="foundry"][data-gpu-bloom="on"] #root#root#root#root :is(.zonyx-parameter, .zonyx-knob):is(:hover, :focus-within, :active, .is-adjusting) [role="slider"]:not([aria-disabled="true"]) > svg > line[data-zonyx-tick="neighbor"] {
+  stroke: var(--fd-hot) !important;
+  filter: drop-shadow(0 0 2.5px var(--fd-white-hot)) drop-shadow(0 0 7px var(--fd-molten)) drop-shadow(0 0 16px rgb(255 101 0 / 88%)) !important;
+}
+
+html[data-theme="foundry"][data-gpu-bloom="on"] #root#root#root#root :is(.zonyx-parameter, .zonyx-knob):is(:hover, :focus-within, :active, .is-adjusting) [role="slider"]:not([aria-disabled="true"]) > svg > line[data-zonyx-tick="selected"] {
+  stroke: var(--fd-white-hot) !important;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px var(--fd-incandescent)) drop-shadow(0 0 18px var(--fd-molten)) drop-shadow(0 0 32px rgb(255 101 0 / 92%)) !important;
+}
+
+/* ===========================
+ * 14. ADAPTATION MATERIELLE DE ZØNYX A L'UNIVERS FOUNDRY
+ * Armure violette -> acier industriel patine / fonte ; yeux et halos verts -> orange incandescent.
+ * =========================== */
+html[data-theme="foundry"] [data-zonyx-welcome-art] [data-zonyx-fitted-welcome] > img,
+html[data-theme="foundry"] .zonyx-help-offer img,
+html[data-theme="foundry"] .zonyx-help-professor,
+html[data-theme="foundry"] #zonyx-tutorial-root .zonyx-tuto-art img,
+html[data-theme="foundry"] #root .zonyx-about-robot > img,
+html[data-theme="foundry"] .lang-gate-img,
+html[data-theme="foundry"] .zonyx-close-guard .zonyx-close-guard-art img,
+html[data-theme="foundry"] #root .zm-hero-img,
+html[data-theme="foundry"] #root .zm-hero-backdrop {
+  filter:
+    grayscale(0.76)
+    sepia(0.74)
+    saturate(2.25)
+    hue-rotate(-22deg)
+    contrast(1.18)
+    brightness(0.88)
+    drop-shadow(0 0 10px rgb(255 101 0 / 42%)) !important;
+}
+
+html[data-theme="foundry"] #root .zm-hero-backdrop {
+  filter:
+    blur(26px)
+    grayscale(0.76)
+    sepia(0.76)
+    saturate(2.1)
+    hue-rotate(-22deg)
+    brightness(0.48) !important;
+}
+
+html[data-theme="foundry"][data-gpu-bloom="on"] #zonyx-tutorial-root .zonyx-tuto-art img {
+  filter:
+    grayscale(0.76)
+    sepia(0.74)
+    saturate(2.25)
+    hue-rotate(-22deg)
+    contrast(1.18)
+    brightness(0.92)
+    drop-shadow(0 0 6px rgb(255 192 120 / 55%))
+    drop-shadow(0 0 16px rgb(255 101 0 / 82%)) !important;
+}
+

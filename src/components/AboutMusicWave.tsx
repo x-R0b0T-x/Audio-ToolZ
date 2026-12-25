@@ -6,6 +6,8 @@ import { createMascotWaveState, stepMascotWave } from '../utils/mascotWave';
 
 const WAVE_GREEN: Rgb01 = cssColorToRgb01('#39ff14');
 const WAVE_MINT: Rgb01 = cssColorToRgb01('#d8ffd0');
+const WAVE_FOUNDRY: Rgb01 = cssColorToRgb01('#ff6500');
+const WAVE_FOUNDRY_CORE: Rgb01 = cssColorToRgb01('#fff1d0');
 
 export function AboutMusicWave() {
   const [gpuEnabled] = useGpuMode();
@@ -92,17 +94,20 @@ export function AboutMusicWave() {
         0
       );
 
+      const isFoundry = document.documentElement.getAttribute('data-theme') === 'foundry';
+      const waveMain = isFoundry ? WAVE_FOUNDRY : WAVE_GREEN;
+      const waveCore = isFoundry ? WAVE_FOUNDRY_CORE : WAVE_MINT;
       if (glr) {
         const glPts = pts.map(p => ({ x: p.x * dpr, y: p.y * dpr }));
         glr.beginFrame(pw, ph);
-        glr.addPolyline(glPts, (4.8 + 2.0 * beat) * dpr, WAVE_GREEN, (0.54 + 0.22 * beat) * visibility);
-        glr.addPolyline(glPts, (2.3 + 0.7 * beat) * dpr, WAVE_GREEN, 0.96 * visibility);
-        glr.addPolyline(glPts, (1.0 + 0.3 * beat) * dpr, WAVE_MINT, 0.9 * visibility);
+        glr.addPolyline(glPts, (4.8 + 2.0 * beat) * dpr, waveMain, (0.54 + 0.22 * beat) * visibility);
+        glr.addPolyline(glPts, (2.3 + 0.7 * beat) * dpr, waveMain, 0.96 * visibility);
+        glr.addPolyline(glPts, (1.0 + 0.3 * beat) * dpr, waveCore, 0.9 * visibility);
         if (crest.amp > 0.12) {
-          glr.addFlare(crest.x * dpr, crest.y * dpr, (10 + 7 * beat) * dpr, WAVE_GREEN, (0.42 + 0.28 * beat) * visibility, 0.45, 0);
+          glr.addFlare(crest.x * dpr, crest.y * dpr, (10 + 7 * beat) * dpr, waveMain, (0.42 + 0.28 * beat) * visibility, 0.45, 0);
         }
         if (trough.amp < -0.12) {
-          glr.addFlare(trough.x * dpr, trough.y * dpr, (10 + 7 * beat) * dpr, WAVE_GREEN, (0.42 + 0.28 * beat) * visibility, 0.45, 0);
+          glr.addFlare(trough.x * dpr, trough.y * dpr, (10 + 7 * beat) * dpr, waveMain, (0.42 + 0.28 * beat) * visibility, 0.45, 0);
         }
         glr.endFrame((1.22 + Math.max(beat, energy * 0.35) * 0.42) * visibility, 2);
       } else {
@@ -116,16 +121,16 @@ export function AboutMusicWave() {
           pts.forEach((p, idx) => (idx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
           ctx.lineJoin = 'round';
           ctx.lineCap = 'round';
-          ctx.strokeStyle = 'rgba(57,255,20,.15)';
+          ctx.strokeStyle = isFoundry ? 'rgba(255,101,0,.18)' : 'rgba(57,255,20,.15)';
           ctx.lineWidth = 14 + 4 * beat;
           ctx.stroke();
-          ctx.strokeStyle = 'rgba(57,255,20,.34)';
+          ctx.strokeStyle = isFoundry ? 'rgba(255,138,0,.40)' : 'rgba(57,255,20,.34)';
           ctx.lineWidth = 6.5 + 2.5 * beat;
           ctx.stroke();
-          ctx.strokeStyle = '#39ff14';
+          ctx.strokeStyle = isFoundry ? '#ff6500' : '#39ff14';
           ctx.lineWidth = 2.4;
           ctx.stroke();
-          ctx.strokeStyle = '#e4ffe0';
+          ctx.strokeStyle = isFoundry ? '#fff1d0' : '#e4ffe0';
           ctx.lineWidth = 1.0;
           ctx.stroke();
           ctx.restore();

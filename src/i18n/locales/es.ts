@@ -70,6 +70,7 @@ export const coreEs: Record<string, string> = {
   "settings.theme": "Tema",
   "theme.default": "Violeta (predeterminado)",
   "theme.matrix": "Matrix",
+  "theme.foundry": "Foundry (Forja)",
   "settings.inputTitle": "Dispositivo de entrada de audio / Micrófono",
   "settings.detect": "Detectar tarjetas de sonido",
   "settings.refreshAria": "Actualizar lista de dispositivos",

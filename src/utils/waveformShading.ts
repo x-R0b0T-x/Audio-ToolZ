@@ -78,9 +78,10 @@ export function zoomBlend(viewLen: number, plotW: number, flatBelow = 2, fullAbo
  */
 function levelColor(a: number, f: number, h: number, s: number, l: number, warmDir: number): Rgb {
   const u = (a - 0.4) / 0.6;
-  // Keep green right-channel peaks vividly green instead of shifting them into yellow on hot 0dBFS masters
-  const maxPosShift = warmDir < 0 ? 18 : 48;
-  const maxNegShift = warmDir < 0 ? 16 : 28;
+  // Keep saturated green and molten-orange peaks in their intended hue at high amplitude.
+  const isMoltenOrange = h < 60;
+  const maxPosShift = warmDir < 0 ? 18 : isMoltenOrange ? 12 : 48;
+  const maxNegShift = warmDir < 0 ? 16 : isMoltenOrange ? 8 : 28;
   const shift = u < 0 ? u * maxNegShift : u * maxPosShift;
   const hue = (h + warmDir * (shift + 4 * f) + 360) % 360;
   const sat = clamp(s * (0.55 + 0.55 * Math.pow(a, 0.6)) * (1 - 0.3 * Math.pow(f, 2.2)), 0, 1);

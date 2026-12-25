@@ -95,7 +95,7 @@ export const Fader: React.FC<FaderProps> = (p) => {
     onDoubleClick={(e) => { e.preventDefault(); activity.pulse(); p.onChange(p.defaultValue); }}>
     <span className="text-xs font-semibold">{p.label}</span><span className="text-[10px] text-[var(--text-muted)]">{p.detail || ' '}</span>
     <div className="flex items-center gap-2">
-      <div {...slider} style={{ width: 28, height: 144, touchAction: 'none', cursor: 'ns-resize' }}
+      <div {...slider} style={{ width: 28, height: 144, touchAction: 'none', cursor: 'ns-resize', '--mh-fill': `${Math.max(0, Math.min(100, ((p.value - p.min) / Math.max(1e-6, p.max - p.min)) * 100))}%` } as React.CSSProperties}
         onWheel={(e) => { const d = e.deltaY || e.deltaX; if (!d) return; activity.pulse(); const s = e.shiftKey ? fine : p.step; p.onChange(clampValue(roundTo(p.value + (d < 0 ? s : -s), fine))); }}>
         <input type="range" aria-label={p.label} min={p.min} max={p.max} step={fine} value={p.value}
           data-thumb-active={activity.active ? 'true' : undefined}
@@ -108,7 +108,7 @@ export const Fader: React.FC<FaderProps> = (p) => {
             p.onChange(clampValue(roundTo(p.value + (e.key === 'ArrowUp' || e.key === 'ArrowRight' ? s : -s), fine)));
           }}
           className="studio-fader-vertical cursor-pointer"
-          style={{ writingMode: 'vertical-lr', direction: 'rtl', height: 144, width: 28, accentColor: '#45f882', pointerEvents: 'none' }} />
+          style={{ writingMode: 'vertical-lr', direction: 'rtl', height: 144, width: 28, accentColor: '#45f882', pointerEvents: 'none', '--mh-fill': `${Math.max(0, Math.min(100, ((p.value - p.min) / Math.max(1e-6, p.max - p.min)) * 100))}%` } as React.CSSProperties} />
       </div>
       <EffectMeter />
     </div><output className="text-xs font-mono-tabular text-[var(--accent-secondary)]">{signedDbLabel(p.display)}</output>

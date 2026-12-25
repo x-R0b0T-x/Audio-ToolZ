@@ -249,7 +249,9 @@ export function HeaderParticles({
 
       const spectrum = audioEngine.readStereoSpectrumSnapshots();
       const waveforms = audioEngine.readStereoWaveformSnapshots();
-      const isMatrix = document.documentElement.getAttribute('data-theme') === 'matrix';
+      const themeAttr = document.documentElement.getAttribute('data-theme');
+      const isMatrix = themeAttr === 'matrix';
+      const isFoundry = themeAttr === 'foundry';
 
       canvases.forEach((c, i) => {
         const arc = arcs[i];
@@ -444,10 +446,22 @@ export function HeaderParticles({
           const vioAlpha = arc.lowPulse < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.lowPulse * 0.92);
           const grnAlpha = arc.highEnv < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.highEnv * 0.92);
 
-          const lowStart: [number, number, number] = isMatrix ? [0.55, 1.0, 0.68] : [0.92, 0.38, 1.0];
-          const lowEnd: [number, number, number] = isMatrix ? [0.05, 0.88, 0.28] : [0.68, 0.14, 1.0];
-          const hiStart: [number, number, number] = [0.30, 1.0, 0.16];
-          const hiEnd: [number, number, number] = [0.12, 0.96, 0.08];
+          const lowStart: [number, number, number] = isFoundry
+            ? [1.0, 0.42, 0.08]
+            : isMatrix
+              ? [0.55, 1.0, 0.68]
+              : [0.92, 0.38, 1.0];
+          const lowEnd: [number, number, number] = isFoundry
+            ? [0.85, 0.16, 0.02]
+            : isMatrix
+              ? [0.05, 0.88, 0.28]
+              : [0.68, 0.14, 1.0];
+          const hiStart: [number, number, number] = isFoundry
+            ? [1.0, 0.88, 0.42]
+            : [0.30, 1.0, 0.16];
+          const hiEnd: [number, number, number] = isFoundry
+            ? [1.0, 0.52, 0.08]
+            : [0.12, 0.96, 0.08];
 
           glr.beginFrame(c.width, c.height);
           glr.drawRibbon(glVio, ((isDuel ? 3.6 : 2.8) + arc.lowPulse * 1.8) * sx, lowStart, lowEnd, vioAlpha, tSec, sparkle);
@@ -495,13 +509,25 @@ export function HeaderParticles({
         ctx.lineJoin = 'round';
 
         const g = ctx.createLinearGradient(0, 0, width, 0);
-        g.addColorStop(0, '#4dff29');
-        g.addColorStop(0.55, '#39ff14');
-        g.addColorStop(0.88, isDuel ? '#39ff14b8' : '#39ff1477');
-        g.addColorStop(1, '#39ff1400');
+        if (isFoundry) {
+          g.addColorStop(0, '#fff0ad');
+          g.addColorStop(0.55, '#ffad1f');
+          g.addColorStop(0.88, isDuel ? '#ff6400b8' : '#ff640077');
+          g.addColorStop(1, '#ff640000');
+        } else {
+          g.addColorStop(0, '#4dff29');
+          g.addColorStop(0.55, '#39ff14');
+          g.addColorStop(0.88, isDuel ? '#39ff14b8' : '#39ff1477');
+          g.addColorStop(1, '#39ff1400');
+        }
 
         const violet = ctx.createLinearGradient(0, 0, width, 0);
-        if (isMatrix) {
+        if (isFoundry) {
+          violet.addColorStop(0, '#ff8a2b');
+          violet.addColorStop(0.55, '#ff5800');
+          violet.addColorStop(0.88, isDuel ? '#c93a00b8' : '#a82c0077');
+          violet.addColorStop(1, '#ff480000');
+        } else if (isMatrix) {
           violet.addColorStop(0, '#8dffae');
           violet.addColorStop(0.55, '#00e043');
           violet.addColorStop(0.88, isDuel ? '#00c83ab8' : '#00a03077');
@@ -513,14 +539,17 @@ export function HeaderParticles({
           violet.addColorStop(1, '#b34dff00');
         }
 
-        const lowGlowColor = isMatrix ? '#00ff41' : '#b34dff';
+        const lowGlowColor = isFoundry ? '#ff5800' : isMatrix ? '#00ff41' : '#b34dff';
+        const hiGlowColor = isFoundry ? '#ffad1f' : '#39ff14';
+        const hiCoreColor = isFoundry ? '#fff0ad' : '#dcffd6';
+        const lowCoreColor = isFoundry ? '#ffd08a' : '#f2d9ff';
         const vioAlpha2d = arc.lowPulse < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.lowPulse * 0.92);
         const grnAlpha2d = arc.highEnv < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.highEnv * 0.92);
 
         // Multi-pass 2D neon bloom: rich outer glow + vivid mid wave + crisp bright core
         stroke2d(ctx, vio, violet, isDuel ? 6.4 : 4.2, isDuel ? 14 : 10, vioAlpha2d * (isDuel ? 0.44 : 0.28), lowGlowColor);
         stroke2d(ctx, vio, violet, isDuel ? 3.0 : 2.3, isDuel ? 7 : 4, vioAlpha2d, lowGlowColor);
-        if (isDuel) stroke2d(ctx, vio, '#f2d9ff', 1.15, 2, vioAlpha2d * 0.52, lowGlowColor);
+        if (isDuel) stroke2d(ctx, vio, lowCoreColor, 1.15, 2, vioAlpha2d * 0.52, lowGlowColor);
 
         for (let q = arc.branches.length - 1; q >= 0; q--) {
           const br = arc.branches[q];
@@ -540,13 +569,13 @@ export function HeaderParticles({
             py = Math.max(8, Math.min(HEIGHT - 8, py));
             bp.push([px, py]);
           }
-          const colour = br.violet ? lowGlowColor : '#39ff14';
+          const colour = br.violet ? lowGlowColor : hiGlowColor;
           stroke2d(ctx, bp, colour, isDuel ? 2.1 : 1.6, isDuel ? 8 : 5, Math.min(1.0, br.life * 0.95), colour);
         }
 
-        stroke2d(ctx, pts, g, isDuel ? 5.8 : 3.8, isDuel ? 14 : 10, grnAlpha2d * (isDuel ? 0.44 : 0.28), '#39ff14');
-        stroke2d(ctx, pts, g, isDuel ? 2.7 : 2.1, isDuel ? 7 : 4, grnAlpha2d, '#39ff14');
-        if (isDuel) stroke2d(ctx, pts, '#dcffd6', 1.05, 2, grnAlpha2d * 0.52, '#39ff14');
+        stroke2d(ctx, pts, g, isDuel ? 5.8 : 3.8, isDuel ? 14 : 10, grnAlpha2d * (isDuel ? 0.44 : 0.28), hiGlowColor);
+        stroke2d(ctx, pts, g, isDuel ? 2.7 : 2.1, isDuel ? 7 : 4, grnAlpha2d, hiGlowColor);
+        if (isDuel) stroke2d(ctx, pts, hiCoreColor, 1.05, 2, grnAlpha2d * 0.52, hiGlowColor);
         ctx.restore();
       });
 

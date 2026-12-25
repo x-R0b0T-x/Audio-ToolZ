@@ -18,9 +18,46 @@ export function KnobTicks({ fraction, count, center, inner, outer }: Props) {
   const maxIdx = Math.max(0, count - 1);
   const pos = clamped * maxIdx;
   const selected = Math.round(pos);
+  const radius = (inner + outer) / 2;
+  const pointAt = (angle: number) => {
+    const radians = (angle * Math.PI) / 180;
+    return {
+      x: center + radius * Math.sin(radians),
+      y: center - radius * Math.cos(radians),
+    };
+  };
+  const start = pointAt(-135);
+  const trackEnd = pointAt(135);
+  const activeEnd = pointAt(-135 + clamped * 270);
+  const point = ({ x, y }: { x: number; y: number }) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  const trackPath = `M ${point(start)} A ${radius} ${radius} 0 1 1 ${point(trackEnd)}`;
+  const activePath =
+    clamped > 0
+      ? `M ${point(start)} A ${radius} ${radius} 0 ${clamped > 2 / 3 ? 1 : 0} 1 ${point(activeEnd)}`
+      : '';
 
   return (
     <>
+      <path
+        data-zonyx-metal-track=""
+        d={trackPath}
+        fill="none"
+        stroke="#4b1a08"
+        strokeWidth={4}
+        strokeLinecap="round"
+        opacity={0}
+      />
+      {activePath && (
+        <path
+          data-zonyx-metal-fill=""
+          d={activePath}
+          fill="none"
+          stroke="#ff4a00"
+          strokeWidth={4}
+          strokeLinecap="round"
+          opacity={0}
+        />
+      )}
       {Array.from({ length: count }, (_, i) => {
         const a = ((-135 + (i * 270) / Math.max(1, maxIdx)) * Math.PI) / 180;
         const dist = Math.abs(i - pos);
@@ -89,6 +126,7 @@ export function KnobTicks({ fraction, count, center, inner, outer }: Props) {
             key={i}
             data-zonyx-tick={tickState}
             data-zonyx-distance={Math.abs(i - selected)}
+            data-zonyx-range-lit={i <= pos ? 'true' : 'false'}
             data-zonyx-smooth="1"
             style={
               {

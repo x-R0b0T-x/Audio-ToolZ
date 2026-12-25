@@ -19,6 +19,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import {Tutorial} from './components/Tutorial';
 import {installControlGestures} from './utils/controlGestures';
+import {installFoundryThermal} from './utils/foundryThermal';
 import {installTextExceptions} from './utils/textExceptions';
 import './index.css';
 import './windowClose.css';
@@ -28,6 +29,7 @@ import './scrollbars.css';
 import './components/matrixTheme.css';
 import './components/zonyxHalo.css';
 import './components/gpuBloom.css';
+import './components/foundryTheme.css';
 function BuildTitle(){const {lang}=useI18n();useEffect(()=>{document.title=APP_TITLE;document.documentElement.lang=lang;},[lang]);return null;}
 function TutorialGate(){const [ready,setReady]=useState(hasChosenLang());useEffect(()=>{const on=()=>setReady(true);window.addEventListener(LANG_CHOSEN_EVENT,on);return()=>window.removeEventListener(LANG_CHOSEN_EVENT,on);},[]);return ready?<Tutorial />:null;}
 const root = document.getElementById('root')!;
@@ -38,6 +40,7 @@ createRoot(root).render(<><App /><BuildTitle /><FirstLaunchLanguage /><FileOpeni
 installPreviewLoopGuard();
 installContextMenuGuard();
 installControlGestures(root);
+installFoundryThermal(root);
 installTextExceptions(root);
 installDescriptions(root);
 installWelcomeLogo(root);
