@@ -71,6 +71,7 @@ export const coreIt: Record<string, string> = {
   "theme.default": "Viola (predefinito)",
   "theme.matrix": "Matrix",
   "theme.foundry": "Foundry (Fucina)",
+  "theme.candy": "Candy (Bolle)",
   "settings.inputTitle": "Dispositivo di ingresso audio / Microfono",
   "settings.detect": "Rileva schede audio",
   "settings.refreshAria": "Aggiorna elenco dispositivi",

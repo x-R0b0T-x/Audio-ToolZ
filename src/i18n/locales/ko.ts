@@ -71,6 +71,7 @@ export const coreKo: Record<string, string> = {
   "theme.default": "바이올렛 (기본)",
   "theme.matrix": "Matrix",
   "theme.foundry": "Foundry (파운드리)",
+  "theme.candy": "Candy (버블)",
   "settings.inputTitle": "오디오 입력 장치 / 마이크",
   "settings.detect": "사운드 카드 감지",
   "settings.refreshAria": "장치 목록 새로고침",

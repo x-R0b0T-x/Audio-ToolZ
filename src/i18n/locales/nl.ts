@@ -71,6 +71,7 @@ export const coreNl: Record<string, string> = {
   "theme.default": "Paars (standaard)",
   "theme.matrix": "Matrix",
   "theme.foundry": "Foundry (Smederij)",
+  "theme.candy": "Candy (Bellen)",
   "settings.inputTitle": "Audio-invoerapparaat / Microfoon",
   "settings.detect": "Geluidskaarten detecteren",
   "settings.refreshAria": "Apparaatlijst vernieuwen",

@@ -30,6 +30,7 @@ import './components/matrixTheme.css';
 import './components/zonyxHalo.css';
 import './components/gpuBloom.css';
 import './components/foundryTheme.css';
+import './components/candyTheme.css';
 function BuildTitle(){const {lang}=useI18n();useEffect(()=>{document.title=APP_TITLE;document.documentElement.lang=lang;},[lang]);return null;}
 function TutorialGate(){const [ready,setReady]=useState(hasChosenLang());useEffect(()=>{const on=()=>setReady(true);window.addEventListener(LANG_CHOSEN_EVENT,on);return()=>window.removeEventListener(LANG_CHOSEN_EVENT,on);},[]);return ready?<Tutorial />:null;}
 const root = document.getElementById('root')!;

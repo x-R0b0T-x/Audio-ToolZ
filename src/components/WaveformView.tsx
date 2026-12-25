@@ -16,9 +16,11 @@ import { refinedBpmInfo } from '../utils/refinedBpm';
 import { useI18n } from '../i18n';
 import foundryBrushedSteelUrl from '../assets/themes/foundry/plate-brushed-steel.png';
 import foundryBoltHexUrl from '../assets/themes/foundry/bolt-hex.png';
+import candyBubbleGemUrl from '../assets/themes/candy/bubble-gem.png';
 
 let foundrySteelImg: HTMLImageElement | null = null;
 let foundryBoltImg: HTMLImageElement | null = null;
+let candyBubbleImg: HTMLImageElement | null = null;
 let foundryAssetsListeners = new Set<() => void>();
 function ensureFoundryCanvasAssets(onLoad: () => void) {
   if (typeof Image === 'undefined') return;
@@ -36,7 +38,14 @@ function ensureFoundryCanvasAssets(onLoad: () => void) {
     };
     foundryBoltImg.src = foundryBoltHexUrl;
   }
-  if (!foundrySteelImg.complete || !foundryBoltImg.complete) {
+  if (!candyBubbleImg) {
+    candyBubbleImg = new Image();
+    candyBubbleImg.onload = () => {
+      foundryAssetsListeners.forEach((fn) => fn());
+    };
+    candyBubbleImg.src = candyBubbleGemUrl;
+  }
+  if (!foundrySteelImg.complete || !foundryBoltImg.complete || !candyBubbleImg.complete) {
     foundryAssetsListeners.add(onLoad);
   } else {
     foundryAssetsListeners.delete(onLoad);
@@ -153,6 +162,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
     surfaceBg: '#1f222d',
     recordColor: '#fb4d6d',
     foundryTheme: false,
+    candyTheme: false,
   });
   const mainStaticCacheRef = useRef<{
     canvas: HTMLCanvasElement | null;
@@ -189,6 +199,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
     tc.surfaceBg = get('--bg-surface', '#1f222d');
     tc.recordColor = get('--record-color', '#fb4d6d');
     tc.foundryTheme = root.getAttribute('data-theme') === 'foundry';
+    tc.candyTheme = root.getAttribute('data-theme') === 'candy';
     tc.key = key;
     tc.lastMs = now;
     return tc;
@@ -212,8 +223,9 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
       surfaceBg,
       recordColor,
       foundryTheme,
+      candyTheme,
     } = theme;
-    const textMuted = '#ffffff';
+    const textMuted = candyTheme ? '#0c0c12' : '#ffffff';
 
     const total = activeDoc.channels[0]?.length ?? 0;
     const dpr = window.devicePixelRatio || 1;
@@ -244,6 +256,29 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           height: number,
           sidePanel: boolean
         ) => {
+          if (candyTheme) {
+            ensureFoundryCanvasAssets(drawAll);
+            const g = sidePanel
+              ? ctx.createLinearGradient(x, y, x + width, y)
+              : ctx.createLinearGradient(x, y, x, y + height);
+            if (sidePanel) {
+              g.addColorStop(0, 'rgba(255, 226, 245, 0.92)');
+              g.addColorStop(0.5, 'rgba(232, 246, 255, 0.88)');
+              g.addColorStop(1, 'rgba(244, 224, 255, 0.94)');
+            } else {
+              g.addColorStop(0, 'rgba(255, 246, 253, 0.94)');
+              g.addColorStop(0.45, 'rgba(255, 220, 242, 0.90)');
+              g.addColorStop(1, 'rgba(216, 244, 255, 0.94)');
+            }
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, width, height);
+            // Glossy top/left liquid highlight
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            if (sidePanel) ctx.fillRect(x, y, 2, height);
+            else ctx.fillRect(x, y, width, 2);
+            return;
+          }
+
           if (!foundryTheme) {
             ctx.fillStyle = surfaceBg;
             ctx.fillRect(x, y, width, height);
@@ -312,7 +347,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           ctx.restore();
         };
         const drawFrameEdges = (ctx: CanvasRenderingContext2D) => {
-          ctx.strokeStyle = foundryTheme ? 'rgba(182, 170, 154, 0.42)' : borderSubtle;
+          ctx.strokeStyle = foundryTheme ? 'rgba(182, 170, 154, 0.42)' : candyTheme ? 'rgba(255, 130, 200, 0.55)' : borderSubtle;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(0, rulerTop + 0.5);
@@ -320,7 +355,11 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           ctx.moveTo(leftMargin - 0.5, 0);
           ctx.lineTo(leftMargin - 0.5, h);
           ctx.stroke();
-          if (foundryTheme) {
+          if (candyTheme && candyBubbleImg && candyBubbleImg.complete && candyBubbleImg.naturalWidth > 0) {
+            ctx.drawImage(candyBubbleImg, 4, 4, 13, 13);
+            ctx.drawImage(candyBubbleImg, 4, rulerTop + rulerHeight / 2 - 6.5, 13, 13);
+            ctx.drawImage(candyBubbleImg, w - 17, rulerTop + rulerHeight / 2 - 6.5, 13, 13);
+          } else if (foundryTheme) {
             ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
             ctx.beginPath();
             ctx.moveTo(0, rulerTop + 1.5);
@@ -339,6 +378,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           const ctx = mainCtx;
           ctx.save();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, w, h);
           paintSurface(ctx, 0, 0, leftMargin, h, true);
@@ -393,6 +433,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             borderSubtle,
             surfaceBg,
             foundryTheme ? 1 : 0,
+            candyTheme ? 1 : 0,
             activeDoc.id,
             total,
             sr,
@@ -420,6 +461,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
               ctx.save();
               ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+              ctx.clearRect(0, 0, w, h);
               ctx.fillStyle = bg;
               ctx.fillRect(0, 0, w, h);
 
@@ -511,8 +553,8 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                     ctx.globalAlpha = 0.25;
                   }
                   if (viewLen <= plotW * 2) {
-                    ctx.strokeStyle = color;
-                    ctx.lineWidth = 1.4;
+                    ctx.strokeStyle = candyTheme ? (c === 0 ? '#ec4ca4' : '#35a6f2') : color;
+                    ctx.lineWidth = candyTheme ? 1.8 : 1.4;
                     ctx.beginPath();
                     const s0 = Math.max(0, Math.floor(viewStart));
                     const s1 = Math.min(total - 1, Math.ceil(viewEnd));
@@ -541,23 +583,63 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                       pMin,
                       pMax
                     );
-                    const blend = zoomBlend(viewLen, plotW);
-                    if (blend < 0.01) {
-                      ctx.fillStyle = color;
+                    if (candyTheme) {
+                      const candyGrad = ctx.createLinearGradient(0, laneTop, 0, laneTop + laneH);
+                      if (c === 0) {
+                        candyGrad.addColorStop(0.0, '#f568b6');
+                        candyGrad.addColorStop(0.24, '#ff8ed0');
+                        candyGrad.addColorStop(0.44, '#ffbce5');
+                        candyGrad.addColorStop(0.5, '#fff0fa');
+                        candyGrad.addColorStop(0.56, '#ffbce5');
+                        candyGrad.addColorStop(0.76, '#ff8ed0');
+                        candyGrad.addColorStop(1.0, '#f568b6');
+                      } else {
+                        candyGrad.addColorStop(0.0, '#52b4f7');
+                        candyGrad.addColorStop(0.24, '#7ccdff');
+                        candyGrad.addColorStop(0.44, '#b6e5ff');
+                        candyGrad.addColorStop(0.5, '#eef9ff');
+                        candyGrad.addColorStop(0.56, '#b6e5ff');
+                        candyGrad.addColorStop(0.76, '#7ccdff');
+                        candyGrad.addColorStop(1.0, '#52b4f7');
+                      }
+                      const capColor = c === 0 ? 'rgba(232, 72, 162, 0.45)' : 'rgba(42, 152, 232, 0.45)';
+                      ctx.fillStyle = candyGrad;
                       for (let i = 0; i < buckets; i++) {
                         const yTop = Math.max(clipTop, Math.min(clipBot, laneMid - pMax[i] * ampScale));
                         const yBot = Math.max(clipTop, Math.min(clipBot, laneMid - pMin[i] * ampScale));
                         const x = leftMargin + i;
-                        ctx.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
+                        const bh = Math.max(1, yBot - yTop);
+                        ctx.fillRect(x, yTop, 1, bh);
+                      }
+                      ctx.fillStyle = capColor;
+                      for (let i = 0; i < buckets; i++) {
+                        const yTop = Math.max(clipTop, Math.min(clipBot, laneMid - pMax[i] * ampScale));
+                        const yBot = Math.max(clipTop, Math.min(clipBot, laneMid - pMin[i] * ampScale));
+                        const x = leftMargin + i;
+                        if (yBot - yTop > 2) {
+                          ctx.fillRect(x, yTop, 1, 1.2);
+                          ctx.fillRect(x, yBot - 1.2, 1, 1.2);
+                        }
                       }
                     } else {
-                      const table = makeShadeTable(color, blend);
-                      for (let i = 0; i < buckets; i++) {
-                        const x = leftMargin + i;
-                        const yTop = Math.max(clipTop, Math.min(clipBot, laneMid - pMax[i] * ampScale));
-                        const yBot = Math.max(clipTop, Math.min(clipBot, laneMid - pMin[i] * ampScale));
-                        const amp = Math.min(1, Math.max(Math.abs(pMax[i]), Math.abs(pMin[i])));
-                        drawShadedBar(ctx, table, x, 1, yTop, yBot, laneMid, amp);
+                      const blend = zoomBlend(viewLen, plotW);
+                      if (blend < 0.01) {
+                        ctx.fillStyle = color;
+                        for (let i = 0; i < buckets; i++) {
+                          const yTop = Math.max(clipTop, Math.min(clipBot, laneMid - pMax[i] * ampScale));
+                          const yBot = Math.max(clipTop, Math.min(clipBot, laneMid - pMin[i] * ampScale));
+                          const x = leftMargin + i;
+                          ctx.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
+                        }
+                      } else {
+                        const table = makeShadeTable(color, blend);
+                        for (let i = 0; i < buckets; i++) {
+                          const x = leftMargin + i;
+                          const yTop = Math.max(clipTop, Math.min(clipBot, laneMid - pMax[i] * ampScale));
+                          const yBot = Math.max(clipTop, Math.min(clipBot, laneMid - pMin[i] * ampScale));
+                          const amp = Math.min(1, Math.max(Math.abs(pMax[i]), Math.abs(pMin[i])));
+                          drawShadedBar(ctx, table, x, 1, yTop, yBot, laneMid, amp);
+                        }
                       }
                     }
                   }
@@ -628,7 +710,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                   ctx.closePath();
                   ctx.fill();
                 };
-                ctx.fillStyle = foundryTheme ? '#ff6a00' : '#39ff14';
+                ctx.fillStyle = foundryTheme ? '#ff6a00' : candyTheme ? '#ff5fae' : '#39ff14';
                 for (const m of marks) {
                   if (hoverSnapSample === m.sample) continue;
                   triangles(m.isDownbeat ? 5 : 4, m.isDownbeat ? 7 : 6, m.x);
@@ -639,7 +721,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                   triangles(7, 9, m.x);
                 }
 
-                ctx.fillStyle = '#ffffff';
+                ctx.fillStyle = candyTheme ? '#0c0c12' : '#ffffff';
                 ctx.font = '10px "JetBrains Mono", monospace';
                 ctx.textBaseline = 'top';
                 for (const m of marks) {
@@ -824,7 +906,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                   const cx0 = Math.max(leftMargin, Math.min(w, rawX0));
                   const cx1 = Math.max(leftMargin, Math.min(w, rawX1));
 
-                  ctx.fillStyle = 'rgba(6, 8, 13, 0.60)';
+                  ctx.fillStyle = candyTheme ? 'rgba(135, 185, 235, 0.22)' : 'rgba(6, 8, 13, 0.60)';
                   if (cx0 > leftMargin) {
                     ctx.fillRect(leftMargin, 0, cx0 - leftMargin, plotH);
                   }
@@ -841,7 +923,9 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                     if (isHovered) {
                       ctx.fillStyle = foundryTheme
                         ? 'rgba(255, 88, 0, 0.2)'
-                        : 'rgba(57, 255, 20, 0.18)';
+                        : candyTheme
+                          ? 'rgba(255, 95, 174, 0.24)'
+                          : 'rgba(57, 255, 20, 0.18)';
                       ctx.fillRect(lx - 3, 0, 6, plotH);
                     }
                     ctx.strokeStyle = selBorder;
@@ -894,6 +978,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           }
 
           mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+          mainCtx.clearRect(0, 0, pw, ph);
           mainCtx.drawImage(mCache.canvas, 0, 0);
 
           if (isPlaying && total > 0) {
@@ -945,6 +1030,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             waveL,
             waveR,
             borderSubtle,
+            candyTheme ? 1 : 0,
             activeDoc.id,
             total,
             activeDoc.channels.length,
@@ -961,6 +1047,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             if (ctx) {
               ctx.save();
               ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.clearRect(0, 0, w, h);
               ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
               if (total > 0) {
                 const lanes = Math.min(2, activeDoc.channels.length), laneH = h / Math.max(1, lanes);
@@ -974,7 +1061,21 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                   ctx.save(); ctx.beginPath(); ctx.rect(0, top, w, laneH); ctx.clip();
                   ctx.strokeStyle = grid; ctx.lineWidth = 1;
                   ctx.beginPath(); ctx.moveTo(0, middle + 0.5); ctx.lineTo(w, middle + 0.5); ctx.stroke();
-                  ctx.fillStyle = ch === 0 ? waveL : waveR;
+                  if (candyTheme) {
+                    const og = ctx.createLinearGradient(0, top, 0, top + laneH);
+                    if (ch === 0) {
+                      og.addColorStop(0, '#ff7ac6');
+                      og.addColorStop(0.5, '#ffd4ee');
+                      og.addColorStop(1, '#ff7ac6');
+                    } else {
+                      og.addColorStop(0, '#5ec2ff');
+                      og.addColorStop(0.5, '#ccecff');
+                      og.addColorStop(1, '#5ec2ff');
+                    }
+                    ctx.fillStyle = og;
+                  } else {
+                    ctx.fillStyle = ch === 0 ? waveL : waveR;
+                  }
                   for (let i = 0; i < buckets; i++) {
                     const y0 = middle - ovMax[i] * laneH * 0.40;
                     const y1 = middle - ovMin[i] * laneH * 0.40;
@@ -994,6 +1095,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           }
 
           ovCtx.setTransform(1, 0, 0, 1, 0, 0);
+          ovCtx.clearRect(0, 0, pw, ph);
           ovCtx.drawImage(oCache.canvas, 0, 0);
 
           if (total > 0) {
@@ -1001,14 +1103,14 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
             if (activeDoc.selection.endSample > activeDoc.selection.startSample) {
               const x0 = activeDoc.selection.startSample / total * w, x1 = activeDoc.selection.endSample / total * w;
-              ovCtx.fillStyle = 'rgba(6,8,13,.45)';
+              ovCtx.fillStyle = candyTheme ? 'rgba(135, 185, 235, 0.24)' : 'rgba(6,8,13,.45)';
               if (x0 > 0) ovCtx.fillRect(0, 0, x0, h);
               if (x1 < w) ovCtx.fillRect(x1, 0, w - x1, h);
             }
             const vx0 = overviewRangeRef.current[0] / total * w, vx1 = overviewRangeRef.current[1] / total * w;
             ovCtx.fillStyle = selBg; ovCtx.fillRect(vx0, 0, Math.max(3, vx1 - vx0), h);
             const gpuOn = document.documentElement.getAttribute('data-gpu') !== 'off';
-            const selectionColor = foundryTheme ? selBorder : '#39ff14';
+            const selectionColor = foundryTheme || candyTheme ? selBorder : '#39ff14';
             ovCtx.strokeStyle = selectionColor; ovCtx.lineWidth = 2;
             if (gpuOn) { ovCtx.shadowColor = selectionColor; ovCtx.shadowBlur = 7; }
             ovCtx.strokeRect(vx0 + 0.5, 0.5, Math.max(3, vx1 - vx0) - 1, h - 1);
@@ -1016,7 +1118,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
 
             if (isPlaying) {
               const pxOv = (getPlayheadSample() / total) * w;
-              ovCtx.strokeStyle = '#ffffff';
+              ovCtx.strokeStyle = candyTheme ? '#d41c7d' : '#ffffff';
               ovCtx.lineWidth = 1.6;
               ovCtx.beginPath();
               ovCtx.moveTo(pxOv, 0);

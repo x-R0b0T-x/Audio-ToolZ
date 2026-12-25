@@ -71,6 +71,7 @@ export const corePt: Record<string, string> = {
   "theme.default": "Violeta (predefinido)",
   "theme.matrix": "Matrix",
   "theme.foundry": "Foundry (Forja)",
+  "theme.candy": "Candy (Bolhas)",
   "settings.inputTitle": "Dispositivo de entrada de áudio / Microfone",
   "settings.detect": "Detetar placas de som",
   "settings.refreshAria": "Atualizar lista de dispositivos",

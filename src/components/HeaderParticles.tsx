@@ -252,6 +252,7 @@ export function HeaderParticles({
       const themeAttr = document.documentElement.getAttribute('data-theme');
       const isMatrix = themeAttr === 'matrix';
       const isFoundry = themeAttr === 'foundry';
+      const isCandy = themeAttr === 'candy';
 
       canvases.forEach((c, i) => {
         const arc = arcs[i];
@@ -448,20 +449,28 @@ export function HeaderParticles({
 
           const lowStart: [number, number, number] = isFoundry
             ? [1.0, 0.42, 0.08]
-            : isMatrix
-              ? [0.55, 1.0, 0.68]
-              : [0.92, 0.38, 1.0];
+            : isCandy
+              ? [1.0, 0.43, 0.78]
+              : isMatrix
+                ? [0.55, 1.0, 0.68]
+                : [0.92, 0.38, 1.0];
           const lowEnd: [number, number, number] = isFoundry
             ? [0.85, 0.16, 0.02]
-            : isMatrix
-              ? [0.05, 0.88, 0.28]
-              : [0.68, 0.14, 1.0];
+            : isCandy
+              ? [0.76, 0.56, 1.0]
+              : isMatrix
+                ? [0.05, 0.88, 0.28]
+                : [0.68, 0.14, 1.0];
           const hiStart: [number, number, number] = isFoundry
             ? [1.0, 0.88, 0.42]
-            : [0.30, 1.0, 0.16];
+            : isCandy
+              ? [0.22, 0.84, 1.0]
+              : [0.30, 1.0, 0.16];
           const hiEnd: [number, number, number] = isFoundry
             ? [1.0, 0.52, 0.08]
-            : [0.12, 0.96, 0.08];
+            : isCandy
+              ? [0.36, 0.95, 0.78]
+              : [0.12, 0.96, 0.08];
 
           glr.beginFrame(c.width, c.height);
           glr.drawRibbon(glVio, ((isDuel ? 3.6 : 2.8) + arc.lowPulse * 1.8) * sx, lowStart, lowEnd, vioAlpha, tSec, sparkle);
@@ -514,6 +523,11 @@ export function HeaderParticles({
           g.addColorStop(0.55, '#ffad1f');
           g.addColorStop(0.88, isDuel ? '#ff6400b8' : '#ff640077');
           g.addColorStop(1, '#ff640000');
+        } else if (isCandy) {
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.45, '#38d6ff');
+          g.addColorStop(0.88, isDuel ? '#5cf2c8b8' : '#5cf2c877');
+          g.addColorStop(1, '#5cf2c800');
         } else {
           g.addColorStop(0, '#4dff29');
           g.addColorStop(0.55, '#39ff14');
@@ -527,6 +541,11 @@ export function HeaderParticles({
           violet.addColorStop(0.55, '#ff5800');
           violet.addColorStop(0.88, isDuel ? '#c93a00b8' : '#a82c0077');
           violet.addColorStop(1, '#ff480000');
+        } else if (isCandy) {
+          violet.addColorStop(0, '#ffd4f0');
+          violet.addColorStop(0.50, '#ff6ec7');
+          violet.addColorStop(0.88, isDuel ? '#c390ffb8' : '#c390ff77');
+          violet.addColorStop(1, '#ff6ec700');
         } else if (isMatrix) {
           violet.addColorStop(0, '#8dffae');
           violet.addColorStop(0.55, '#00e043');
@@ -539,10 +558,10 @@ export function HeaderParticles({
           violet.addColorStop(1, '#b34dff00');
         }
 
-        const lowGlowColor = isFoundry ? '#ff5800' : isMatrix ? '#00ff41' : '#b34dff';
-        const hiGlowColor = isFoundry ? '#ffad1f' : '#39ff14';
-        const hiCoreColor = isFoundry ? '#fff0ad' : '#dcffd6';
-        const lowCoreColor = isFoundry ? '#ffd08a' : '#f2d9ff';
+        const lowGlowColor = isFoundry ? '#ff5800' : isCandy ? '#ff6ec7' : isMatrix ? '#00ff41' : '#b34dff';
+        const hiGlowColor = isFoundry ? '#ffad1f' : isCandy ? '#38d6ff' : '#39ff14';
+        const hiCoreColor = isFoundry ? '#fff0ad' : isCandy ? '#ffffff' : '#dcffd6';
+        const lowCoreColor = isFoundry ? '#ffd08a' : isCandy ? '#fff0fa' : '#f2d9ff';
         const vioAlpha2d = arc.lowPulse < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.lowPulse * 0.92);
         const grnAlpha2d = arc.highEnv < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.highEnv * 0.92);
 

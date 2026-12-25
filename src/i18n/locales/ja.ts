@@ -71,6 +71,7 @@ export const coreJa: Record<string, string> = {
   "theme.default": "バイオレット（標準）",
   "theme.matrix": "Matrix",
   "theme.foundry": "Foundry（フォージ）",
+  "theme.candy": "Candy（バブル）",
   "settings.inputTitle": "オーディオ入力デバイス / マイク",
   "settings.detect": "サウンドカードを検出",
   "settings.refreshAria": "デバイス一覧を更新",

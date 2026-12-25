@@ -71,6 +71,7 @@ export const coreZh: Record<string, string> = {
   "theme.default": "紫色（默认）",
   "theme.matrix": "Matrix",
   "theme.foundry": "Foundry（铸造）",
+  "theme.candy": "Candy（泡泡）",
   "settings.inputTitle": "音频输入设备 / 麦克风",
   "settings.detect": "检测声卡",
   "settings.refreshAria": "刷新设备列表",
