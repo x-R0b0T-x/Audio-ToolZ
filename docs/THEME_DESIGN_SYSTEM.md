@@ -55,7 +55,7 @@ Nothing may visually escape the active theme. Every theme must cover **100% of a
 - Header (`header.zonyx-top-header`), brand plaque (`[data-testid="header-brand-title"]`), GPU badge, right-side controls
 - Navigation bars, toolbars (`.zonyx-main-effect-toolbar`), clock (`StudioClock`), Easter Egg counter (`EasterEggCounter`)
 - Document tabs (`.zonyx-doc-tab`), overview strip, status bar, footers, sidebars, resizable panels
-- Floating `ControlWindow` (`.zonyx-control-window`), transport buttons, analyzers, sliders
+- Floating `ControlWindow` (`.zonyx-control-window`), transport buttons, analyzers, sliders. Non-default themes must replace `[data-zonyx-control-emblem]` beside `Contrôle` with a theme-native emblem (bolt, bubble, TIG weld, etc.) while preserving `handleControlLogoClick`, and must never place decorative corner sprites on the top-right collapse/expand arrows or other interactive header controls.
 - Scrollbars (`::-webkit-scrollbar*` and `scrollbar-color` fallback)
 
 ### Menus and navigation

@@ -16,6 +16,7 @@ Core non-negotiable rules:
 - **Cascade layer awareness:** Header and toolbar overrides must account for `@layer zonyx-header-motion` (`!important`) in `src/components/zonyxHalo.css`.
 - **`ZØNYX` belongs to the active theme:** Adapt surrounding UI chrome, bubbles, halos, and frames for every theme, and explicitly track any mascot illustration assets that still need per-theme variants.
 - **No language-locked selectors:** Target classes or `data-*` attributes instead of French-only `aria-label` strings.
+- **Control window emblem & unobstructed top-right controls:** In non-default themes, replace `[data-zonyx-control-emblem]` beside `Contrôle` with the theme's own emblem (bolt, bubble, TIG weld, etc.) while keeping its Easter Egg click handler intact, and never place decorative corner hardware sprites over the top-right collapse/expand arrows or any interactive header button.
 
 ## 2. Audio Engine & Feature Preservation
 

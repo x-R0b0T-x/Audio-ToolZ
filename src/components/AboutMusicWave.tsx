@@ -10,6 +10,8 @@ const WAVE_FOUNDRY: Rgb01 = cssColorToRgb01('#ff6500');
 const WAVE_FOUNDRY_CORE: Rgb01 = cssColorToRgb01('#fff1d0');
 const WAVE_CANDY: Rgb01 = cssColorToRgb01('#ff5fb2');
 const WAVE_CANDY_CORE: Rgb01 = cssColorToRgb01('#ffffff');
+const WAVE_METALLIC: Rgb01 = cssColorToRgb01('#26c8ff');
+const WAVE_METALLIC_CORE: Rgb01 = cssColorToRgb01('#e4f9ff');
 
 export function AboutMusicWave() {
   const [gpuEnabled] = useGpuMode();
@@ -99,8 +101,9 @@ export function AboutMusicWave() {
       const themeAttr = document.documentElement.getAttribute('data-theme');
       const isFoundry = themeAttr === 'foundry';
       const isCandy = themeAttr === 'candy';
-      const waveMain = isFoundry ? WAVE_FOUNDRY : isCandy ? WAVE_CANDY : WAVE_GREEN;
-      const waveCore = isFoundry ? WAVE_FOUNDRY_CORE : isCandy ? WAVE_CANDY_CORE : WAVE_MINT;
+      const isMetallic = themeAttr === 'metallic';
+      const waveMain = isFoundry ? WAVE_FOUNDRY : isCandy ? WAVE_CANDY : isMetallic ? WAVE_METALLIC : WAVE_GREEN;
+      const waveCore = isFoundry ? WAVE_FOUNDRY_CORE : isCandy ? WAVE_CANDY_CORE : isMetallic ? WAVE_METALLIC_CORE : WAVE_MINT;
       if (glr) {
         const glPts = pts.map(p => ({ x: p.x * dpr, y: p.y * dpr }));
         glr.beginFrame(pw, ph);
@@ -125,16 +128,16 @@ export function AboutMusicWave() {
           pts.forEach((p, idx) => (idx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
           ctx.lineJoin = 'round';
           ctx.lineCap = 'round';
-          ctx.strokeStyle = isFoundry ? 'rgba(255,101,0,.18)' : isCandy ? 'rgba(255,95,178,.20)' : 'rgba(57,255,20,.15)';
+          ctx.strokeStyle = isFoundry ? 'rgba(255,101,0,.18)' : isCandy ? 'rgba(255,95,178,.20)' : isMetallic ? 'rgba(38,200,255,.18)' : 'rgba(57,255,20,.15)';
           ctx.lineWidth = 14 + 4 * beat;
           ctx.stroke();
-          ctx.strokeStyle = isFoundry ? 'rgba(255,138,0,.40)' : isCandy ? 'rgba(72,208,255,.42)' : 'rgba(57,255,20,.34)';
+          ctx.strokeStyle = isFoundry ? 'rgba(255,138,0,.40)' : isCandy ? 'rgba(72,208,255,.42)' : isMetallic ? 'rgba(255,152,36,.38)' : 'rgba(57,255,20,.34)';
           ctx.lineWidth = 6.5 + 2.5 * beat;
           ctx.stroke();
-          ctx.strokeStyle = isFoundry ? '#ff6500' : isCandy ? '#ff5fb2' : '#39ff14';
+          ctx.strokeStyle = isFoundry ? '#ff6500' : isCandy ? '#ff5fb2' : isMetallic ? '#26c8ff' : '#39ff14';
           ctx.lineWidth = 2.4;
           ctx.stroke();
-          ctx.strokeStyle = isFoundry ? '#fff1d0' : isCandy ? '#ffffff' : '#e4ffe0';
+          ctx.strokeStyle = isFoundry ? '#fff1d0' : isCandy ? '#ffffff' : isMetallic ? '#e4f9ff' : '#e4ffe0';
           ctx.lineWidth = 1.0;
           ctx.stroke();
           ctx.restore();

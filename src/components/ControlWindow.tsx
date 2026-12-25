@@ -602,6 +602,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
         <div className="relative flex items-center gap-2 justify-self-start">
           <span
             onClick={handleControlLogoClick}
+            data-zonyx-control-emblem
             className="inline-flex items-center cursor-default"
           >
             <BrandLogo size={16} showWordmark={false} />

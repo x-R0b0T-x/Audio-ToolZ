@@ -433,6 +433,18 @@ html[data-theme="candy"] #root#root#root#root#root aside.zonyx-control-window > 
   border-bottom: 1px solid rgb(255 255 255 / 80%) !important;
 }
 
+html[data-theme="candy"] #root#root#root#root#root aside.zonyx-control-window [data-zonyx-control-emblem] {
+  width: 17px !important;
+  height: 17px !important;
+  flex-shrink: 0;
+  background: url("../assets/themes/candy/bubble-gem.png") center / contain no-repeat !important;
+  filter: drop-shadow(0 1px 3px rgb(255 95 174 / 45%));
+}
+
+html[data-theme="candy"] #root#root#root#root#root aside.zonyx-control-window [data-zonyx-control-emblem] > * {
+  visibility: hidden !important;
+}
+
 html[data-theme="candy"] #root#root#root#root#root aside.zonyx-control-window > div:not(:first-child) {
   background: transparent !important;
 }

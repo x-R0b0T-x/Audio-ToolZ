@@ -17,10 +17,18 @@ import { useI18n } from '../i18n';
 import foundryBrushedSteelUrl from '../assets/themes/foundry/plate-brushed-steel.png';
 import foundryBoltHexUrl from '../assets/themes/foundry/bolt-hex.png';
 import candyBubbleGemUrl from '../assets/themes/candy/bubble-gem.png';
+import metallicBrushedUrl from '../assets/themes/metallic/brushed-aluminum.png';
+import metallicWeldUrl from '../assets/themes/metallic/weld-corner.png';
+import matrixChassisUrl from '../assets/themes/matrix/crt-chassis-bg.png';
+import matrixEmblemUrl from '../assets/themes/matrix/matrix-emblem.png';
 
 let foundrySteelImg: HTMLImageElement | null = null;
 let foundryBoltImg: HTMLImageElement | null = null;
 let candyBubbleImg: HTMLImageElement | null = null;
+let metallicBrushedImg: HTMLImageElement | null = null;
+let metallicWeldImg: HTMLImageElement | null = null;
+let matrixChassisImg: HTMLImageElement | null = null;
+let matrixEmblemImg: HTMLImageElement | null = null;
 let foundryAssetsListeners = new Set<() => void>();
 function ensureFoundryCanvasAssets(onLoad: () => void) {
   if (typeof Image === 'undefined') return;
@@ -45,7 +53,35 @@ function ensureFoundryCanvasAssets(onLoad: () => void) {
     };
     candyBubbleImg.src = candyBubbleGemUrl;
   }
-  if (!foundrySteelImg.complete || !foundryBoltImg.complete || !candyBubbleImg.complete) {
+  if (!metallicBrushedImg) {
+    metallicBrushedImg = new Image();
+    metallicBrushedImg.onload = () => {
+      foundryAssetsListeners.forEach((fn) => fn());
+    };
+    metallicBrushedImg.src = metallicBrushedUrl;
+  }
+  if (!metallicWeldImg) {
+    metallicWeldImg = new Image();
+    metallicWeldImg.onload = () => {
+      foundryAssetsListeners.forEach((fn) => fn());
+    };
+    metallicWeldImg.src = metallicWeldUrl;
+  }
+  if (!matrixChassisImg) {
+    matrixChassisImg = new Image();
+    matrixChassisImg.onload = () => {
+      foundryAssetsListeners.forEach((fn) => fn());
+    };
+    matrixChassisImg.src = matrixChassisUrl;
+  }
+  if (!matrixEmblemImg) {
+    matrixEmblemImg = new Image();
+    matrixEmblemImg.onload = () => {
+      foundryAssetsListeners.forEach((fn) => fn());
+    };
+    matrixEmblemImg.src = matrixEmblemUrl;
+  }
+  if (!foundrySteelImg.complete || !foundryBoltImg.complete || !candyBubbleImg.complete || !metallicBrushedImg.complete || !metallicWeldImg.complete || !matrixChassisImg.complete || !matrixEmblemImg.complete) {
     foundryAssetsListeners.add(onLoad);
   } else {
     foundryAssetsListeners.delete(onLoad);
@@ -163,6 +199,8 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
     recordColor: '#fb4d6d',
     foundryTheme: false,
     candyTheme: false,
+    metallicTheme: false,
+    matrixTheme: false,
   });
   const mainStaticCacheRef = useRef<{
     canvas: HTMLCanvasElement | null;
@@ -200,6 +238,8 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
     tc.recordColor = get('--record-color', '#fb4d6d');
     tc.foundryTheme = root.getAttribute('data-theme') === 'foundry';
     tc.candyTheme = root.getAttribute('data-theme') === 'candy';
+    tc.metallicTheme = root.getAttribute('data-theme') === 'metallic';
+    tc.matrixTheme = root.getAttribute('data-theme') === 'matrix';
     tc.key = key;
     tc.lastMs = now;
     return tc;
@@ -224,8 +264,10 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
       recordColor,
       foundryTheme,
       candyTheme,
+      metallicTheme,
+      matrixTheme,
     } = theme;
-    const textMuted = candyTheme ? '#0c0c12' : '#ffffff';
+    const textMuted = candyTheme ? '#0c0c12' : metallicTheme ? '#0d1117' : matrixTheme ? '#b8ffd0' : '#ffffff';
 
     const total = activeDoc.channels[0]?.length ?? 0;
     const dpr = window.devicePixelRatio || 1;
@@ -276,6 +318,73 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
             if (sidePanel) ctx.fillRect(x, y, 2, height);
             else ctx.fillRect(x, y, width, 2);
+            return;
+          }
+
+          if (metallicTheme) {
+            ensureFoundryCanvasAssets(drawAll);
+            const g = sidePanel
+              ? ctx.createLinearGradient(x, y, x + width, y)
+              : ctx.createLinearGradient(x, y, x, y + height);
+            if (sidePanel) {
+              g.addColorStop(0, '#c2ccd8');
+              g.addColorStop(0.28, '#a6b1be');
+              g.addColorStop(0.76, '#909ba9');
+              g.addColorStop(1, '#adb7c4');
+            } else {
+              g.addColorStop(0, '#c8d2de');
+              g.addColorStop(0.28, '#adb7c4');
+              g.addColorStop(0.78, '#95a0ad');
+              g.addColorStop(1, '#7f8b99');
+            }
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, width, height);
+            if (metallicBrushedImg && metallicBrushedImg.complete && metallicBrushedImg.naturalWidth > 0) {
+              const pat = ctx.createPattern(metallicBrushedImg, 'repeat');
+              if (pat) {
+                ctx.save();
+                ctx.globalAlpha = 0.56;
+                ctx.fillStyle = pat;
+                ctx.fillRect(x, y, width, height);
+                ctx.restore();
+              }
+            }
+            // Machined bevel highlight & dark weld seam undercut
+            ctx.save();
+            if (sidePanel) {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+              ctx.fillRect(x, y, 1, height);
+              ctx.fillStyle = 'rgba(18, 24, 32, 0.72)';
+              ctx.fillRect(x + width - 2, y, 2, height);
+            } else {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+              ctx.fillRect(x, y, width, 1);
+              ctx.fillStyle = 'rgba(18, 24, 32, 0.72)';
+              ctx.fillRect(x, y + height - 2, width, 2);
+            }
+            ctx.restore();
+            return;
+          }
+
+          if (matrixTheme) {
+            ensureFoundryCanvasAssets(drawAll);
+            ctx.fillStyle = '#030c06';
+            ctx.fillRect(x, y, width, height);
+            if (matrixChassisImg && matrixChassisImg.complete && matrixChassisImg.naturalWidth > 0) {
+              const pat = ctx.createPattern(matrixChassisImg, 'repeat');
+              if (pat) {
+                ctx.save();
+                ctx.globalAlpha = 0.85;
+                ctx.fillStyle = pat;
+                ctx.fillRect(x, y, width, height);
+                ctx.restore();
+              }
+            }
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 255, 65, 0.42)';
+            if (sidePanel) ctx.fillRect(x + width - 1, y, 1, height);
+            else ctx.fillRect(x, y, width, 1);
+            ctx.restore();
             return;
           }
 
@@ -347,7 +456,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
           ctx.restore();
         };
         const drawFrameEdges = (ctx: CanvasRenderingContext2D) => {
-          ctx.strokeStyle = foundryTheme ? 'rgba(182, 170, 154, 0.42)' : candyTheme ? 'rgba(255, 130, 200, 0.55)' : borderSubtle;
+          ctx.strokeStyle = foundryTheme ? 'rgba(182, 170, 154, 0.42)' : candyTheme ? 'rgba(255, 130, 200, 0.55)' : metallicTheme ? 'rgba(232, 240, 248, 0.68)' : matrixTheme ? 'rgba(0, 255, 65, 0.45)' : borderSubtle;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(0, rulerTop + 0.5);
@@ -359,6 +468,25 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             ctx.drawImage(candyBubbleImg, 4, 4, 13, 13);
             ctx.drawImage(candyBubbleImg, 4, rulerTop + rulerHeight / 2 - 6.5, 13, 13);
             ctx.drawImage(candyBubbleImg, w - 17, rulerTop + rulerHeight / 2 - 6.5, 13, 13);
+          } else if (metallicTheme) {
+            ctx.strokeStyle = 'rgba(14, 18, 24, 0.85)';
+            ctx.beginPath();
+            ctx.moveTo(0, rulerTop + 1.5);
+            ctx.lineTo(w, rulerTop + 1.5);
+            ctx.moveTo(leftMargin + 0.5, 0);
+            ctx.lineTo(leftMargin + 0.5, h);
+            ctx.stroke();
+            if (metallicWeldImg && metallicWeldImg.complete && metallicWeldImg.naturalWidth > 0) {
+              ctx.drawImage(metallicWeldImg, 3, 3, 16, 16);
+              ctx.drawImage(metallicWeldImg, 3, rulerTop + rulerHeight / 2 - 8, 16, 16);
+              ctx.drawImage(metallicWeldImg, w - 19, rulerTop + rulerHeight / 2 - 8, 16, 16);
+            }
+          } else if (matrixTheme) {
+            if (matrixEmblemImg && matrixEmblemImg.complete && matrixEmblemImg.naturalWidth > 0) {
+              ctx.drawImage(matrixEmblemImg, 4, 4, 14, 14);
+              ctx.drawImage(matrixEmblemImg, 4, rulerTop + rulerHeight / 2 - 7, 14, 14);
+              ctx.drawImage(matrixEmblemImg, w - 18, rulerTop + rulerHeight / 2 - 7, 14, 14);
+            }
           } else if (foundryTheme) {
             ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
             ctx.beginPath();
@@ -434,6 +562,8 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             surfaceBg,
             foundryTheme ? 1 : 0,
             candyTheme ? 1 : 0,
+            metallicTheme ? 1 : 0,
+            matrixTheme ? 1 : 0,
             activeDoc.id,
             total,
             sr,
@@ -553,8 +683,8 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                     ctx.globalAlpha = 0.25;
                   }
                   if (viewLen <= plotW * 2) {
-                    ctx.strokeStyle = candyTheme ? (c === 0 ? '#ec4ca4' : '#35a6f2') : color;
-                    ctx.lineWidth = candyTheme ? 1.8 : 1.4;
+                    ctx.strokeStyle = candyTheme ? (c === 0 ? '#ec4ca4' : '#35a6f2') : metallicTheme ? (c === 0 ? '#28c8ff' : '#ff9824') : matrixTheme ? (c === 0 ? '#00ff41' : '#00e898') : color;
+                    ctx.lineWidth = candyTheme ? 1.8 : metallicTheme ? 1.6 : 1.4;
                     ctx.beginPath();
                     const s0 = Math.max(0, Math.floor(viewStart));
                     const s1 = Math.min(total - 1, Math.ceil(viewEnd));
@@ -620,6 +750,50 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                           ctx.fillRect(x, yTop, 1, 1.2);
                           ctx.fillRect(x, yBot - 1.2, 1, 1.2);
                         }
+                      }
+                    } else if (metallicTheme) {
+                      const metalGrad = ctx.createLinearGradient(0, laneTop, 0, laneTop + laneH);
+                      if (c === 0) {
+                        metalGrad.addColorStop(0.0, '#0e8be6');
+                        metalGrad.addColorStop(0.24, '#38d2ff');
+                        metalGrad.addColorStop(0.5, '#d8f7ff');
+                        metalGrad.addColorStop(0.76, '#38d2ff');
+                        metalGrad.addColorStop(1.0, '#0e8be6');
+                      } else {
+                        metalGrad.addColorStop(0.0, '#d96200');
+                        metalGrad.addColorStop(0.24, '#ff9a24');
+                        metalGrad.addColorStop(0.5, '#ffe4a8');
+                        metalGrad.addColorStop(0.76, '#ff9a24');
+                        metalGrad.addColorStop(1.0, '#d96200');
+                      }
+                      ctx.fillStyle = metalGrad;
+                      for (let i = 0; i < buckets; i++) {
+                        const yTop = Math.max(clipTop, Math.min(clipBot, laneMid - pMax[i] * ampScale));
+                        const yBot = Math.max(clipTop, Math.min(clipBot, laneMid - pMin[i] * ampScale));
+                        const x = leftMargin + i;
+                        ctx.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
+                      }
+                    } else if (matrixTheme) {
+                      const mxGrad = ctx.createLinearGradient(0, laneTop, 0, laneTop + laneH);
+                      if (c === 0) {
+                        mxGrad.addColorStop(0.0, '#007a24');
+                        mxGrad.addColorStop(0.24, '#00ff41');
+                        mxGrad.addColorStop(0.5, '#e4ffec');
+                        mxGrad.addColorStop(0.76, '#00ff41');
+                        mxGrad.addColorStop(1.0, '#007a24');
+                      } else {
+                        mxGrad.addColorStop(0.0, '#006844');
+                        mxGrad.addColorStop(0.24, '#00e898');
+                        mxGrad.addColorStop(0.5, '#ccffea');
+                        mxGrad.addColorStop(0.76, '#00e898');
+                        mxGrad.addColorStop(1.0, '#006844');
+                      }
+                      ctx.fillStyle = mxGrad;
+                      for (let i = 0; i < buckets; i++) {
+                        const yTop = Math.max(clipTop, Math.min(clipBot, laneMid - pMax[i] * ampScale));
+                        const yBot = Math.max(clipTop, Math.min(clipBot, laneMid - pMin[i] * ampScale));
+                        const x = leftMargin + i;
+                        ctx.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
                       }
                     } else {
                       const blend = zoomBlend(viewLen, plotW);
@@ -710,7 +884,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                   ctx.closePath();
                   ctx.fill();
                 };
-                ctx.fillStyle = foundryTheme ? '#ff6a00' : candyTheme ? '#ff5fae' : '#39ff14';
+                ctx.fillStyle = foundryTheme ? '#ff6a00' : candyTheme ? '#ff5fae' : metallicTheme ? '#26c6ff' : '#39ff14';
                 for (const m of marks) {
                   if (hoverSnapSample === m.sample) continue;
                   triangles(m.isDownbeat ? 5 : 4, m.isDownbeat ? 7 : 6, m.x);
@@ -925,7 +1099,9 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                         ? 'rgba(255, 88, 0, 0.2)'
                         : candyTheme
                           ? 'rgba(255, 95, 174, 0.24)'
-                          : 'rgba(57, 255, 20, 0.18)';
+                          : metallicTheme
+                            ? 'rgba(38, 198, 255, 0.24)'
+                            : 'rgba(57, 255, 20, 0.18)';
                       ctx.fillRect(lx - 3, 0, 6, plotH);
                     }
                     ctx.strokeStyle = selBorder;
@@ -1031,6 +1207,8 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             waveR,
             borderSubtle,
             candyTheme ? 1 : 0,
+            metallicTheme ? 1 : 0,
+            matrixTheme ? 1 : 0,
             activeDoc.id,
             total,
             activeDoc.channels.length,
@@ -1073,6 +1251,30 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
                       og.addColorStop(1, '#5ec2ff');
                     }
                     ctx.fillStyle = og;
+                  } else if (metallicTheme) {
+                    const og = ctx.createLinearGradient(0, top, 0, top + laneH);
+                    if (ch === 0) {
+                      og.addColorStop(0, '#0e8be6');
+                      og.addColorStop(0.5, '#b8f0ff');
+                      og.addColorStop(1, '#0e8be6');
+                    } else {
+                      og.addColorStop(0, '#d96200');
+                      og.addColorStop(0.5, '#ffe2a2');
+                      og.addColorStop(1, '#d96200');
+                    }
+                    ctx.fillStyle = og;
+                  } else if (matrixTheme) {
+                    const og = ctx.createLinearGradient(0, top, 0, top + laneH);
+                    if (ch === 0) {
+                      og.addColorStop(0, '#007a24');
+                      og.addColorStop(0.5, '#caffdb');
+                      og.addColorStop(1, '#007a24');
+                    } else {
+                      og.addColorStop(0, '#006844');
+                      og.addColorStop(0.5, '#b8ffe6');
+                      og.addColorStop(1, '#006844');
+                    }
+                    ctx.fillStyle = og;
                   } else {
                     ctx.fillStyle = ch === 0 ? waveL : waveR;
                   }
@@ -1110,7 +1312,7 @@ const WaveformContent: React.FC<WaveformViewProps> = ({
             const vx0 = overviewRangeRef.current[0] / total * w, vx1 = overviewRangeRef.current[1] / total * w;
             ovCtx.fillStyle = selBg; ovCtx.fillRect(vx0, 0, Math.max(3, vx1 - vx0), h);
             const gpuOn = document.documentElement.getAttribute('data-gpu') !== 'off';
-            const selectionColor = foundryTheme || candyTheme ? selBorder : '#39ff14';
+            const selectionColor = foundryTheme || candyTheme || metallicTheme || matrixTheme ? selBorder : '#39ff14';
             ovCtx.strokeStyle = selectionColor; ovCtx.lineWidth = 2;
             if (gpuOn) { ovCtx.shadowColor = selectionColor; ovCtx.shadowBlur = 7; }
             ovCtx.strokeRect(vx0 + 0.5, 0.5, Math.max(3, vx1 - vx0) - 1, h - 1);

@@ -253,6 +253,7 @@ export function HeaderParticles({
       const isMatrix = themeAttr === 'matrix';
       const isFoundry = themeAttr === 'foundry';
       const isCandy = themeAttr === 'candy';
+      const isMetallic = themeAttr === 'metallic';
 
       canvases.forEach((c, i) => {
         const arc = arcs[i];
@@ -451,26 +452,34 @@ export function HeaderParticles({
             ? [1.0, 0.42, 0.08]
             : isCandy
               ? [1.0, 0.43, 0.78]
-              : isMatrix
-                ? [0.55, 1.0, 0.68]
-                : [0.92, 0.38, 1.0];
+              : isMetallic
+                ? [1.0, 0.62, 0.14]
+                : isMatrix
+                  ? [0.55, 1.0, 0.68]
+                  : [0.92, 0.38, 1.0];
           const lowEnd: [number, number, number] = isFoundry
             ? [0.85, 0.16, 0.02]
             : isCandy
               ? [0.76, 0.56, 1.0]
-              : isMatrix
-                ? [0.05, 0.88, 0.28]
-                : [0.68, 0.14, 1.0];
+              : isMetallic
+                ? [0.85, 0.38, 0.02]
+                : isMatrix
+                  ? [0.05, 0.88, 0.28]
+                  : [0.68, 0.14, 1.0];
           const hiStart: [number, number, number] = isFoundry
             ? [1.0, 0.88, 0.42]
             : isCandy
               ? [0.22, 0.84, 1.0]
-              : [0.30, 1.0, 0.16];
+              : isMetallic
+                ? [0.15, 0.78, 1.0]
+                : [0.30, 1.0, 0.16];
           const hiEnd: [number, number, number] = isFoundry
             ? [1.0, 0.52, 0.08]
             : isCandy
               ? [0.36, 0.95, 0.78]
-              : [0.12, 0.96, 0.08];
+              : isMetallic
+                ? [0.06, 0.54, 0.92]
+                : [0.12, 0.96, 0.08];
 
           glr.beginFrame(c.width, c.height);
           glr.drawRibbon(glVio, ((isDuel ? 3.6 : 2.8) + arc.lowPulse * 1.8) * sx, lowStart, lowEnd, vioAlpha, tSec, sparkle);
@@ -528,6 +537,11 @@ export function HeaderParticles({
           g.addColorStop(0.45, '#38d6ff');
           g.addColorStop(0.88, isDuel ? '#5cf2c8b8' : '#5cf2c877');
           g.addColorStop(1, '#5cf2c800');
+        } else if (isMetallic) {
+          g.addColorStop(0, '#d8f7ff');
+          g.addColorStop(0.55, '#26c8ff');
+          g.addColorStop(0.88, isDuel ? '#0e8be6b8' : '#0e8be677');
+          g.addColorStop(1, '#0e8be600');
         } else {
           g.addColorStop(0, '#4dff29');
           g.addColorStop(0.55, '#39ff14');
@@ -546,6 +560,11 @@ export function HeaderParticles({
           violet.addColorStop(0.50, '#ff6ec7');
           violet.addColorStop(0.88, isDuel ? '#c390ffb8' : '#c390ff77');
           violet.addColorStop(1, '#ff6ec700');
+        } else if (isMetallic) {
+          violet.addColorStop(0, '#ffe4a8');
+          violet.addColorStop(0.55, '#ff9824');
+          violet.addColorStop(0.88, isDuel ? '#d96200b8' : '#d9620077');
+          violet.addColorStop(1, '#ff982400');
         } else if (isMatrix) {
           violet.addColorStop(0, '#8dffae');
           violet.addColorStop(0.55, '#00e043');
@@ -558,10 +577,10 @@ export function HeaderParticles({
           violet.addColorStop(1, '#b34dff00');
         }
 
-        const lowGlowColor = isFoundry ? '#ff5800' : isCandy ? '#ff6ec7' : isMatrix ? '#00ff41' : '#b34dff';
-        const hiGlowColor = isFoundry ? '#ffad1f' : isCandy ? '#38d6ff' : '#39ff14';
-        const hiCoreColor = isFoundry ? '#fff0ad' : isCandy ? '#ffffff' : '#dcffd6';
-        const lowCoreColor = isFoundry ? '#ffd08a' : isCandy ? '#fff0fa' : '#f2d9ff';
+        const lowGlowColor = isFoundry ? '#ff5800' : isCandy ? '#ff6ec7' : isMetallic ? '#ff9824' : isMatrix ? '#00ff41' : '#b34dff';
+        const hiGlowColor = isFoundry ? '#ffad1f' : isCandy ? '#38d6ff' : isMetallic ? '#26c8ff' : '#39ff14';
+        const hiCoreColor = isFoundry ? '#fff0ad' : isCandy ? '#ffffff' : isMetallic ? '#e0f8ff' : '#dcffd6';
+        const lowCoreColor = isFoundry ? '#ffd08a' : isCandy ? '#fff0fa' : isMetallic ? '#ffefc4' : '#f2d9ff';
         const vioAlpha2d = arc.lowPulse < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.lowPulse * 0.92);
         const grnAlpha2d = arc.highEnv < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.highEnv * 0.92);
 
@@ -644,8 +663,8 @@ export function HeaderParticles({
                 s === 0 && targetClash > 0.65
                   ? '#ffffff'
                   : bassDom
-                  ? (isMatrix ? '#7dffa0' : '#c276ff')
-                  : '#39ff14';
+                  ? (isMetallic ? '#ff9824' : isMatrix ? '#7dffa0' : '#c276ff')
+                  : (isMetallic ? '#26c8ff' : '#39ff14');
               clashSparks.push({
                 x: cx + (Math.random() - 0.5) * 4,
                 y: cy + (Math.random() - 0.5) * 6,
@@ -662,7 +681,7 @@ export function HeaderParticles({
                 r: 3,
                 maxR: 16 + targetClash * 14,
                 life: 1,
-                color: bassDom ? (isMatrix ? '#00ff41' : '#b34dff') : '#39ff14',
+                color: bassDom ? (isMetallic ? '#ff9824' : isMatrix ? '#00ff41' : '#b34dff') : (isMetallic ? '#26c8ff' : '#39ff14'),
               });
             }
           }
@@ -673,11 +692,12 @@ export function HeaderParticles({
 
           if (clashEnergy > 0.04) {
             const rad = 10 + clashEnergy * 18;
-            const bassColor = isMatrix ? 'rgba(0, 255, 65,' : 'rgba(196, 82, 255,';
+            const bassColor = isMetallic ? 'rgba(255, 152, 36,' : isMatrix ? 'rgba(0, 255, 65,' : 'rgba(196, 82, 255,';
+            const trebleColor = isMetallic ? 'rgba(38, 200, 255,' : 'rgba(57, 255, 20,';
             const grad = cCtx.createRadialGradient(cx, cy, 0.5, cx, cy, rad);
             grad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, clashEnergy * 0.85)})`);
-            grad.addColorStop(0.32, meetLow >= meetHi ? `${bassColor} ${Math.min(0.85, clashEnergy * 0.72)})` : `rgba(57, 255, 20, ${Math.min(0.85, clashEnergy * 0.72)})`);
-            grad.addColorStop(0.68, meetLow >= meetHi ? `rgba(57, 255, 20, ${Math.min(0.45, clashEnergy * 0.36)})` : `${bassColor} ${Math.min(0.45, clashEnergy * 0.36)})`);
+            grad.addColorStop(0.32, meetLow >= meetHi ? `${bassColor} ${Math.min(0.85, clashEnergy * 0.72)})` : `${trebleColor} ${Math.min(0.85, clashEnergy * 0.72)})`);
+            grad.addColorStop(0.68, meetLow >= meetHi ? `${trebleColor} ${Math.min(0.45, clashEnergy * 0.36)})` : `${bassColor} ${Math.min(0.45, clashEnergy * 0.36)})`);
             grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
             cCtx.fillStyle = grad;
             cCtx.beginPath();

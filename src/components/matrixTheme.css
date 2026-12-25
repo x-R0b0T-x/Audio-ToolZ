@@ -1,86 +1,287 @@
+/*
+ * Theme MATRIX (Console Operateur CRT 1999 / Construct) pour Audio ToolZ v2.1.
+ *
+ * Direction artistique :
+ * - Pluie numerique animee en temps reel (MatrixRain.tsx) sous verre CRT fume avec scanlines P31.
+ * - Chassis obsidienne-emeraude grave (PCB), touches operateur 9-slice, potards radar moletes,
+ *   faders phosphore, rail de bus lumineux et ZØNYX cyber-vert.
+ * - Zero violet Studio Dark, zero "version 2.1" dans le titre, zero tiret cadratin (U+2014).
+ */
+
 html:root[data-theme="matrix"] {
-  --canvas: #000;
-  --canvas-wave: #000;
-  --ink: #fff;
-  --border-line: #0b3d17;
-  --bg-canvas: #000;
-  --bg-surface: #030d06;
-  --bg-elevated: #06180b;
-  --bg-hover: #0b2a14;
-  --bg-input: #010502;
-  --bg-panel: #030d06;
-  --border-subtle: #0b3d17;
-  --border-strong: #0f7a2a;
-  --text-primary: #fff;
-  --text-secondary: #fff;
-  --text-muted: #fff;
-  --accent-primary: #000;
-  --accent-primary-hover: #052b10;
-  --accent-secondary: #00ff41;
-  --accent-soft: rgba(0, 255, 65, 0.16);
-  --violet: #00c83a;
+  color-scheme: dark;
+
+  --mx-ink: #e4ffec;
+  --mx-ink-soft: #9cf5b8;
+  --mx-ink-muted: #68d48c;
+  --mx-phosphor: #00ff41;
+  --mx-jade: #00e898;
+  --mx-deep: #0b3d17;
+  --mx-line: #0f7a2a;
+  --mx-line-bright: #00d640;
+  --mx-glass-bg:
+    url("../assets/themes/matrix/crt-scanlines.png") 0 0 / 256px 256px repeat,
+    linear-gradient(160deg, rgb(4 19 9 / 84%) 0%, rgb(1 8 3 / 90%) 100%);
+  --mx-glass-strong:
+    url("../assets/themes/matrix/crt-scanlines.png") 0 0 / 256px 256px repeat,
+    linear-gradient(165deg, rgb(5 22 10 / 92%) 0%, rgb(2 10 4 / 95%) 100%);
+  --mx-chassis-bg:
+    url("../assets/themes/matrix/crt-scanlines.png") 0 0 / 256px 256px repeat,
+    url("../assets/themes/matrix/crt-chassis-bg.png") center / 643px 643px repeat;
+  --mx-shadow-crt:
+    inset 0 1px 0 rgb(0 255 65 / 26%),
+    inset 0 0 18px rgb(0 255 65 / 8%),
+    0 12px 34px rgb(0 0 0 / 78%),
+    0 0 16px rgb(0 255 65 / 22%);
+
+  /* Variables systeme Audio ToolZ rebindees vers Matrix */
+  --canvas: #010803;
+  --canvas-wave: rgb(1 10 4 / 72%);
+  --ink: var(--mx-ink);
+  --white: var(--mx-ink);
+  --border-line: var(--mx-deep);
+  --bg-canvas: rgb(1 8 3 / 64%);
+  --bg-surface: rgb(3 14 7 / 86%);
+  --bg-elevated: rgb(5 22 10 / 88%);
+  --bg-hover: rgb(11 46 20 / 92%);
+  --bg-input: #010703;
+  --bg-panel: rgb(3 14 7 / 88%);
+  --border-subtle: var(--mx-deep);
+  --border-strong: var(--mx-line);
+  --text-primary: var(--mx-ink);
+  --text-secondary: var(--mx-ink-soft);
+  --text-muted: var(--mx-ink-muted);
+  --accent-primary: #00ff41;
+  --accent-primary-hover: #7dffa0;
+  --accent-secondary: #00e898;
+  --accent-soft: rgb(0 255 65 / 16%);
+  --violet: #00e898;
   --violet-strong: #0a7a25;
   --violet-hover: #12b543;
-  --violet-icon: #00d640;
+  --violet-icon: #00ff41;
   --violet-knob: #0a3d17;
   --violet-knob-dark: #041a0a;
-  --violet-rgb: 0, 200, 58;
+  --violet-rgb: 0, 232, 152;
   --green: #00ff41;
   --green-rgb: 0, 255, 65;
-  --wave-bg: #000;
-  --wave-grid: rgba(0, 255, 65, 0.14);
+  --halo-green-line: rgb(0 255 65 / 88%);
+  --halo-green-inner: rgb(0 255 65 / 22%);
+  --halo-green-outer: rgb(0 255 65 / 38%);
+  --halo-green-icon: rgb(0 255 65 / 72%);
+  --halo-green-window: #00ff41;
+  --halo-green-window-inner: rgb(0 255 65 / 18%);
+  --halo-green-window-outer: rgb(0 255 65 / 28%);
+  --halo-green-window-far: rgb(0 232 152 / 20%);
+  --halo-green-knob: rgb(0 255 65 / 72%);
+  --halo-green-thumb: rgb(0 255 65 / 82%);
+  --wave-bg: rgb(1 10 4 / 76%);
+  --wave-grid: rgb(0 255 65 / 14%);
   --wave-left: #00ff41;
-  --wave-right: #7dffa0;
-  --wave-selection: rgba(0, 255, 65, 0.14);
+  --wave-right: #00e898;
+  --wave-selection: rgb(0 255 65 / 16%);
   --wave-selection-border: #7dffa0;
   --playhead: #eaffef;
-  --icon-stroke: #00d640;
-  --zonyx-purple: #00d640;
-  --zonyx-button-bg: #000;
+  --icon-stroke: #00ff41;
+  --icon-fill: rgb(0 255 65 / 12%);
+  --icon-accent: #00ff41;
+  --icon-highlight: #b8ffd0;
+  --zonyx-purple: #00ff41;
+  --zonyx-button-bg: #020c05;
 }
 
+/* ===========================
+ * 1. FOND CONSTRUCT CRT & PLUIE NUMERIQUE TRANSPARENTE
+ * =========================== */
+html[data-theme="matrix"],
 html[data-theme="matrix"] body {
   font-family: "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, monospace;
+  color: var(--mx-ink);
+  background: #010703;
 }
 
-/* Boutons : fond noir, contour vert, texte blanc. */
+html[data-theme="matrix"] #root > div {
+  position: relative;
+  z-index: 1;
+  background:
+    url("../assets/themes/matrix/crt-scanlines.png") 0 0 / 256px 256px repeat,
+    rgb(1 9 4 / 44%) !important;
+  color: var(--mx-ink);
+}
+
+html[data-theme="matrix"] main[data-testid="empty-workspace"] {
+  background: transparent !important;
+}
+
+html[data-theme="matrix"] main[data-testid="empty-workspace"] .zonyx-mood-thought {
+  background: var(--mx-glass-strong) !important;
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #00ff41 !important;
+  border-radius: 14px !important;
+  color: #d8ffe4 !important;
+  box-shadow: var(--mx-shadow-crt) !important;
+}
+
+html[data-theme="matrix"] main[data-testid="empty-workspace"] .zonyx-mood-thought * {
+  color: #d8ffe4 !important;
+  text-shadow: 0 0 8px rgb(0 255 65 / 55%) !important;
+}
+
+html[data-theme="matrix"] main[data-testid="empty-workspace"] .zonyx-mood-thought::before {
+  border-top-color: #00ff41 !important;
+}
+
+html[data-theme="matrix"] main[data-testid="empty-workspace"] .zonyx-mood-thought::after {
+  border-top-color: #031508 !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root main[data-testid="empty-workspace"] [data-zonyx-brand="audio"],
+html[data-theme="matrix"] #root#root#root#root#root main[data-testid="empty-workspace"] [data-zonyx-welcome-art] span.font-display > span:first-child {
+  color: #eaffef !important;
+  text-shadow: 0 0 12px rgb(0 255 65 / 55%) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root main[data-testid="empty-workspace"] [data-zonyx-brand="tool"] {
+  color: #00ff41 !important;
+  text-shadow: 0 0 14px rgb(0 255 65 / 72%) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root main[data-testid="empty-workspace"] [data-zonyx-brand="z"] {
+  color: #b8ffd0 !important;
+  text-shadow: 0 0 16px rgb(0 255 65 / 88%) !important;
+}
+
+/* ===========================
+ * 2. EN-TETE, PLAQUE CRT & TOUCHES OPERATEUR (9-SLICE PNG)
+ * =========================== */
+html[data-theme="matrix"] header.zonyx-top-header {
+  position: relative;
+  z-index: 60 !important;
+  background: var(--mx-glass-strong) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 10px solid transparent !important;
+  border-image: url("../assets/themes/matrix/crt-bezel-seam.png") 0 0 24 0 / 0 0 8px 0 repeat !important;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 72%), 0 2px 12px rgb(0 255 65 / 16%) !important;
+}
+
+html[data-theme="matrix"] .zonyx-main-effect-toolbar {
+  position: relative;
+  z-index: 40 !important;
+  background: var(--mx-glass-bg) !important;
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #0f7a2a !important;
+}
+
+html[data-theme="matrix"] #root [role="menu"] {
+  z-index: 120 !important;
+}
+
+/* Touches operateur CRT capsule arrondie (idle / hover / active, zero angle droit) */
+html[data-theme="matrix"] #root#root#root#root#root :is(
+  nav.zonyx-menu-nav > button,
+  button.zonyx-gpu-badge,
+  .zonyx-advanced footer button:not(.zonyx-power):not(.zonyx-resize-grip),
+  .zonyx-rv-tempo,
+  button.atz-studio-toggle,
+  .atz-studio-seg > button,
+  .zonyx-rv-topbar button:not(.zonyx-help-trigger),
+  section.zonyx-mastering-panel button:not(.zm-switch):not(.zonyx-help-trigger):not(.zm-slot-name):not(:has(> svg:only-child)):not([aria-label^="Fermer"]):not([aria-label^="Close"]):not([aria-label^="Réglages"]):not([aria-label^="Settings"])
+) {
+  color: #d8ffe4 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-width: 6px 12px 5px 12px !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-radius: 999px !important;
+  border-image: url("../assets/themes/matrix/term-key-idle.png") 24 38 24 38 fill / 6px 12px 5px 12px stretch !important;
+  padding: 2px 6px !important;
+  line-height: 1.25 !important;
+  box-shadow: none !important;
+  text-shadow: 0 0 6px rgb(0 255 65 / 35%) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root :is(
+  nav.zonyx-menu-nav > button,
+  button.zonyx-gpu-badge,
+  .zonyx-advanced footer button:not(.zonyx-power):not(.zonyx-resize-grip),
+  .zonyx-rv-tempo,
+  button.atz-studio-toggle,
+  .atz-studio-seg > button,
+  .zonyx-rv-topbar button:not(.zonyx-help-trigger),
+  section.zonyx-mastering-panel button:not(.zm-switch):not(.zonyx-help-trigger):not(.zm-slot-name):not(:has(> svg:only-child)):not([aria-label^="Fermer"]):not([aria-label^="Close"]):not([aria-label^="Réglages"]):not([aria-label^="Settings"])
+):not(:disabled):is(:hover, :focus-visible) {
+  color: #ffffff !important;
+  border-image: url("../assets/themes/matrix/term-key-hover.png") 24 38 24 38 fill / 6px 12px 5px 12px stretch !important;
+  text-shadow: 0 0 8px rgb(0 255 65 / 80%) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root :is(
+  nav.zonyx-menu-nav > button[aria-expanded="true"],
+  button.zonyx-gpu-badge.is-active,
+  .zonyx-advanced footer button:not(.zonyx-power):not(.zonyx-resize-grip):active,
+  .zonyx-rv-tempo[aria-pressed="true"],
+  button.atz-studio-toggle.is-on,
+  .atz-studio-seg > button.is-on,
+  .zonyx-rv-topbar button[aria-pressed="true"]:not(.zonyx-help-trigger),
+  section.zonyx-mastering-panel button:is(.is-on, .is-active, [aria-pressed="true"]):not(.zm-switch):not(.zonyx-help-trigger):not(:has(> svg:only-child)):not([aria-label^="Fermer"]):not([aria-label^="Close"]):not([aria-label^="Réglages"]):not([aria-label^="Settings"])
+) {
+  color: #eaffef !important;
+  border-image: url("../assets/themes/matrix/term-key-active.png") 24 38 24 38 fill / 6px 12px 5px 12px stretch !important;
+  text-shadow: 0 0 10px rgb(0 255 65 / 95%) !important;
+}
+
+/* Boutons generiques & icones arrondis (zero angle droit) */
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) button:not(:is(.zonyx-toolbar-action,.zonyx-menu-trigger,.zonyx-doc-tab-btn,.zonyx-resize-grip,.zonyx-power,.zonyx-eq-point,.zonyx-settings-close,.zonyx-help-trigger,.zonyx-help-link,.zonyx-help-offer,.zonyx-delay-mode-position,[data-testid="snap-kicks-toggle"],[role=slider],[role=menuitem])):not(.zonyx-help-bar>button) {
-  background: #000 !important;
-  background-image: none !important;
-  border-color: #00a82d !important;
-  color: #fff !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) button:not(:is(.zonyx-toolbar-action,.zonyx-menu-trigger,.zonyx-doc-tab-btn,.zonyx-resize-grip,.zonyx-power,.zonyx-eq-point,.zonyx-settings-close,.zonyx-help-trigger,.zonyx-help-link,.zonyx-help-offer,.zonyx-delay-mode-position,[data-testid="snap-kicks-toggle"],[role=slider],[role=menuitem])):not(.zonyx-help-bar>button):not(:disabled):is(:hover,:focus-visible) {
-  background: #052b10 !important;
-  border-color: #00ff41 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) button:is([aria-pressed="true"],[aria-checked="true"]):not(.zonyx-power):not(.zonyx-delay-mode-position):not([data-testid="snap-kicks-toggle"]) {
-  background: #06330f !important;
-  border-color: #00ff41 !important;
-  box-shadow: inset 0 0 0 1px #00ff41 !important;
+  background-color: #020c05;
+  border-color: #0f7a2a;
+  color: #d8ffe4;
+  border-radius: 10px !important;
 }
 
-/* Liens-boutons du didacticiel et de la fenetre A propos. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) a.zonyx-tuto-link {
-  background: #000 !important;
-  border-color: #00a82d !important;
-  color: #fff !important;
-  box-shadow: 0 0 5px #00ff4166 !important;
+html[data-theme="matrix"] #root#root#root#root#root .zonyx-settings-panel > footer button,
+html[data-theme="matrix"] #root#root#root#root#root [role="dialog"] footer button,
+html[data-theme="matrix"] #root#root#root#root#root .atz-studio-seg {
+  border-radius: 999px !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) a.zonyx-tuto-link:is(:hover,:focus-visible) {
-  background: #052b10 !important;
-  border-color: #00ff41 !important;
-  box-shadow: 0 0 0 1px #00ff41, 0 0 8px #00ff4188 !important;
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window button:not([data-zonyx-control-size]) {
+  border-radius: 10px !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-about-actions>a.zonyx-about-community {
-  border-color: #00ff4188 !important;
-  background: #031a09 !important;
-  box-shadow: 0 0 5px #00ff4133 !important;
+
+html[data-theme="matrix"] #root#root#root#root#root#root section.zonyx-mastering-panel button:is(:has(> svg:only-child), [aria-label^="Fermer"], [aria-label^="Close"], [aria-label^="Réglages"], [aria-label^="Settings"]):not(.zonyx-help-trigger) {
+  padding: 0 !important;
+  border-image: none !important;
+  border: 1.5px solid #0f7a2a !important;
+  border-radius: 10px !important;
+  background: #021107 !important;
+  color: #00ff41 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-about-actions>a.zonyx-about-community:is(:hover,:focus-visible) {
-  background: #052b10 !important;
-  border-color: #00ff41 !important;
-  box-shadow: 0 0 0 1px #00ff41, 0 0 10px #00ff41aa, 0 0 18px #00ff4155 !important;
+
+html[data-theme="matrix"] #root#root#root#root#root#root section.zonyx-mastering-panel button:is(:has(> svg:only-child), [aria-label^="Fermer"], [aria-label^="Close"], [aria-label^="Réglages"], [aria-label^="Settings"]):not(.zonyx-help-trigger) svg {
+  width: 15px !important;
+  height: 15px !important;
+  color: #00ff41 !important;
+  stroke: #00ff41 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root button.zonyx-gpu-badge span {
+  color: #b8ffd0 !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root button.zonyx-gpu-badge svg,
+html[data-theme="matrix"] #root#root#root#root#root button.zonyx-gpu-badge svg * {
+  color: #00ff41 !important;
+  fill: #00ff41 !important;
+  stroke: #00ff41 !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root .zonyx-spinning-logo,
+html[data-theme="matrix"] #root#root#root#root#root .zonyx-brand-logo {
+  filter: grayscale(1) sepia(1) hue-rotate(74deg) saturate(2.8) brightness(1.05) drop-shadow(0 0 8px rgb(0 255 65 / 65%)) !important;
 }
 
 /* Barre d'outils, menus et bouton A propos : noir, contour et symboles verts. */
@@ -89,11 +290,12 @@ html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-about-actio
     --icon-stroke: #00ff41;
     --icon-highlight: #00ff41;
     --icon-accent: #00ff41;
-    --icon-fill: rgba(0, 255, 65, 0.12);
+    --icon-fill: rgba(0, 255, 65, 0.14);
   }
   html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) button.zonyx-toolbar-action {
-    background: #000 !important;
+    background: #020c05 !important;
     border: 1px solid #0f7a2a !important;
+    border-radius: 10px !important;
   }
   html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) button.zonyx-toolbar-action svg {
     color: #00ff41 !important;
@@ -107,67 +309,254 @@ html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-about-actio
     box-shadow: 0 0 6px #00ff4180 !important;
   }
   html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) button.zonyx-toolbar-action:not(:disabled):is(:hover,:focus-visible) svg {
-    color: #7dffa0 !important;
-    --icon-stroke: #7dffa0 !important;
-    --icon-highlight: #7dffa0 !important;
-    --icon-accent: #7dffa0 !important;
-    filter: drop-shadow(0 0 3px #00ff41) !important;
-  }
-  html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) button.zonyx-menu-trigger {
-    background: #000 !important;
-    border-color: #0f7a2a !important;
+    color: #b8ffd0 !important;
+    --icon-stroke: #b8ffd0 !important;
+    --icon-highlight: #b8ffd0 !important;
+    --icon-accent: #b8ffd0 !important;
+    filter: drop-shadow(0 0 4px #00ff41) !important;
   }
 }
 
-/* Listes et champs. */
+/* Menus deroulants CRT */
+html[data-theme="matrix"] [role="menu"] {
+  background: var(--mx-glass-strong) !important;
+  backdrop-filter: blur(10px);
+  border: 1.5px solid #00ff41 !important;
+  border-radius: 12px !important;
+  box-shadow: var(--mx-shadow-crt) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root [role="menu"] button,
+html[data-theme="matrix"] #root#root#root#root#root#root [role="menu"] button :is(span, small, .zonyx-effect-name, .zonyx-effect-name > span, .zonyx-name-effect) {
+  color: #d8ffe4 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root [role="menu"] button:not(:disabled):is(:hover, :focus-visible) {
+  background: rgb(0 255 65 / 18%) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root [role="menu"] .zonyx-effect-name > .zonyx-name-z {
+  color: #00ff41 !important;
+  text-shadow: 0 0 6px rgb(0 255 65 / 72%) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root [role="menu"] .zonyx-effect-name > .zonyx-name-dash {
+  color: #00e898 !important;
+}
+
+/* Listes et champs */
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(select,textarea,input:not([type=range]):not([type=checkbox]):not([type=radio])) {
-  background: #000 !important;
-  border-color: #00a82d !important;
-  color: #fff !important;
+  background: #010803 !important;
+  border-color: #0f7a2a !important;
+  border-radius: 10px !important;
+  color: #d8ffe4 !important;
 }
 
-/* Potards : fond vert sombre, cercle et reperes en vert Matrix. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-parameter,.zonyx-knob) {
+/* ===========================
+ * 3. GRILLE, ONGLETS, APERCU, STATUT & CONTROLE CRT
+ * =========================== */
+html[data-theme="matrix"] #root#root#root#root#root main > div.border-b.overflow-x-auto,
+html[data-theme="matrix"] #root#root#root#root#root main > div.h-11.border-t,
+html[data-theme="matrix"] #root#root#root#root#root main div[class*="border-t"][class*="shrink-0"] {
+  background: var(--mx-glass-bg) !important;
+  border-color: #0f7a2a !important;
+  color: #b8ffd0 !important;
+}
+
+html[data-theme="matrix"] #root .zonyx-doc-tab {
+  background: #031509 !important;
+  border: 1px solid #0f7a2a !important;
+  border-top: 2px solid #00ff41 !important;
+  color: #d8ffe4 !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root main > div.h-11.border-t canvas[data-testid="overview-canvas"] {
+  border: 1.5px solid #0f7a2a !important;
+  background: #010703 !important;
+}
+
+/* Fenetre flottante Controle CRT (embleme operateur P31, fleches haut-droite degagees) */
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window {
+  background: var(--mx-glass-strong) !important;
+  backdrop-filter: blur(12px);
+  border: 1.5px solid #00a82d !important;
+  border-radius: 14px !important;
+  box-shadow: var(--mx-shadow-crt) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    url("../assets/themes/matrix/corner-bracket.png"),
+    url("../assets/themes/matrix/corner-bracket.png");
+  background-size: 13px 13px;
+  background-position: left 3px bottom 3px, right 3px bottom 3px;
+  background-repeat: no-repeat;
+  opacity: 0.92;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window > div:first-child {
+  background: #020e06 !important;
+  border-bottom: 1px solid #0f7a2a !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window > div:not(:first-child) {
+  background: transparent !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window [data-zonyx-control-emblem] {
+  width: 17px !important;
+  height: 17px !important;
+  flex-shrink: 0;
+  background: url("../assets/themes/matrix/matrix-emblem.png") center / contain no-repeat !important;
+  filter: drop-shadow(0 0 6px rgb(0 255 65 / 72%));
+}
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window [data-zonyx-control-emblem] > * {
+  visibility: hidden !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window canvas {
+  background: #010803 !important;
+  border: 1px solid #0f7a2a !important;
+  filter: grayscale(1) sepia(1) hue-rotate(72deg) saturate(2.6) brightness(1.02) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]::-webkit-slider-runnable-track,
+html[data-theme="matrix"] #root#root#root#root#root input[type="range"].studio-slider::-webkit-slider-runnable-track {
+  height: 6px !important;
+  border-radius: 2px !important;
+  border: 1px solid #0f7a2a !important;
+  background: linear-gradient(90deg, #041d0b, #00ff41) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]::-webkit-slider-thumb,
+html[data-theme="matrix"] #root#root#root#root#root input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 26px !important;
+  height: 20px !important;
+  margin-top: -7px !important;
+  border: 0 !important;
+  background: url("../assets/themes/matrix/fader-h-idle.png") center / 100% 100% no-repeat !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]:is(:active, :focus-visible)::-webkit-slider-thumb,
+html[data-theme="matrix"] #root#root#root#root#root input[type="range"].studio-slider:is(:active, [data-thumb-active="true"])::-webkit-slider-thumb {
+  background: url("../assets/themes/matrix/fader-h-hot.png") center / 100% 100% no-repeat !important;
+}
+
+/* Horloge VFD phosphore */
+html[data-theme="matrix"] #root#root#root#root#root#root .zonyx-studio-clock {
+  background: #020e06 !important;
+  border: 1px solid #0f7a2a !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 8px rgb(0 255 65 / 24%) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root .zonyx-studio-clock .zonyx-clock-hm {
+  color: #00ff41 !important;
+  text-shadow: 0 0 8px rgb(0 255 65 / 68%) !important;
+}
+
+/* ===========================
+ * 4. POTARDS RADAR MOLETES (3 PNG) & FADERS PHOSPHORE (2 PNG)
+ * =========================== */
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-parameter,.zonyx-knob,.zm-studio-knob) {
   --zonyx-knob-ink: #00ff41;
   --zonyx-control-color: #00ff41;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-parameter>button[role=slider]>svg>circle {
-  fill: #041a0a !important;
-  stroke: #00ff41 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-knob [role=slider]>svg>circle:first-of-type {
-  fill: #041a0a !important;
-  stroke: #00ff41 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-knob [role=slider]>svg>circle:nth-of-type(2) {
-  fill: #0a3d17 !important;
-  stroke: #00c83a !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) button.zonyx-eq-point {
-  background: #000 !important;
+
+html[data-theme="matrix"] #root#root#root#root#root :is(.zonyx-advanced .zonyx-parameter, .zonyx-knob, .zm-studio-knob) [role="slider"] > svg {
+  background: url("../assets/themes/matrix/knob-matrix-1.png") center / 80% 80% no-repeat !important;
+  filter: drop-shadow(0 0 6px rgb(0 255 65 / 32%));
 }
 
-/* Z-Egaliseur, Z-Limit/Comp et fenetres d'effets partagees : noir & 7 nuances vert Matrix. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-advanced {
-  background: linear-gradient(180deg, #030d06 0%, #000 100%) !important;
-  border-color: #0f7a2a !important;
-  box-shadow: inset 0 0 0 1px rgba(0, 255, 65, 0.25), 0 0 14px 2px rgba(0, 200, 58, 0.55), 0 24px 48px #000c !important;
+html[data-theme="matrix"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob):nth-of-type(3n+2) [role="slider"] > svg {
+  background-image: url("../assets/themes/matrix/knob-matrix-2.png") !important;
 }
+
+html[data-theme="matrix"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob):nth-of-type(3n+3) [role="slider"] > svg {
+  background-image: url("../assets/themes/matrix/knob-matrix-3.png") !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root :is(.zonyx-advanced .zonyx-parameter, .zonyx-knob, .zm-studio-knob) [role="slider"] > svg circle {
+  fill: transparent !important;
+  stroke: transparent !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root [role="slider"] svg path[data-zonyx-metal-fill] {
+  stroke: #00ff41 !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick="selected"] {
+  stroke: #e4ffec !important;
+  filter: drop-shadow(0 0 5px #00ff41) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root .zonyx-rv-faders input::-webkit-slider-thumb,
+html[data-theme="matrix"] #root#root#root#root#root#root .zonyx-gain input::-webkit-slider-thumb,
+html[data-theme="matrix"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-webkit-slider-thumb,
+html[data-theme="matrix"] #root#root#root#root#root#root input[type="range"].studio-fader-vertical::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 34px !important;
+  height: 22px !important;
+  border: 0 !important;
+  background: url("../assets/themes/matrix/fader-v-idle.png") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root .zonyx-rv-faders input::-webkit-slider-thumb {
+  margin-left: -14px !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-webkit-slider-thumb {
+  margin-left: -12px !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root :is(.zonyx-rv-faders, .zonyx-gain) input:is(:active, :focus-visible)::-webkit-slider-thumb,
+html[data-theme="matrix"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input:is(:active, [data-thumb-active="true"])::-webkit-slider-thumb {
+  background: url("../assets/themes/matrix/fader-v-hot.png") center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 0 8px #00ff41) !important;
+}
+
+/* ===========================
+ * 5. FENETRES D'EFFETS, Z-MASTERING & OUTILS
+ * =========================== */
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-advanced {
+  background: var(--mx-glass-strong) !important;
+  backdrop-filter: blur(12px);
+  border: 1.5px solid #00a82d !important;
+  border-radius: 14px !important;
+  box-shadow: var(--mx-shadow-crt) !important;
+}
+
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-advanced > header,
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-advanced > footer {
-  background: #020a04 !important;
+  background: rgb(2 11 5 / 92%) !important;
   border-color: #0b3d17 !important;
 }
+
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-graph,
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-graph.detailed {
-  background: #000 !important;
+  background: #010803 !important;
   border-color: #0f7a2a !important;
 }
+
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-eq-rack,
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-control-group {
-  background: #030d06 !important;
+  background: var(--mx-glass-bg) !important;
   border-color: #0f7a2a !important;
 }
+
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(1) { --zonyx-control-color: #00ff41; --zonyx-fader-glow: #00ff41; }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(2) { --zonyx-control-color: #3dff70; --zonyx-fader-glow: #3dff70; }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(3) { --zonyx-control-color: #7dffa0; --zonyx-fader-glow: #7dffa0; }
@@ -175,380 +564,329 @@ html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-ch
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(5) { --zonyx-control-color: #00e676; --zonyx-fader-glow: #00e676; }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(6) { --zonyx-control-color: #00c853; --zonyx-fader-glow: #00c853; }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-band:nth-child(7) { --zonyx-control-color: #69f0ae; --zonyx-fader-glow: #69f0ae; }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-gain input::-webkit-slider-runnable-track {
-  background: linear-gradient(to top, var(--zonyx-control-color, #00ff41) calc(10px + (100% - 20px) * var(--zonyx-f, .5)), #0b3d17 calc(10px + (100% - 20px) * var(--zonyx-f, .5))) !important;
-}
+
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-gain input::-webkit-slider-runnable-track,
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-gain input::-moz-range-track {
   background: linear-gradient(to top, var(--zonyx-control-color, #00ff41) calc(10px + (100% - 20px) * var(--zonyx-f, .5)), #0b3d17 calc(10px + (100% - 20px) * var(--zonyx-f, .5))) !important;
 }
-html[data-theme="matrix"][data-gpu="on"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-dn-scope,.zonyx-mod-scope) {
-  filter: drop-shadow(0 0 6px rgba(0, 255, 65, 0.28)) !important;
-}
 
-/* Reverbe. */
+/* Reverbe */
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-rack {
   border-color: #0f7a2a !important;
-  background: linear-gradient(#04140a, #000) !important;
+  background: var(--mx-glass-bg) !important;
 }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-room {
-  border-color: #0f7a2a !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-room::before {
-  background: #00ff41 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-rv-colour,.zonyx-rv-levels) {
-  border-left-color: #0f7a2a !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-faders input::-webkit-slider-runnable-track {
-  background: #0f7a2a !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-faders input::-moz-range-track {
-  background: #0f7a2a !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-division select {
-  background: #000 !important;
   border-color: #00a82d !important;
+  background:
+    linear-gradient(rgb(0 255 65 / 14%) 1px, transparent 1px) 0 0 / 20px 20px repeat,
+    linear-gradient(90deg, rgb(0 255 65 / 14%) 1px, transparent 1px) 0 0 / 20px 20px repeat,
+    radial-gradient(ellipse at 50% 50%, #05200e, #010803) !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-exact {
-  background: #0b3d17 !important;
-  border-color: #00ff41 !important;
-}
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-room::before { background: #00ff41 !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-rv-colour,.zonyx-rv-levels) { border-left-color: #0f7a2a !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-faders input::-webkit-slider-runnable-track,
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-faders input::-moz-range-track { background: #0f7a2a !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rv-exact { background: #0b3d17 !important; border-color: #00ff41 !important; }
 
-/* Delay, Denoiser, Pop/Clic et Pitcher. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-delay-scope-wrap {
+/* Delay, Denoiser, Pitcher, Deesser, Transient, Reviver, Modulation, Stereo */
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-delay-scope-wrap,.zonyx-delay-mode,.zonyx-de-monitor-box,.zonyx-de-gr-track,.zonyx-tr-scope-box,.zonyx-rev-scope-box,.zonyx-mod-scope-box,.zonyx-st-spec-box,.zonyx-st-vector-card,.zonyx-st-history-card) {
   border-color: #0f7a2a !important;
-  background: #000 !important;
+  background: #010803 !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-delay-mode {
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-denoiser .zonyx-dn-profile,.zonyx-de-card,.zonyx-de-thresh-tag,.zonyx-tr-card,.zonyx-tr-badge:not(.is-clip),.zonyx-rev-card,.zonyx-rev-badge,.zonyx-rev-os-btn:not([aria-pressed="true"]),.zonyx-mod-card,.zonyx-mod-badge,.zonyx-st-faders-card,.zonyx-st-bottom-bar) {
   border-color: #0f7a2a !important;
-  background: #000 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-delay-mode-position:not([aria-checked="true"]):not(:hover):not(:focus-visible) .zonyx-delay-mode-contact {
-  border-color: #0f7a2a !important;
-  background: #06180b !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-denoiser .zonyx-dn-profile {
-  border-color: #0f7a2a !important;
-  background: #030d06 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-denoiser .zonyx-dn-profile[data-ready=true] {
-  border-color: #00ff41 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-denoiser .zonyx-dn-profile span {
-  color: #b8f5c6 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-denoiser .zonyx-dn-legend .source i {
-  background: #00c83a !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) input.zonyx-pitcher-horizontal::-webkit-slider-runnable-track {
-  background: #0b3d17 !important;
-  border-color: #00a82d !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) input.zonyx-pitcher-horizontal::-moz-range-track {
-  background: #0b3d17 !important;
-}
-
-/* Z-Deesser. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-deesser > header {
-  background: #020a04 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-deesser > header > h2 {
-  background: linear-gradient(#020a04, #020a04) padding-box, linear-gradient(90deg, #00a82d 0%, #00ff41 52%, #00a82d 100%) border-box !important;
-  box-shadow: 0 0 12px rgba(0, 255, 65, 0.45) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-de-monitor-box,.zonyx-de-gr-track) {
-  border-color: #0f7a2a !important;
-  background: #000 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-de-card,.zonyx-de-thresh-tag) {
-  border-color: #0f7a2a !important;
-  background: #030d06 !important;
+  background: var(--mx-glass-bg) !important;
   color: #eaffef !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-de-band-btn small,.zonyx-de-gr-scale,.zonyx-de-gr-val,.zonyx-deesser .zonyx-parameter.compact>span:first-child) {
-  color: #b8f5c6 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-de-audition-banner {
-  background: rgba(2, 12, 5, 0.94) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-de-knob-slot.is-violet {
-  --zonyx-control-color: #7dffa0 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-de-listen-btn[aria-pressed="true"]:not(.is-audition) {
-  border-color: #00ff41 !important;
-  background: #06330f !important;
-  box-shadow: inset 0 0 6px rgba(0, 255, 65, 0.35), 0 0 10px rgba(0, 255, 65, 0.45) !important;
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-denoiser .zonyx-dn-profile[data-ready=true] { border-color: #00ff41 !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-denoiser .zonyx-dn-legend .source i { background: #00c83a !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) input.zonyx-pitcher-horizontal::-webkit-slider-runnable-track,
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) input.zonyx-pitcher-horizontal::-moz-range-track { background: #0b3d17 !important; border-color: #00a82d !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-de-knob-slot.is-violet,.zonyx-tr-knob-slot.is-violet,.zonyx-rev-knob-slot.is-violet,.zonyx-mod-knob-slot.is-violet) { --zonyx-control-color: #7dffa0 !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-tr-clip-led,.zonyx-rev-os-led,.zonyx-mod-led) { background: #0f7a2a !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-mod-toggle[aria-pressed="true"] .zonyx-mod-led { background: #00ff41 !important; box-shadow: 0 0 8px #00ff41 !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-st-xover-pill { background: rgb(0 18 6 / 94%) !important; border-color: #00a82d !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-st-fader-rail { background: #0b3d17 !important; }
+
+/* Z-Mastering Operator Rack (zero violet, full-size phosphor icons) */
+html[data-theme="matrix"] #root#root#root#root#root section.zonyx-mastering-panel {
+  z-index: 80 !important;
+  max-width: 100vw !important;
+  box-sizing: border-box !important;
+  --zm-bg: #020c05;
+  --zm-panel: #04160a;
+  --zm-line: #0f7a2a;
+  color: var(--mx-ink) !important;
+  background:
+    url("../assets/themes/matrix/code-rain-static.png") 0 0 / 512px 512px repeat,
+    var(--mx-chassis-bg) !important;
+  border: 1.5px solid #00a82d !important;
 }
 
-/* Z-Transient. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-transient > header {
-  background: #020a04 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-transient > header > h2 {
-  background: linear-gradient(#020a04, #020a04) padding-box, linear-gradient(90deg, #00a82d 0%, #00ff41 52%, #00a82d 100%) border-box !important;
-  box-shadow: 0 0 12px rgba(0, 255, 65, 0.45) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tr-scope-box {
-  border-color: #0f7a2a !important;
-  background: #000 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-tr-card,.zonyx-tr-badge:not(.is-clip)) {
-  border-color: #0f7a2a !important;
-  background: #030d06 !important;
-  color: #eaffef !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-tr-clip-hint,.zonyx-transient .zonyx-parameter.compact>span:first-child) {
-  color: #b8f5c6 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tr-knob-slot.is-violet {
-  --zonyx-control-color: #7dffa0 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tr-clip-led {
-  background: #0f7a2a !important;
+html[data-theme="matrix"] #root#root#root#root#root section.zonyx-mastering-panel :is(.zm-command-bar, .zm-chain-strip, .zm-io-rack, .zm-master-deck, .zm-studio-knobs, .zm-track-lcd, .zm-studio-master, .zm-studio-viewport) {
+  background: var(--mx-glass-strong) !important;
+  border: 1px solid #0f7a2a !important;
+  color: var(--mx-ink) !important;
+  box-shadow: var(--mx-shadow-crt) !important;
 }
 
-/* Z-Reviver. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-reviver > header {
-  background: #020a04 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-reviver > header > h2 {
-  background: linear-gradient(#020a04, #020a04) padding-box, linear-gradient(90deg, #00a82d 0%, #00ff41 52%, #00a82d 100%) border-box !important;
-  box-shadow: 0 0 12px rgba(0, 255, 65, 0.45) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rev-scope-box {
-  border-color: #0f7a2a !important;
-  background: #000 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-rev-card,.zonyx-rev-badge,.zonyx-rev-os-btn:not([aria-pressed="true"])) {
-  border-color: #0f7a2a !important;
-  background: #030d06 !important;
-  color: #eaffef !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-rev-os-hint,.zonyx-reviver .zonyx-parameter.compact>span:first-child) {
-  color: #b8f5c6 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rev-knob-slot.is-violet {
-  --zonyx-control-color: #7dffa0 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-rev-os-led {
-  background: #0f7a2a !important;
+html[data-theme="matrix"] #root#root#root#root#root section.zonyx-mastering-panel :is(.zm-studio-main, .zm-studio-body) {
+  background: transparent !important;
 }
 
-/* Z-Chorus & Z-Flanger. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-modulation > header {
-  background: #020a04 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-modulation > header > h2 {
-  background: linear-gradient(#020a04, #020a04) padding-box, linear-gradient(90deg, #00a82d 0%, #00ff41 52%, #00a82d 100%) border-box !important;
-  box-shadow: 0 0 12px rgba(0, 255, 65, 0.45) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-mod-scope-box {
-  border-color: #0f7a2a !important;
-  background: #000 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-mod-card,.zonyx-mod-badge) {
-  border-color: #0f7a2a !important;
-  background: #030d06 !important;
-  color: #eaffef !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-mod-toggle-hint,.zonyx-modulation .zonyx-parameter.compact>span:first-child) {
-  color: #b8f5c6 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-mod-knob-slot.is-violet {
-  --zonyx-control-color: #7dffa0 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-mod-led {
-  background: #0f7a2a !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-mod-toggle[aria-pressed="true"] .zonyx-mod-led,
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-mod-toggle.is-violet[aria-pressed="true"] .zonyx-mod-led {
-  background: #00ff41 !important;
-  box-shadow: 0 0 8px #00ff41 !important;
+html[data-theme="matrix"] #root#root#root#root#root#root .zonyx-advanced > header > h2 {
+  background: #020e06 !important;
+  border: 1.5px solid #00ff41 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 12px rgb(0 255 65 / 45%) !important;
+  filter: drop-shadow(0 0 6px rgb(0 255 65 / 55%)) !important;
 }
 
-/* Z-Stereo. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-stereo > header {
-  background: #020a04 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-stereo > header > h2 {
-  background: linear-gradient(#020a04, #020a04) padding-box, linear-gradient(90deg, #00a82d 0%, #00ff41 52%, #00a82d 100%) border-box !important;
-  box-shadow: 0 0 12px rgba(0, 255, 65, 0.45) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-st-spec-box,.zonyx-st-vector-card,.zonyx-st-history-card) {
-  border-color: #0f7a2a !important;
-  background: #000 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-st-faders-card,.zonyx-st-bottom-bar) {
-  border-color: #0f7a2a !important;
-  background: #030d06 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-st-xover-pill {
-  background: rgba(0, 18, 6, 0.94) !important;
-  border-color: #00a82d !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-st-fader-rail {
-  background: #0b3d17 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-st-band-range,.zonyx-st-history-label,.zonyx-stereo .zonyx-parameter>span) {
-  color: #b8f5c6 !important;
+html[data-theme="matrix"] #root#root#root#root#root#root .zonyx-advanced > header > h2::after {
+  background: #020e06 !important;
 }
 
-/* Parametres audio & peripheriques : 100% Matrix sans teinte violette. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-settings-panel {
-  background: #030d06 !important;
-  border-color: #0f7a2a !important;
-  color: #fff !important;
+html[data-theme="matrix"] #root#root#root#root#root#root .atz-studio-seg {
+  background: #010803 !important;
+  border: 1px solid #0f7a2a !important;
+  box-shadow: inset 0 1px 4px rgb(0 0 0 / 80%) !important;
 }
+
+html[data-theme="matrix"] #root#root#root#root#root#root .atz-studio-badge {
+  background: #020e06 !important;
+  border: 1px solid #0f7a2a !important;
+  color: #b8ffd0 !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root .atz-studio-badge :is(.k, .v) {
+  color: #00ff41 !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root section.zonyx-mastering-panel .zm-chain-node,
+html[data-theme="matrix"] #root#root#root#root#root section.zonyx-mastering-panel .zm-chain-endpoint,
+html[data-theme="matrix"] #root#root#root#root#root#root section.zonyx-mastering-panel .zm-flow-node {
+  background: #031508 !important;
+  border: 1px solid #00a82d !important;
+  border-radius: 999px !important;
+  color: #d8ffe4 !important;
+  box-shadow: inset 0 0 8px rgb(0 255 65 / 12%) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root section.zonyx-mastering-panel :is(.zm-meter, .zm-bar, .zm-io-ruler) {
+  background: #010803 !important;
+  border-color: #0f7a2a !important;
+  color: #8df5b0 !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root section.zonyx-mastering-panel .zm-bar::after {
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 4px, rgb(1 8 3 / 88%) 4px, rgb(1 8 3 / 88%) 5px) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root#root section.zonyx-mastering-panel .zm-player-seek .zm-seek-rail {
+  background: #010803 !important;
+  border: 1px solid #0f7a2a !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root section.zonyx-mastering-panel :is(.zm-seek-fill, .zm-fader-glow) {
+  background: linear-gradient(90deg, #007a24, #00ff41, #b8ffd0) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root section.zonyx-mastering-panel .zm-hero-img {
+  border: 2px solid #00ff41 !important;
+  box-shadow: 0 0 24px rgb(0 255 65 / 35%) !important;
+}
+
+html[data-theme="matrix"] #root#root#root#root#root section.zonyx-mastering-panel :is(footer, .zm-player-bar, .zm-studio-footer) {
+  background: var(--mx-glass-strong) !important;
+  border-top: 1px solid #0f7a2a !important;
+}
+
+/* Parametres, Z-Tag, Z-Ripper, A propos, CloseGuard, Langues */
+html[data-theme="matrix"] :is(.ztag-modal, .zrip-modal, .zonyx-settings-panel, .zonyx-about-dialog, .zonyx-close-guard-panel, [role="dialog"].fixed.inset-0 > div, [role="dialog"].fixed:not(.inset-0)) {
+  background: var(--mx-glass-strong) !important;
+  backdrop-filter: blur(12px);
+  border: 1.5px solid #00a82d !important;
+  border-radius: 14px !important;
+  color: var(--mx-ink) !important;
+  box-shadow: var(--mx-shadow-crt) !important;
+}
+
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-settings-panel > header,
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-settings-panel > footer {
   background: #020a04 !important;
   border-color: #0b3d17 !important;
 }
+
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-settings-panel section {
-  background: #010502 !important;
+  background: #010602 !important;
   border-color: #0b3d17 !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-settings-panel :is(button,select) {
-  background: #000 !important;
-  border-color: #0f7a2a !important;
-  color: #fff !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-settings-panel :is(button,select):not(:disabled):is(:hover,:focus-visible) {
-  background: #052b10 !important;
-  border-color: #00ff41 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-settings-devices > button[aria-pressed="true"] {
-  background: #06330f !important;
-  border-color: #00ff41 !important;
+
+html[data-theme="matrix"] input[type="checkbox"] {
+  accent-color: #00ff41 !important;
 }
 
-/* Compteur d'Easter Eggs : 100% Matrix sans violet. */
+/* Scrollbars CRT phosphore */
+html[data-theme="matrix"] *::-webkit-scrollbar,
+html[data-theme="matrix"] *::-webkit-scrollbar-track,
+html[data-theme="matrix"] [data-zonyx-scroll]::-webkit-scrollbar-track,
+html[data-theme="matrix"] *::-webkit-scrollbar-corner {
+  background: #010803 !important;
+}
+
+html[data-theme="matrix"] *::-webkit-scrollbar-thumb,
+html[data-theme="matrix"] [data-zonyx-scroll]::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #007a24, #00ff41, #007a24) !important;
+  border: 2px solid #010803 !important;
+  border-radius: 3px !important;
+}
+
+/* ===========================
+ * 6. PORTAILS HORS #root, EASTER EGGS & TITRES
+ * =========================== */
+html[data-theme="matrix"] #zonyx-description {
+  background: var(--mx-glass-strong) !important;
+  border: 1px solid #00ff41 !important;
+  color: #e4ffec !important;
+  box-shadow: 0 0 12px rgb(0 255 65 / 45%) !important;
+}
+
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-egg-badge {
   border-color: #00a82d !important;
-  background: #000 !important;
-  box-shadow: 0 0 8px rgba(0, 255, 65, 0.28) !important;
+  border-radius: 999px !important;
+  background: #020e06 !important;
+  box-shadow: 0 0 8px rgb(0 255 65 / 32%) !important;
 }
+
+html[data-theme="matrix"] #root .zonyx-egg-icon path:first-child {
+  fill: #031508 !important;
+  stroke: #00ff41 !important;
+}
+
+html[data-theme="matrix"] #root .zonyx-egg-icon path:not(:first-child),
+html[data-theme="matrix"] #root .zonyx-egg-icon circle {
+  fill: #00ff41 !important;
+  stroke: #b8ffd0 !important;
+}
+
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-egg-popover {
   border-color: #00ff41 !important;
-  background: #030d06 !important;
-  box-shadow: inset 0 0 0 1px rgba(0, 255, 65, 0.28), 0 0 14px rgba(0, 255, 65, 0.55), 0 14px 30px rgba(0, 0, 0, 0.85) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-egg-popover-head {
-  border-bottom-color: #0f7a2a !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-egg-popover-title {
-  color: #b8f5c6 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-egg-row:not(.is-found) .zonyx-egg-dot {
-  border-color: #0f7a2a !important;
-  color: #00c83a !important;
+  background: var(--mx-glass-strong) !important;
+  box-shadow: var(--mx-shadow-crt) !important;
 }
 
-/* Aide des effets et bulle d'aide. */
+html[data-theme="matrix"] .zonyx-party {
+  background: var(--mx-chassis-bg) !important;
+  color: #e4ffec !important;
+}
+
+html[data-theme="matrix"] .zonyx-party-bravo-text {
+  color: #00ff41 !important;
+  text-shadow: 0 0 16px #00ff41, 0 0 32px #00e898 !important;
+}
+
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-help-dialog {
-  background: #06180a !important;
-  color: #fff !important;
-  border: 1px solid #00ff41 !important;
-  box-shadow: 0 0 8px #00ff41, 0 0 26px #00ff4188, 0 18px 48px #000c !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-help-bubble {
-  background: #000 !important;
-  border-color: #00ff41 !important;
-  scrollbar-color: #00ff41 #000 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-help-bubble::-webkit-scrollbar-track {
-  background: #000 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-help-offer span {
-  background: #000 !important;
-  border-color: #00ff41 !important;
+  background: var(--mx-glass-strong) !important;
+  color: #e4ffec !important;
+  border: 1.5px solid #00ff41 !important;
+  box-shadow: var(--mx-shadow-crt) !important;
 }
 
-/* Didacticiel. */
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-backdrop {
-  background: radial-gradient(ellipse at 20% 20%, #00ff4140, transparent 55%), #000000e6 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto {
-  background: #000 !important;
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-help-bubble,
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-help-offer span {
+  background: #020c05 !important;
   border-color: #00ff41 !important;
-  box-shadow: 0 0 8px #00ff41aa, 0 0 24px #00ff4166, 0 20px 60px #000a !important;
+  color: #e4ffec !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-head {
-  border-bottom-color: #0f7a2a !important;
+
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-backdrop {
+  background: radial-gradient(ellipse at 20% 20%, #00ff4135, transparent 55%), #000000e6 !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-foot {
-  border-top-color: #0f7a2a !important;
+
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto {
+  background: var(--mx-glass-strong) !important;
+  border-color: #00ff41 !important;
+  box-shadow: var(--mx-shadow-crt) !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-tuto-copy h4,.zonyx-tuto-v) {
-  color: #00ff41 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-copy li::marker {
-  color: #00ff41 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-copy strong {
-  color: #7dffa0 !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-card {
-  scrollbar-color: #00ff41 #000 !important;
-  border-color: rgba(0, 255, 65, 0.45) !important;
-  background: rgba(0, 8, 2, 0.78) !important;
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65), 0 0 12px rgba(0, 255, 65, 0.16) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-dots span {
-  background: #0f7a2a !important;
-}
+
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-tuto-copy h4,.zonyx-tuto-v) { color: #00ff41 !important; }
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-copy strong { color: #7dffa0 !important; }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-dots span[data-active] {
   background: radial-gradient(circle, #d8ffd0 0%, #00ff41 68%) !important;
-  box-shadow: 0 0 4px #ffffffaa, 0 0 8px #00ff41, 0 0 16px rgba(0, 255, 65, 0.85), 0 0 26px rgba(0, 255, 65, 0.45) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-mascot-name::before {
-  background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.35), #00ff41) !important;
-  box-shadow: 0 0 6px rgba(0, 255, 65, 0.5) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-mascot-name::after {
-  background: linear-gradient(90deg, #00ff41, rgba(0, 255, 65, 0.35), transparent) !important;
-  box-shadow: 0 0 6px rgba(0, 255, 65, 0.5) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-mascot-word {
-  background: linear-gradient(180deg, #ffffff 0%, #d4ffe0 45%, #00ff41 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 12px rgba(0, 255, 65, 0.52)) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-tuto-art img {
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35)) drop-shadow(0 0 10px rgba(0, 255, 65, 0.95)) drop-shadow(0 0 24px rgba(0, 255, 65, 0.65)) drop-shadow(0 0 38px rgba(0, 255, 65, 0.35)) !important;
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-tuto-nav button,.zonyx-tuto-links>a.zonyx-tuto-link)::before {
-  background: conic-gradient(from var(--zonyx-tuto-angle), #00ff41 0deg 60deg, rgba(0, 255, 65, 0) 100deg 180deg, #0a7a25 180deg 240deg, rgba(10, 122, 37, 0) 280deg 360deg) !important;
+  box-shadow: 0 0 10px #00ff41 !important;
 }
 
-/* Titre du logiciel et titres des fenetres d'effet : halos verts. */
+/* Titres et halos verts Matrix */
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is([data-testid="header-brand-title"],#zonyx-tuto-title) {
-  filter: drop-shadow(0 0 7px rgba(0, 255, 65, 0.85)) drop-shadow(0 0 9px rgba(0, 255, 65, 0.5)) drop-shadow(0 0 18px rgba(0, 255, 65, 0.42)) !important;
+  filter: drop-shadow(0 0 7px rgba(0, 255, 65, 0.85)) drop-shadow(0 0 18px rgba(0, 255, 65, 0.42)) !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is([data-testid="header-brand-title"],#zonyx-tuto-title)::before {
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is([data-testid="header-brand-title"],#zonyx-tuto-title)::before,
+html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-advanced > header > h2::before {
   background: conic-gradient(from 0deg, rgba(0, 200, 58, 0.25) 0deg 25deg, #00ff41 55deg 120deg, rgba(0, 255, 65, 0.25) 150deg 200deg, #0a7a25 235deg 300deg, rgba(0, 200, 58, 0.25) 330deg 360deg) !important;
 }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) #zonyx-tuto-title::after {
-  background: #000 !important;
+  background: #010803 !important;
 }
 html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is([data-testid="header-brand-title"]>span:nth-child(3),.zonyx-about-title>span:nth-child(3),#zonyx-tuto-title>.zonyx-tuto-v,span[data-zonyx-brand="z"],.zonyx-effect-name>.zonyx-name-z) {
   color: #00ff41 !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-advanced>header>h2 {
-  filter: drop-shadow(0 0 5px rgba(0, 255, 65, 0.8)) drop-shadow(0 0 8px rgba(0, 255, 65, 0.45)) !important;
+
+/* ===========================
+ * 7. ZØNYX CYBER-VERT MATRIX (ZERO VIOLET / ZERO ROSE)
+ * =========================== */
+html[data-theme="matrix"] [data-zonyx-welcome-art] [data-zonyx-fitted-welcome] > img,
+html[data-theme="matrix"] .zonyx-help-offer img,
+html[data-theme="matrix"] .zonyx-help-professor,
+html[data-theme="matrix"] #zonyx-tutorial-root .zonyx-tuto-art img,
+html[data-theme="matrix"] #root .zonyx-about-robot > img,
+html[data-theme="matrix"] .lang-gate-img,
+html[data-theme="matrix"] .zonyx-close-guard .zonyx-close-guard-art img,
+html[data-theme="matrix"] #root .zm-hero-img {
+  filter:
+    grayscale(1)
+    sepia(1)
+    hue-rotate(74deg)
+    saturate(2.5)
+    brightness(0.96)
+    contrast(1.18)
+    drop-shadow(0 0 14px rgb(0 255 65 / 55%)) !important;
 }
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-advanced>header>h2::before {
-  background: conic-gradient(from 0deg, rgba(0, 200, 58, 0.25) 0deg 25deg, #00ff41 55deg 120deg, rgba(0, 255, 65, 0.25) 150deg 200deg, #0a7a25 235deg 300deg, rgba(0, 200, 58, 0.25) 330deg 360deg) !important;
+
+html[data-theme="matrix"] #root .zm-hero-backdrop {
+  filter:
+    blur(26px)
+    grayscale(1)
+    sepia(1)
+    hue-rotate(74deg)
+    saturate(2.2)
+    brightness(0.55)
+    opacity(0.65) !important;
 }
-@keyframes zonyx-halo-turn-matrix {
-  0%, 100% { box-shadow: -4px 0 9px 1px #00ff4180, 4px 0 9px 1px #00ff4166; }
-  25% { box-shadow: 0 -4px 9px 1px #00ff4180, 0 4px 9px 1px #00ff4166; }
-  50% { box-shadow: 4px 0 9px 1px #00ff4180, -4px 0 9px 1px #00ff4166; }
-  75% { box-shadow: 0 4px 9px 1px #00ff4180, 0 -4px 9px 1px #00ff4166; }
-}
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) :is(.zonyx-halo-btn,.zonyx-advanced>footer>button,[aria-labelledby="export-modal-title"] footer button):not(:disabled):is(:hover,:focus-visible)::before,
-html[data-theme="matrix"]:not(#m1):not(#m2):not(#m3):not(#m4) .zonyx-halo-always::before {
-  animation-name: zonyx-halo-turn-matrix !important;
+
+/* ===========================
+ * 8. SURCHARGE DU LAYER zonyx-window-controls (croix & boutons phosphore nets)
+ * =========================== */
+@layer zonyx-window-controls {
+  html[data-theme="matrix"] #root aside:is([aria-label="Fenêtre de contrôle flottante"], [aria-label="Floating control window"]) button[data-zonyx-control-size],
+  html[data-theme="matrix"] aside[aria-label="Fenêtre de contrôle flottante"] button:is([title="Déplier"], [title="Réduire"]),
+  html[data-theme="matrix"] aside[aria-label="Floating control window"] button:is([title="Expand"], [title="Collapse"]),
+  html[data-theme="matrix"] button:is([aria-label^="Fermer" i], [title^="Fermer" i], [aria-label^="Close" i], [title^="Close" i], .zonyx-party-close, :has(> svg.lucide-x)),
+  html[data-theme="matrix"] button:is([aria-label^="Fermer" i], [title^="Fermer" i], [aria-label^="Close" i], [title^="Close" i], .zonyx-party-close, :has(> svg.lucide-x)) > svg {
+    color: #d8ffe4 !important;
+    stroke: #d8ffe4 !important;
+  }
+
+  html[data-theme="matrix"] button:is([aria-label^="Fermer" i], [title^="Fermer" i], [aria-label^="Close" i], [title^="Close" i], .zonyx-party-close, :has(> svg.lucide-x)):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible, :active),
+  html[data-theme="matrix"] button:is([aria-label^="Fermer" i], [title^="Fermer" i], [aria-label^="Close" i], [title^="Close" i], .zonyx-party-close, :has(> svg.lucide-x)):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible, :active) > svg {
+    color: #00ff41 !important;
+    stroke: #00ff41 !important;
+    filter: drop-shadow(0 0 5px #00ff41) !important;
+  }
+
+  html[data-theme="matrix"] .zonyx-advanced footer button,
+  html[data-theme="matrix"] [role="dialog"] footer button,
+  html[data-theme="matrix"] .zonyx-settings-panel > footer button {
+    color: #e4ffec !important;
+    text-shadow: 0 0 6px rgb(0 255 65 / 45%) !important;
+  }
 }

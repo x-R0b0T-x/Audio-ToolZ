@@ -99,6 +99,7 @@ export function useBeatSync(doc:AudioDocument|null){
      const themeAttr=document.documentElement.getAttribute('data-theme');
      const isFoundry=themeAttr==='foundry';
      const isCandy=themeAttr==='candy';
+     const isMetallic=themeAttr==='metallic';
      // Real kick hitting: bounce + alternate theme pulse colors
      const isKickHigh=desired>0.52;
      if(isKickHigh&&!wasKickHigh){
@@ -107,7 +108,7 @@ export function useBeatSync(doc:AudioDocument|null){
      wasKickHigh=isKickHigh;
      pulseAmt=Math.max(0,Math.min(1.25,Math.max(desired*1.12,rebound*1.08)));
      if(pulseAmt>0.14){
-      const target:[number,number,number]=isFoundry?(kickColorStep===0?[255,101,0]:[255,192,120]):isCandy?(kickColorStep===0?[255,110,199]:[92,214,255]):(kickColorStep===0?[57,255,20]:[196,82,255]);
+      const target:[number,number,number]=isFoundry?(kickColorStep===0?[255,101,0]:[255,192,120]):isCandy?(kickColorStep===0?[255,110,199]:[92,214,255]):isMetallic?(kickColorStep===0?[38,200,255]:[255,152,36]):(kickColorStep===0?[57,255,20]:[196,82,255]);
       const colorMix=Math.min(1,Math.pow((pulseAmt-0.14)/0.62,0.72));
       r=Math.round(255+(target[0]-255)*colorMix);
       g=Math.round(255+(target[1]-255)*colorMix);
@@ -118,12 +119,13 @@ export function useBeatSync(doc:AudioDocument|null){
      const themeAttr=document.documentElement.getAttribute('data-theme');
      const isFoundry=themeAttr==='foundry';
      const isCandy=themeAttr==='candy';
+     const isMetallic=themeAttr==='metallic';
      // No kick (intro, breakdown, vocal or paused): stay small (pulseAmt = 0) while gently cycling colors!
      wasKickHigh=false;
      pulseAmt=0;
      const cyc=Math.sin(now*0.0022);
      const colorMix=Math.abs(cyc);
-     const target:[number,number,number]=isFoundry?(cyc>=0?[255,101,0]:[255,192,120]):isCandy?(cyc>=0?[255,110,199]:[92,214,255]):(cyc>=0?[57,255,20]:[196,82,255]);
+     const target:[number,number,number]=isFoundry?(cyc>=0?[255,101,0]:[255,192,120]):isCandy?(cyc>=0?[255,110,199]:[92,214,255]):isMetallic?(cyc>=0?[38,200,255]:[255,152,36]):(cyc>=0?[57,255,20]:[196,82,255]);
      r=Math.round(255+(target[0]-255)*colorMix);
      g=Math.round(255+(target[1]-255)*colorMix);
      b=Math.round(255+(target[2]-255)*colorMix);
