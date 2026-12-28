@@ -602,8 +602,8 @@ export function TransientModal(p: Props) {
             // Crisp color-coded legend top-right above plot
             const palLg = getThemePalette();
             const isFr = latestLang.current === 'fr';
-            const outLabel = palLg.id === 'foundry' ? (isFr ? 'Orange' : 'Orange') : palLg.id === 'candy' ? (isFr ? 'Rose' : 'Pink') : palLg.id === 'dream' ? (isFr ? 'Bleu' : 'Blue') : palLg.id === 'metallic' ? 'Cyan' : (isFr ? 'Vert' : 'Green');
-            const cutLabel = palLg.id === 'foundry' ? (isFr ? 'Ambre' : 'Amber') : palLg.id === 'candy' ? (isFr ? 'Ciel' : 'Sky') : palLg.id === 'dream' ? (isFr ? 'Glacier' : 'Glacier') : palLg.id === 'metallic' ? (isFr ? 'Ambre' : 'Amber') : palLg.id === 'matrix' ? (isFr ? 'Citron' : 'Lime') : (isFr ? 'Violet' : 'Violet');
+            const outLabel = palLg.id === 'foundry' ? 'Orange' : (isFr ? 'Vert' : 'Green');
+            const cutLabel = palLg.id === 'foundry' ? (isFr ? 'Ambre' : 'Amber') : palLg.id === 'matrix' ? (isFr ? 'Citron' : 'Lime') : (isFr ? 'Violet' : 'Violet');
             const legendParts: Array<{ text: string; color: string; bold?: boolean }> = isFr
               ? [
                   { text: outLabel, color: palLg.primary, bold: true },

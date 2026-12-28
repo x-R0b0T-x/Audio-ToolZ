@@ -131,39 +131,33 @@ html[data-theme="metallic"] [aria-label="Canal gauche actif"],
 html[data-theme="metallic"] [aria-label="Left channel active"],
 html[data-theme="metallic"] [aria-label="Canal droit actif"],
 html[data-theme="metallic"] [aria-label="Right channel active"] {
-  background-image: url("../assets/themes/metallic/checkbox-off.webp") !important;
 }
 html[data-theme="metallic"] [aria-label="Canal gauche actif"]:checked,
 html[data-theme="metallic"] [aria-label="Left channel active"]:checked,
 html[data-theme="metallic"] [aria-label="Canal droit actif"]:checked,
 html[data-theme="metallic"] [aria-label="Right channel active"]:checked {
-  background-image: url("../assets/themes/metallic/checkbox-on.webp") !important;
 }
 
 html[data-theme="dream"] [aria-label="Canal gauche actif"],
 html[data-theme="dream"] [aria-label="Left channel active"],
 html[data-theme="dream"] [aria-label="Canal droit actif"],
 html[data-theme="dream"] [aria-label="Right channel active"] {
-  background-image: url("../assets/themes/dream/checkbox-off.webp") !important;
 }
 html[data-theme="dream"] [aria-label="Canal gauche actif"]:checked,
 html[data-theme="dream"] [aria-label="Left channel active"]:checked,
 html[data-theme="dream"] [aria-label="Canal droit actif"]:checked,
 html[data-theme="dream"] [aria-label="Right channel active"]:checked {
-  background-image: url("../assets/themes/dream/checkbox-on.webp") !important;
 }
 
 html[data-theme="candy"] [aria-label="Canal gauche actif"],
 html[data-theme="candy"] [aria-label="Left channel active"],
 html[data-theme="candy"] [aria-label="Canal droit actif"],
 html[data-theme="candy"] [aria-label="Right channel active"] {
-  background-image: url("../assets/themes/candy/checkbox-off.webp") !important;
 }
 html[data-theme="candy"] [aria-label="Canal gauche actif"]:checked,
 html[data-theme="candy"] [aria-label="Left channel active"]:checked,
 html[data-theme="candy"] [aria-label="Canal droit actif"]:checked,
 html[data-theme="candy"] [aria-label="Right channel active"]:checked {
-  background-image: url("../assets/themes/candy/checkbox-on.webp") !important;
 }
 
 html[data-theme="matrix"] [aria-label="Canal gauche actif"],
@@ -181,7 +175,6 @@ html[data-theme="matrix"] [aria-label="Right channel active"]:checked {
 
 /* Metallic bolted Audio ToolZ plaque (clean aluminum, NO "v2.1" text) */
 html[data-theme="metallic"] header.zonyx-top-header [data-zonyx-header-brand] {
-  background: url("../assets/themes/metallic/title-plaque-bezel.webp") center / 100% 100% no-repeat !important;
   padding: 5px 24px !important;
   border: 0 !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55) !important;
@@ -223,7 +216,6 @@ html[data-theme="metallic"] #root#root#root :is(.zonyx-advanced > header > h2, .
 html[data-theme="metallic"] section.zonyx-mastering-panel > header h2.zonyx-mastering-brand,
 html[data-theme="metallic"] .zr-brand,
 html[data-theme="metallic"] #zonyx-tutorial-root .zonyx-tuto-head h2 {
-  background: url("../assets/themes/metallic/title-plaque-bezel.webp") center / 100% 100% no-repeat !important;
   color: #eaf5ff !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 8px rgba(38, 200, 255, 0.42) !important;
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.52)) !important;
@@ -640,7 +632,6 @@ html[data-theme="foundry"] :is(.zonyx-advanced, .zmb-shell, .ztag-modal, .zr-mod
 html[data-theme="metallic"] :is(.zonyx-advanced, .zmb-shell, .ztag-modal, .zr-modal, .zonyx-vox-panel.xvox-pro, section.zonyx-mastering-panel) {
   border-style: solid !important;
   border-width: 10px !important;
-  border-image: url("../assets/themes/metallic/frame-bezel-9slice.webp") 68 / 10px stretch !important;
   background: linear-gradient(180deg, rgba(30, 39, 49, 0.96) 0%, rgba(17, 23, 30, 0.98) 100%) !important;
   color: #eaf5ff !important;
   box-shadow: 0 22px 58px rgba(0, 0, 0, 0.72), 0 0 18px rgba(38, 200, 255, 0.16) !important;
@@ -648,7 +639,6 @@ html[data-theme="metallic"] :is(.zonyx-advanced, .zmb-shell, .ztag-modal, .zr-mo
 html[data-theme="candy"] :is(.zonyx-advanced, .zmb-shell, .ztag-modal, .zr-modal, .zonyx-vox-panel.xvox-pro, section.zonyx-mastering-panel) {
   border-style: solid !important;
   border-width: 10px !important;
-  border-image: url("../assets/themes/candy/frame-bezel-9slice.webp") 68 / 10px stretch !important;
   background: linear-gradient(160deg, rgba(255, 244, 251, 0.94) 0%, rgba(235, 247, 255, 0.94) 100%) !important;
   color: #1f1022 !important;
   box-shadow: 0 22px 58px rgba(172, 62, 128, 0.28), 0 0 22px rgba(255, 110, 198, 0.28) !important;
@@ -656,7 +646,6 @@ html[data-theme="candy"] :is(.zonyx-advanced, .zmb-shell, .ztag-modal, .zr-modal
 html[data-theme="dream"] :is(.zonyx-advanced, .zmb-shell, .ztag-modal, .zr-modal, .zonyx-vox-panel.xvox-pro, section.zonyx-mastering-panel) {
   border-style: solid !important;
   border-width: 10px !important;
-  border-image: url("../assets/themes/dream/frame-bezel-9slice.webp") 68 / 10px stretch !important;
   background: linear-gradient(180deg, rgba(242, 249, 255, 0.94) 0%, rgba(214, 236, 255, 0.94) 100%) !important;
   color: #0e2544 !important;
   box-shadow: 0 22px 58px rgba(18, 76, 146, 0.24), 0 0 22px rgba(92, 180, 255, 0.28) !important;
@@ -1482,7 +1471,7 @@ html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-
   box-shadow: 0 0 6px rgba(43, 144, 232, 0.55) !important;
 }
 
-/* --- 9.5 DREAM Z-COMPRESSOR (zonyx-studio-fx / atz-studio-*) --- */
+/* --- 9.5 STUDIO Z-COMPRESSOR --- */
 html[data-theme="dream"] #root#root#root#root#root#root .zonyx-advanced.zonyx-studio-fx {
   background: linear-gradient(180deg, rgba(244, 250, 255, 0.96) 0%, rgba(214, 236, 255, 0.95) 100%) !important;
   color: #0c1d35 !important;
@@ -3751,22 +3740,16 @@ html[data-theme="foundry"] #root#root#root#root#root#root :is(.xvp-vfader, .zony
   background-image: url("../assets/themes/foundry/fader-v-hot.webp") !important;
 }
 html[data-theme="candy"] #root#root#root#root#root#root :is(.xvp-vfader-thumb, .zonyx-st-fader-thumb) {
-  background-image: url("../assets/themes/candy/fader-v-idle.webp") !important;
 }
 html[data-theme="candy"] #root#root#root#root#root#root :is(.xvp-vfader, .zonyx-st-fader):is(.is-thumb-hover, .is-active) :is(.xvp-vfader-thumb, .zonyx-st-fader-thumb) {
-  background-image: url("../assets/themes/candy/fader-v-hot.webp") !important;
 }
 html[data-theme="dream"] #root#root#root#root#root#root :is(.xvp-vfader-thumb, .zonyx-st-fader-thumb) {
-  background-image: url("../assets/themes/dream/fader-v-idle.webp") !important;
 }
 html[data-theme="dream"] #root#root#root#root#root#root :is(.xvp-vfader, .zonyx-st-fader):is(.is-thumb-hover, .is-active) :is(.xvp-vfader-thumb, .zonyx-st-fader-thumb) {
-  background-image: url("../assets/themes/dream/fader-v-hot.webp") !important;
 }
 html[data-theme="metallic"] #root#root#root#root#root#root :is(.xvp-vfader-thumb, .zonyx-st-fader-thumb) {
-  background-image: url("../assets/themes/metallic/fader-v-idle.webp") !important;
 }
 html[data-theme="metallic"] #root#root#root#root#root#root :is(.xvp-vfader, .zonyx-st-fader):is(.is-thumb-hover, .is-active) :is(.xvp-vfader-thumb, .zonyx-st-fader-thumb) {
-  background-image: url("../assets/themes/metallic/fader-v-hot.webp") !important;
 }
 html[data-theme="matrix"] #root#root#root#root#root#root :is(.xvp-vfader-thumb, .zonyx-st-fader-thumb) {
   background-image: url("../assets/themes/matrix/fader-v-idle.webp") !important;
@@ -3824,22 +3807,16 @@ html[data-theme="foundry"] #root#root#root#root#root#root#root section.zonyx-mas
   background-image: url("../assets/themes/foundry/fader-h-hot.webp") !important;
 }
 html[data-theme="candy"] #root#root#root#root#root#root#root section.zonyx-mastering-panel :is(.zm-embedded-stage, .zm-oz-slider-row, .zm-oz-inline-ctrl) input[type="range"]:not(.zm-tile-mix):not(.zm-fader-input)::-webkit-slider-thumb {
-  background-image: url("../assets/themes/candy/fader-h-idle.webp") !important;
 }
 html[data-theme="candy"] #root#root#root#root#root#root#root section.zonyx-mastering-panel :is(.zm-embedded-stage, .zm-oz-slider-row, .zm-oz-inline-ctrl) input[type="range"]:not(.zm-tile-mix):not(.zm-fader-input):not(:disabled):is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
-  background-image: url("../assets/themes/candy/fader-h-hot.webp") !important;
 }
 html[data-theme="dream"] #root#root#root#root#root#root#root section.zonyx-mastering-panel :is(.zm-embedded-stage, .zm-oz-slider-row, .zm-oz-inline-ctrl) input[type="range"]:not(.zm-tile-mix):not(.zm-fader-input)::-webkit-slider-thumb {
-  background-image: url("../assets/themes/dream/fader-h-idle.webp") !important;
 }
 html[data-theme="dream"] #root#root#root#root#root#root#root section.zonyx-mastering-panel :is(.zm-embedded-stage, .zm-oz-slider-row, .zm-oz-inline-ctrl) input[type="range"]:not(.zm-tile-mix):not(.zm-fader-input):not(:disabled):is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
-  background-image: url("../assets/themes/dream/fader-h-hot.webp") !important;
 }
 html[data-theme="metallic"] #root#root#root#root#root#root#root section.zonyx-mastering-panel :is(.zm-embedded-stage, .zm-oz-slider-row, .zm-oz-inline-ctrl) input[type="range"]:not(.zm-tile-mix):not(.zm-fader-input)::-webkit-slider-thumb {
-  background-image: url("../assets/themes/metallic/fader-h-idle.webp") !important;
 }
 html[data-theme="metallic"] #root#root#root#root#root#root#root section.zonyx-mastering-panel :is(.zm-embedded-stage, .zm-oz-slider-row, .zm-oz-inline-ctrl) input[type="range"]:not(.zm-tile-mix):not(.zm-fader-input):not(:disabled):is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
-  background-image: url("../assets/themes/metallic/fader-h-hot.webp") !important;
 }
 html[data-theme="matrix"] #root#root#root#root#root#root#root section.zonyx-mastering-panel :is(.zm-embedded-stage, .zm-oz-slider-row, .zm-oz-inline-ctrl) input[type="range"]:not(.zm-tile-mix):not(.zm-fader-input)::-webkit-slider-thumb {
   background-image: url("../assets/themes/matrix/fader-h-idle.webp") !important;

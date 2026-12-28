@@ -328,9 +328,6 @@ $s.Dispose()
 fn set_window_theme_icon(window: tauri::Window, theme: String) {
     let bytes: &[u8] = match theme.as_str() {
         "foundry" => include_bytes!("../icons/theme-icons/foundry.rgba"),
-        "candy" => include_bytes!("../icons/theme-icons/candy.rgba"),
-        "dream" => include_bytes!("../icons/theme-icons/dream.rgba"),
-        "metallic" => include_bytes!("../icons/theme-icons/metallic.rgba"),
         "matrix" => include_bytes!("../icons/theme-icons/matrix.rgba"),
         _ => include_bytes!("../icons/theme-icons/default.rgba"),
     };

@@ -32,10 +32,7 @@ import './scrollbars.css';
 import './components/zonyxHalo.css';
 import './components/gpuBloom.css';
 import './components/foundryTheme.css';
-import './components/candyTheme.css';
-import './components/metallicTheme.css';
 import './components/matrixTheme.css';
-import './components/dreamTheme.css';
 import './components/themesEffectsComplete.css';
 import './components/themeHalos.css';
 function BuildTitle(){const {lang}=useI18n();useEffect(()=>{document.title=APP_TITLE;document.documentElement.lang=lang;},[lang]);return null;}

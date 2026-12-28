@@ -6802,11 +6802,11 @@ html[data-theme="foundry"] #root#root#root#root#root#root#root :is(
 }
 
 /* ============================================================================
-   13S. AIDE ZONYX & A PROPOS TOUT METAL (M6/M8, SCOTCH DYMO F9 BLANC GRAS,
+   13S. AIDE ZØNYX & A PROPOS TOUT METAL (M6/M8, SCOTCH DYMO F9 BLANC GRAS,
         ZERO MARRON, ZERO LISERE ORANGE) + CONTRASTE BLANC VIF BARRE / CONTROLE
    ============================================================================ */
 
-/* --- 13S-A. Aide ZONYX (.zonyx-help-dialog, .zonyx-help-bubble, .zonyx-help-offer) --- */
+/* --- 13S-A. Aide ZØNYX (.zonyx-help-dialog, .zonyx-help-bubble, .zonyx-help-offer) --- */
 html[data-theme="foundry"] .zonyx-help-dialog.zonyx-help-dialog,
 html[data-theme="foundry"][data-gpu-bloom="on"] .zonyx-help-dialog.zonyx-help-dialog,
 html[data-theme="foundry"] #root#root#root#root#root#root#root .zonyx-help-dialog.zonyx-help-dialog {

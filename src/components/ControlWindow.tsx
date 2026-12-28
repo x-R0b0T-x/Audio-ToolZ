@@ -254,8 +254,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
           const leftPane = { x: 2, width: midX - paneGap };
           const rightPane = { x: midX + paneGap - 2, width: w - (midX + paneGap) };
 
-          const analyzerPal = getThemePalette();
-          ctx.fillStyle = analyzerPal.id === 'dream' ? '#050a14' : analyzerPal.id === 'candy' ? '#120918' : waveBg;
+          ctx.fillStyle = waveBg;
           ctx.fillRect(0, 0, w, h);
 
           if (drawExtraAnalyzer(ctx,w,h,visualMode,isPlaying||isRecording)) {

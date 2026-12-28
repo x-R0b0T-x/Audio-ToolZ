@@ -13,7 +13,7 @@ import './aboutFx.css';
 import './zonyxMood.css';
 
 interface InfoModalProps { open: boolean; onClose: () => void; }
-export const APP_VERSION = 'v2.0';
+export const APP_VERSION = 'v2.1';
 const DEFAULT_WIDTH = 500;
 
 export const InfoModal: React.FC<InfoModalProps> = ({ open, onClose }) => {

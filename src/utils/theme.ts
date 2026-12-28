@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-export type Theme = 'default' | 'matrix' | 'foundry' | 'candy' | 'metallic' | 'dream';
-export const THEMES: Theme[] = ['default', 'matrix', 'foundry', 'candy', 'metallic', 'dream'];
+export type Theme = 'default' | 'matrix' | 'foundry';
+export const THEMES: Theme[] = ['default', 'matrix', 'foundry'];
 
 const STORAGE_KEY = 'audiotoolz.theme';
 const listeners = new Set<() => void>();

@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## 2.1
+
+Cette mise à jour introduit le nouveau thème industriel **Foundry**, allège fortement l'exécutable portable Windows et apporte plusieurs corrections de confort et de cohérence visuelle. Les trois thèmes disponibles dans Audio ToolZ 2.1 sont **Studio Dark** (original par défaut), **Foundry** et **Matrix**. La version est alignée en `2.1.0` dans `package.json`, `src-tauri/tauri.conf.json` et `Cargo.toml`.
+
+### Nouveautés et améliorations
+- **Nouveau thème Foundry** : esthétique industrielle complète en fonte et acier noirci, plaques métalliques arrondies, vis fendues V2, plexiglas fissuré sur les écrans et la forme d'onde, boutons métalliques forgés (B5/B6/C3), potentiomètres crantés P5 avec crans incandescents orange, faders usinés, affichages digitaux orange (DSEG7/matrice de points), agencement en 3 monoblocs soudés (haut, waveform, bas) et déclinaison complète sur l'ensemble des effets, `Z-Mastering` et les illustrations ZØNYX.
+- **Optimisation poussée de l'exécutable portable** : déduplication des encodeurs WASM (MP3 et OGG chargés une seule fois au lieu d'être dupliqués en base64 dans le bundle principal et le worker d'export), conversion WebP sans perte des textures Foundry, suppression de la pochette PNG `1600x1600` embarquée dans la piste tutoriel `ZØNYX.ogg`, nettoyage des ressources inutilisées et compilation Rust `opt-level = "z"` + `lto = "fat"`.
+- **Sélection des thèmes épurée** : conservation des 3 thèmes finalisés (`Studio Dark`, `Foundry` et `Matrix`) dans les Paramètres (les autres thèmes en cours de travail sont archivés pour une prochaine version).
+
+### Corrections
+- **Boîtes de dialogue Z-Mastering en thème Foundry** : la fenêtre de confirmation de fermeture (`Fermer Z-Mastering ?`), ainsi que les fenêtres Préférences et Export de Z-Mastering, utilisent désormais le châssis fonte/acier et les vrais boutons métalliques forgés B5/B6 sans liseré orange.
+- **Potards des modules embarqués dans Z-Mastering** : suppression des cadres carrés parasites autour des potentiomètres dans tous les modules ajoutés (`Z-Chorus`, `Z-Clipper`, `Z-Compresseur`, `Z-De-Esser`, `Z-Égaliseur`, `Z-Flanger`, `Z-Limiteur`, `Z-Réverbe`, `Z-Reviver`, `Z-Transient`, `Z-Multiband Monster`).
+- **Z-Multiband Monster** : intégration complète des boutons métalliques Foundry B5/B6/C3 en mode autonome comme en mode embarqué dans Z-Mastering.
+- **Finitions visuelles Foundry** : centrage optique des affichages digitaux, uniformisation de la couleur orange des 4 lectures de `Contrôle`, vis et vitre fissurée calées au début de l'onde musicale, et uniformisation des faders usinés dans tous les effets.
+
 ## 2.0
 
 Cette version majeure regroupe l'ensemble des nouveautés, nouveaux effets, outils studio, refontes temps réel et traductions ajoutés depuis la 1.9 : studio **Z-Mastering**, processeurs **Z-Multiband Monster**, **Z-VoX**, **Z-Compressor**, **Z-Limiter**, **Z-Clipper**, **Z-Reviver**, **Z-Transient**, **Z-Deesser**, **Z-Stéréo**, **Z-Pop/Clic**, nouveaux outils **Z-Tag** (Lofty 0.26), **Z-Splitter** et **Z-Ripper**, moteur audio temps réel sans latence (`AudioWorkletNode`), accélération GPU WebGL2 et internationalisation complète en **10 langues**. La version est alignée en `2.0.0` dans `package.json`, `src-tauri/tauri.conf.json` et `Cargo.toml`.

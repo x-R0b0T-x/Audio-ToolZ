@@ -2,10 +2,10 @@
   <img src="prez/v2/zonyx-mascot.webp" alt="ZØNYX, the Audio ToolZ Studio Mascot" width="240" />
   <h1>Audio ToolZ</h1>
   <p><strong>The Free, Lightweight, Portable Windows Audio Workstation (DAW) &amp; Pro Music Editor for Editing, Sampling, Vocal Processing, Audio Restoration &amp; Mastering, in 10 Languages.</strong></p>
-  <p><em>Open-source (GPL-3.0) with 100% local offline audio processing (optional online metadata &amp; cover art lookup in Z-Tag / Z-Ripper). Zero Electron bloat. Zero installers. ~11.8 MB standalone portable Windows executable powered by Tauri v2, Rust, 14 AudioWorklet processors, Web Workers &amp; C++/WASM DSP.</em></p>
+  <p><em>Open-source (GPL-3.0) with 100% local offline audio processing (optional online metadata &amp; cover art lookup in Z-Tag / Z-Ripper). Zero Electron bloat. Zero installers. ~11.6 MB standalone portable Windows executable powered by Tauri v2, Rust, 14 AudioWorklet processors, Web Workers &amp; C++/WASM DSP.</em></p>
 
   <p>
-    <a href="https://github.com/x-R0b0T-x/Audio-ToolZ/releases/latest"><img alt="Download Portable Windows EXE" src="https://img.shields.io/badge/DOWNLOAD_v2.0-PORTABLE_WINDOWS-39FF14?style=for-the-badge&logo=windows&logoColor=0B0B0B&labelColor=0D0D14"></a>
+    <a href="https://github.com/x-R0b0T-x/Audio-ToolZ/releases/latest"><img alt="Download Portable Windows EXE" src="https://img.shields.io/badge/DOWNLOAD_v2.1-PORTABLE_WINDOWS-39FF14?style=for-the-badge&logo=windows&logoColor=0B0B0B&labelColor=0D0D14"></a>
     &nbsp;
     <a href="https://github.com/x-R0b0T-x/Audio-ToolZ/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/x-R0b0T-x/Audio-ToolZ?style=for-the-badge&logo=github&color=B34DFF&labelColor=0D0D14"></a>
     &nbsp;
@@ -16,7 +16,7 @@
 
   <p>
     <img alt="Windows 64-bit" src="https://img.shields.io/badge/Platform-Windows_64--bit-0078D4?style=flat-square&logo=windows&logoColor=white">
-    <img alt="Portable ~11.8 MB" src="https://img.shields.io/badge/Portable_EXE-~11.8_MB_(Zero_Installer)-39FF14?style=flat-square&labelColor=14101C">
+    <img alt="Portable ~11.6 MB" src="https://img.shields.io/badge/Portable_EXE-~11.6_MB_(Zero_Installer)-39FF14?style=flat-square&labelColor=14101C">
     <img alt="Zero Electron" src="https://img.shields.io/badge/Runtime-Zero_Electron-FF2A55?style=flat-square&labelColor=14101C">
     <img alt="Tauri v2" src="https://img.shields.io/badge/Built_With-Tauri_v2-FFC131?style=flat-square&logo=tauri&logoColor=white&labelColor=14101C">
     <img alt="Rust Backend" src="https://img.shields.io/badge/Core-Rust_+_Lofty_0.26-DEA584?style=flat-square&logo=rust&logoColor=white&labelColor=14101C">
@@ -24,7 +24,7 @@
     <img alt="React 19 and TypeScript" src="https://img.shields.io/badge/UI-React_19_%2B_TypeScript-61DAFB?style=flat-square&logo=react&logoColor=white&labelColor=14101C">
     <img alt="WebGL2 GPU Bloom" src="https://img.shields.io/badge/Graphics-60_FPS_%2B_WebGL2_GPU_Bloom-39FF14?style=flat-square&logo=webgl&logoColor=white&labelColor=14101C">
     <img alt="10 Languages" src="https://img.shields.io/badge/Languages-10_Languages-00C2FF?style=flat-square&labelColor=14101C">
-    <img alt="Themes" src="https://img.shields.io/badge/Themes-Studio_Dark_%7C_Matrix-00FF41?style=flat-square&labelColor=14101C">
+    <img alt="Themes" src="https://img.shields.io/badge/Themes-Studio_Dark_%7C_Foundry_%7C_Matrix-FF7B00?style=flat-square&labelColor=14101C">
     <img alt="License GPL v3" src="https://img.shields.io/badge/License-GPL--3.0-B34DFF?style=flat-square&labelColor=14101C">
     <img alt="Linux and macOS Planned" src="https://img.shields.io/badge/Roadmap-Linux_%26_macOS_Ports-FFB020?style=flat-square&labelColor=14101C">
   </p>

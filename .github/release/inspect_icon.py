@@ -2,21 +2,24 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-png = ROOT / 'src' / 'medias' / 'logo.png'
-if not png.is_file():
-    raise SystemExit('Missing ' + str(png))
-image = Image.open(png)
-print('logo.png mode:', image.mode, 'size:', image.size)
+src = ROOT / 'src' / 'medias' / 'logo.webp'
+if not src.is_file():
+    src = ROOT / 'src' / 'medias' / 'logo.png'
+if not src.is_file():
+    raise SystemExit('Missing logo asset in src/medias/')
+image = Image.open(src)
+print(src.name, 'mode:', image.mode, 'size:', image.size)
 image = image.convert('RGBA')
 width, height = image.size
 corners = [image.getpixel(p)[3] for p in ((0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1))]
-print('logo.png corner alpha:', corners)
-side = max(width, height)
-canvas = Image.new('RGBA', (side, side), (0, 0, 0, 0))
-canvas.paste(image, ((side - width) // 2, (side - height) // 2))
-target = ROOT / 'src-tauri' / 'icons'
-target.mkdir(parents=True, exist_ok=True)
-sizes = [(s, s) for s in (16, 24, 32, 48, 64, 128, 256)]
-canvas.save(target / 'icon.ico', format='ICO', sizes=sizes)
-result = Image.open(target / 'icon.ico')
-print('Executable icon built only from logo.png, sizes:', sorted(result.info.get('sizes', [])))
+print(src.name, 'corner alpha:', corners)
+ico = ROOT / 'src-tauri' / 'icons' / 'icon.ico'
+if not ico.is_file():
+    raise SystemExit('Missing ' + str(ico))
+result = Image.open(ico)
+sizes = sorted(result.info.get('sizes', []))
+b = ico.read_bytes()
+cnt = int.from_bytes(b[4:6], 'little')
+print('Executable icon verified:', ico.name, f'{len(b)/1024:.1f}K', cnt, 'frames, sizes:', sizes)
+if cnt > len(sizes):
+    raise SystemExit(f'Duplicate frames detected in icon.ico: {cnt} frames for {len(sizes)} unique sizes')
