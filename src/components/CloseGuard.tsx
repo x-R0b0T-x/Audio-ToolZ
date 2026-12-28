@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import { tx } from '../i18n/uiStrings';
 import {createPortal} from 'react-dom';
 import {useI18n} from '../i18n';
+import {useThemedZonyxSrc} from '../utils/themedZonyx';
 import helpImage from '../medias/help.webp?url';
 import './closeGuard.css';
 import './zonyxHalo.css';
@@ -13,6 +14,7 @@ const hasOpenAudio=()=>{const button=document.querySelector<HTMLButtonElement>('
 const exportOpen=()=>Boolean(document.querySelector('[aria-labelledby="export-modal-title"]'));
 export function CloseGuard(){
  const {lang}=useI18n(),en=lang==='en';
+ const themedHelp=useThemedZonyxSrc('help',helpImage);
  const [open,setOpen]=useState(false),panel=useRef<HTMLElement>(null),pending=useRef(false),seen=useRef(false);
  useEffect(()=>{
   const api=tauri();if(!api)return;
@@ -49,5 +51,5 @@ export function CloseGuard(){
   if(event.shiftKey&&(document.activeElement===first||document.activeElement===panel.current)){event.preventDefault();end.focus();}
   else if(!event.shiftKey&&document.activeElement===end){event.preventDefault();first.focus();}
  };
- return createPortal(<div className="zonyx-close-guard" onKeyDown={keys}><section ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="zonyx-close-guard-title" aria-describedby="zonyx-close-guard-text" className="zonyx-close-guard-panel"><h2 id="zonyx-close-guard-title">{tx("Vous me quittez déjà ?", "Leaving so soon?", lang)}</h2><div className="zonyx-close-guard-art"><span className="zonyx-close-guard-wave" aria-hidden="true"><svg viewBox="0 0 800 100" preserveAspectRatio="none" focusable="false"><path d={WAVE_PATH} vectorEffect="non-scaling-stroke"/></svg></span><img src={helpImage} alt="" draggable={false}/></div><p id="zonyx-close-guard-text">{tx("Un fichier audio est encore ouvert. Si vous quittez sans sauvegarder, vos modifications seront perdues.", "An audio file is still open. If you quit without saving, your changes will be lost.", lang)}</p><div className="zonyx-close-guard-actions"><button type="button" className="zonyx-close-btn" onClick={quit}>{tx("Quitter sans sauvegarder", "Quit without saving", lang)}</button><button type="button" className="zonyx-close-btn" onClick={saveAndClose}>{tx("Sauvegarder et fermer", "Save and close", lang)}</button><button type="button" className="zonyx-close-btn" onClick={()=>setOpen(false)}>{tx("Annuler", "Cancel", lang)}</button></div></section></div>,document.body);
+ return createPortal(<div className="zonyx-close-guard" onKeyDown={keys}><section ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="zonyx-close-guard-title" aria-describedby="zonyx-close-guard-text" className="zonyx-close-guard-panel"><h2 id="zonyx-close-guard-title">{tx("Vous me quittez déjà ?", "Leaving so soon?", lang)}</h2><div className="zonyx-close-guard-art"><span className="zonyx-close-guard-wave" aria-hidden="true"><svg viewBox="0 0 800 100" preserveAspectRatio="none" focusable="false"><path d={WAVE_PATH} vectorEffect="non-scaling-stroke"/></svg></span><img src={themedHelp} alt="" draggable={false}/></div><p id="zonyx-close-guard-text">{tx("Un fichier audio est encore ouvert. Si vous quittez sans sauvegarder, vos modifications seront perdues.", "An audio file is still open. If you quit without saving, your changes will be lost.", lang)}</p><div className="zonyx-close-guard-actions"><button type="button" className="zonyx-close-btn" onClick={quit}>{tx("Quitter sans sauvegarder", "Quit without saving", lang)}</button><button type="button" className="zonyx-close-btn" onClick={saveAndClose}>{tx("Sauvegarder et fermer", "Save and close", lang)}</button><button type="button" className="zonyx-close-btn" onClick={()=>setOpen(false)}>{tx("Annuler", "Cancel", lang)}</button></div></section></div>,document.body);
 }

@@ -10,6 +10,7 @@ import { BloomSceneRenderer, cssColorToRgb01 } from '../utils/webglBloom';
 import { isWebGL2Available, useGpuMode } from '../utils/gpuMode';
 import { createVisualLoop, readVisualQualityMode, resolveVisualQualityBudget } from '../utils/visualQuality';
 import { useI18n } from '../i18n';
+import { getThemePalette } from '../utils/themePalette';
 export interface DynamicsLiveMeterRefs {
   inVal: HTMLElement | null;
   inBar: HTMLDivElement | null;
@@ -103,7 +104,8 @@ export function DynamicsPeakGraph(props:Props){
     const rows=history.read(span),seconds=rows.reduce((sum,row)=>sum+row.seconds,0),recent=rows[rows.length-1];
     const isMatrix=document.documentElement.getAttribute('data-theme')==='matrix';
     const isFr=langRef.current==='fr';
-    const outHex=isMatrix?'#00ff41':'#c985ff',outFillHex=isMatrix?'#00ff4128':'#b566ff28',redHex=isMatrix?'#7dffa0':'#85eaff',gainHex=isMatrix?'#b8ff57':'#ffb45e',ceilHex=isMatrix?'#00ff41':'#39ff14',threshHex=isMatrix?'#00d68f':'#66aaff';
+    const pal=getThemePalette();
+    const outHex=pal.primary,outFillHex=`rgba(${pal.primaryRgb},0.16)`,redHex=pal.tertiary,gainHex=pal.secondary,ceilHex=pal.primary,threshHex=pal.secondary;
     const cOut=isMatrix?CM_OUT:C_OUT,cHot=isMatrix?CM_OUT_HOT:C_OUT_HOT,cRed=isMatrix?CM_RED:C_RED,cGain=isMatrix?CM_GAIN:C_GAIN,cCeil=isMatrix?CM_CEIL:C_CEIL,cThresh=isMatrix?CM_THRESH:C_THRESH;
     ctx.save();ctx.beginPath();ctx.rect(left,top,width,height);ctx.clip();
     const curve=(key:'input'|'output'|'reduction',color:string,fill=false)=>{

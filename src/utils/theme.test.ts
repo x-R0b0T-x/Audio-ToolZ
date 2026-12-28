@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES, isValidTheme, getTheme, setTheme, initTheme } from './theme';
 
-test('theme registry includes default, matrix, foundry, candy, and metallic', () => {
-  assert.deepEqual(THEMES, ['default', 'matrix', 'foundry', 'candy', 'metallic']);
+test('theme registry includes default, matrix, foundry, candy, metallic, and dream', () => {
+  assert.deepEqual(THEMES, ['default', 'matrix', 'foundry', 'candy', 'metallic', 'dream']);
   assert.equal(isValidTheme('default'), true);
   assert.equal(isValidTheme('matrix'), true);
   assert.equal(isValidTheme('foundry'), true);
   assert.equal(isValidTheme('candy'), true);
   assert.equal(isValidTheme('metallic'), true);
+  assert.equal(isValidTheme('dream'), true);
   assert.equal(isValidTheme('unknown'), false);
   assert.equal(isValidTheme(null), false);
 });
@@ -38,6 +39,11 @@ test('setTheme updates data-theme and localStorage safely', () => {
 
   try {
     initTheme();
+    setTheme('dream');
+    assert.equal(getTheme(), 'dream');
+    assert.equal(attrs.get('data-theme'), 'dream');
+    assert.equal(store.get('audiotoolz.theme'), 'dream');
+
     setTheme('metallic');
     assert.equal(getTheme(), 'metallic');
     assert.equal(attrs.get('data-theme'), 'metallic');

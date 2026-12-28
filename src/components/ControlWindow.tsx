@@ -1,4 +1,5 @@
 import {AnalyzerSelect,drawExtraAnalyzer} from './AnalyzerVisuals';
+import {getThemePalette} from '../utils/themePalette';
 import { tx } from '../i18n/uiStrings';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -253,7 +254,8 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
           const leftPane = { x: 2, width: midX - paneGap };
           const rightPane = { x: midX + paneGap - 2, width: w - (midX + paneGap) };
 
-          ctx.fillStyle = waveBg;
+          const analyzerPal = getThemePalette();
+          ctx.fillStyle = analyzerPal.id === 'dream' ? '#050a14' : analyzerPal.id === 'candy' ? '#120918' : waveBg;
           ctx.fillRect(0, 0, w, h);
 
           if (drawExtraAnalyzer(ctx,w,h,visualMode,isPlaying||isRecording)) {
@@ -400,8 +402,9 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
             volGrad.addColorStop(0.96, '#ff1448');
             volGrad.addColorStop(1.0, '#e00052');
 
-            // Axe central vert discret
-            ctx.strokeStyle = 'rgba(57, 255, 20, 0.25)';
+            // Axe central discret aligne au theme
+            const axisPal = getThemePalette();
+            ctx.strokeStyle = axisPal.id === 'default' ? 'rgba(57, 255, 20, 0.25)' : `rgba(${axisPal.primaryRgb}, 0.35)`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(leftPane.x, midY + 0.5);
@@ -613,10 +616,10 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
               aria-live="polite"
               className="pointer-events-none absolute left-0 top-[calc(100%+6px)] z-50 px-3 py-1.5 rounded-xl text-[11.5px] font-bold whitespace-nowrap shadow-xl"
               style={{
-                backgroundColor: '#000000',
-                border: '1.5px solid #39ff14',
-                color: '#ffffff',
-                boxShadow: '0 8px 20px rgba(0, 0, 0, 0.8), 0 0 10px rgba(57, 255, 20, 0.28)',
+                backgroundColor: getThemePalette().tooltipBg,
+                border: `1.5px solid ${getThemePalette().tooltipBorder}`,
+                color: getThemePalette().tooltipText,
+                boxShadow: `0 8px 20px rgba(0, 0, 0, 0.35), 0 0 10px ${getThemePalette().tooltipGlow}`,
               }}
             >
               {logoGagMsg}
@@ -658,6 +661,8 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
             <button
               type="button"
               data-transport="play"
+              aria-pressed={Boolean(isPlaying && playMode === 'play')}
+              data-active={isPlaying && playMode === 'play' ? 'true' : undefined}
               title={tx("Lecture", "Play", lang)}
               disabled={!hasDocument || isRecording}
               onClick={onPlay}
@@ -667,6 +672,9 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
             </button>
             <button
               type="button"
+              data-transport="loop"
+              aria-pressed={Boolean(isPlaying && isLooping)}
+              data-active={isPlaying && isLooping ? 'true' : undefined}
               title={tx("Boucle", "Loop", lang)}
               disabled={!hasDocument || isRecording}
               onClick={onPlayLoop}
@@ -676,6 +684,9 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
             </button>
             <button
               type="button"
+              data-transport="pause"
+              aria-pressed={Boolean(isPaused)}
+              data-active={isPaused ? 'true' : undefined}
               title="Pause"
               disabled={!isPlaying}
               onClick={onPause}
@@ -685,6 +696,7 @@ export const ControlWindow: React.FC<ControlWindowProps> = ({
             </button>
             <button
               type="button"
+              data-transport="stop"
               title="Stop"
               disabled={!isPlaying && !isPaused && !isRecording}
               onClick={onStop}
@@ -878,6 +890,8 @@ function TransportButton({
     <button
       type="button"
       data-transport={transportRole}
+      aria-pressed={Boolean(active)}
+      data-active={active ? 'true' : undefined}
       title={label}
       disabled={disabled}
       onClick={onClick}

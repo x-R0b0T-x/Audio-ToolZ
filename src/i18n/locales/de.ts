@@ -73,6 +73,7 @@ export const coreDe: Record<string, string> = {
   "theme.foundry": "Foundry (Schmiede)",
   "theme.candy": "Candy (Blasen)",
   "theme.metallic": "Metallisch (Hi-Fi)",
+  "theme.dream": "Dream (Wolken)",
   "settings.inputTitle": "Audioeingang / Mikrofon",
   "settings.detect": "Soundkarten erkennen",
   "settings.refreshAria": "Geräteliste aktualisieren",

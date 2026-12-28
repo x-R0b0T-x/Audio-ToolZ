@@ -8,6 +8,7 @@ import { EffectParameter } from './EffectParameter';
 import { BloomSceneRenderer, cssColorToRgb01 } from '../utils/webglBloom';
 import { isWebGL2Available, useGpuMode } from '../utils/gpuMode';
 import { useTheme } from '../utils/theme';
+import { getThemePalette } from '../utils/themePalette';
 import { useI18n } from '../i18n';
 import { createTx } from '../i18n/uiStrings';
 import './denoiser.css';
@@ -130,9 +131,15 @@ export function DenoiserModal(p: Props) {
             const gw = Math.max(1, Math.round(rect.width * dpr)), gh = Math.max(1, Math.round(rect.height * dpr));
             if (glNode.width !== gw || glNode.height !== gh) { glNode.width = gw; glNode.height = gh; }
             const sx = gw / SW, sy = gh / SH;
+            const pal = getThemePalette();
+            const isFoundry = pal.id === 'foundry';
+            const isDefault = pal.id === 'default';
+            const isMatrix = pal.id === 'matrix';
+            const origCol = isDefault ? COL_ORIG : isMatrix ? COL_ORIG_MATRIX : isFoundry ? cssColorToRgb01('#c8b69e') : cssColorToRgb01(pal.secondary);
+            const cleanCol = isDefault || isMatrix ? COL_CLEAN : isFoundry ? cssColorToRgb01('#ff8c24') : cssColorToRgb01(pal.primary);
             glr.beginFrame(gw, gh);
-            if (origPts.length >= 2) glr.addPolyline(origPts.map(pt => ({ x: pt.x * sx, y: pt.y * sy })), 2.1 * sx, document.documentElement.getAttribute('data-theme') === 'matrix' ? COL_ORIG_MATRIX : COL_ORIG, 0.72);
-            if (outPts.length >= 2) glr.addPolyline(outPts.map(pt => ({ x: pt.x * sx, y: pt.y * sy })), 2.8 * sx, COL_CLEAN, 0.95);
+            if (origPts.length >= 2) glr.addPolyline(origPts.map(pt => ({ x: pt.x * sx, y: pt.y * sy })), 2.1 * sx, origCol, 0.72);
+            if (outPts.length >= 2) glr.addPolyline(outPts.map(pt => ({ x: pt.x * sx, y: pt.y * sy })), 2.8 * sx, cleanCol, 0.95);
             glr.endFrame(1.75, 2);
           }
         }
@@ -170,11 +177,22 @@ export function DenoiserModal(p: Props) {
     <main><fieldset className="zonyx-effect-body" disabled={applying}><div className="zonyx-dn">
       <div className="zonyx-dn-scope-wrap">
         <svg className="zonyx-dn-scope" viewBox={`0 0 ${SW} ${SH}`} role="img" aria-label={T('Forme d’onde du son en lecture', 'Waveform of the playing sound')}>
-          <rect x={SL} y={ST} width={SPW} height={SPH} fill="var(--wave-bg)" stroke={isMatrix ? '#00a82d' : '#bd93f9'} />
-          <path d={grid} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1" />
-          <path ref={origRef} fill="none" stroke={isMatrix ? '#00c83a' : '#bd93f9'} strokeOpacity=".75" strokeWidth="1.4" strokeLinejoin="round" />
-          <path ref={outRef} fill="none" stroke="#39ff14" strokeWidth="2" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 0 3px #39ff14)' }} />
-          <text ref={hintRef} x={SL + SPW / 2} y={ST + SPH / 2 + 4} fill="#fff" fillOpacity=".7" fontSize="13" textAnchor="middle">{T('Lancez la lecture pour voir l’onde', 'Start playback to see the waveform')}</text>
+          {(() => {
+            const dnPal = getThemePalette();
+            const isFd = dnPal.id === 'foundry';
+            const rectStroke = isFd ? '#525a69' : dnPal.secondary;
+            const origStroke = isFd ? '#c8b69e' : dnPal.secondary;
+            const cleanStroke = isFd ? '#ff8c24' : dnPal.primary;
+            return (
+              <>
+                <rect x={SL} y={ST} width={SPW} height={SPH} fill="var(--wave-bg)" stroke={rectStroke} />
+                <path d={grid} fill="none" stroke={dnPal.gridMajor} strokeWidth="1" />
+                <path ref={origRef} fill="none" stroke={origStroke} strokeOpacity=".75" strokeWidth="1.4" strokeLinejoin="round" />
+                <path ref={outRef} fill="none" stroke={cleanStroke} strokeWidth="2" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 3px ${cleanStroke})` }} />
+                <text ref={hintRef} x={SL + SPW / 2} y={ST + SPH / 2 + 4} fill={dnPal.axisText} fillOpacity=".85" fontSize="13" textAnchor="middle">{T('Lancez la lecture pour voir l’onde', 'Start playback to see the waveform')}</text>
+              </>
+            );
+          })()}
         </svg>
         {gpuActive && <canvas ref={bloomCanvas} className="zonyx-scope-bloom" aria-hidden="true" />}
       </div>

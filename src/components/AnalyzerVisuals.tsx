@@ -3,12 +3,15 @@ import { tx } from '../i18n/uiStrings';
 import type {VisualAnalyzerMode} from '../audio/types';
 import {audioEngine} from '../audio/engine';
 import {useI18n,getLang} from '../i18n';
+import {getThemePalette} from '../utils/themePalette';
 import './analyzerVisuals.css';
 export const analyzerModes:ReadonlyArray<readonly [VisualAnalyzerMode,string]>=[['colored-waveform','Waveforme colorée'],['oscilloscope','Oscilloscope'],['spectrum','Spectre'],['vectorscope','Vectorscope stéréo'],['spectrogram','Spectrogramme'],['vu-meter','Vumètre à aiguille']];
 export const analyzerModesEn:ReadonlyArray<readonly [VisualAnalyzerMode,string]>=[['colored-waveform','Colored waveform'],['oscilloscope','Oscilloscope'],['spectrum','Spectrum'],['vectorscope','Stereo vectorscope'],['spectrogram','Spectrogram'],['vu-meter','Analog VU meter']];
 export function AnalyzerSelect({mode,onChange}:{mode:VisualAnalyzerMode;onChange:(mode:VisualAnalyzerMode)=>void}){
   const {lang}=useI18n(),modes=analyzerModes.map(([id,fr],i)=>[id,tx(fr,analyzerModesEn[i][1],lang)] as const);
-  return <select data-zonyx-control="visual-mode" aria-label={tx("Visualisation audio", "Audio visualization", lang)} className="zonyx-analyzer-select" value={mode} onDoubleClick={()=>onChange('colored-waveform')} onChange={event=>{const selected=analyzerModes.find(([id])=>id===event.target.value);if(selected)onChange(selected[0]);}}>{modes.map(([id,label],index)=><option key={id} value={id}>{index+1}. {label}</option>)}</select>;
+  const activeIndex=Math.max(0,modes.findIndex(([id])=>id===mode));
+  const activeLabel=modes[activeIndex]?.[1]??modes[0][1];
+  return <div className="zonyx-analyzer-select-wrap"><select data-zonyx-control="visual-mode" aria-label={tx("Visualisation audio", "Audio visualization", lang)} className="zonyx-analyzer-select" value={mode} onDoubleClick={()=>onChange('colored-waveform')} onChange={event=>{const selected=analyzerModes.find(([id])=>id===event.target.value);if(selected)onChange(selected[0]);}}>{modes.map(([id,label],index)=><option key={id} value={id}>{index+1}. {label}</option>)}</select><span className="zonyx-analyzer-select-label" aria-hidden="true">{activeIndex+1}. {activeLabel}</span><span className="zonyx-analyzer-select-arrow" aria-hidden="true">▾</span></div>;
 }
 export function rmsDb(samples:Float32Array):number{
   if(!samples.length)return -60;
@@ -69,7 +72,8 @@ export function drawExtraAnalyzer(ctx:CanvasRenderingContext2D,w:number,h:number
     ctx.drawImage(panes[0],0,0,paneW,h);ctx.drawImage(panes[1],paneW+gap,0,paneW,h);
     ctx.fillStyle='#fff';ctx.fillText(tx('Gauche · Fréquences ↑','Left · Frequency ↑',lang),6,12);ctx.fillText(tx('Droite · Fréquences ↑','Right · Frequency ↑',lang),paneW+gap+6,12);
   }else{
-    const channels=[stereo.left,stereo.right],colors=['#b34dff','#39ff14'];
+    const pal=getThemePalette();
+    const channels=[stereo.left,stereo.right],colors=pal.id==='default'?['#b34dff','#39ff14']:[pal.secondary,pal.primary];
     for(let side=0;side<2;side++){
       const pane=w/2,cx=pane*(side+.5),cy=h-9,r=Math.max(1,Math.min(pane*.42,h*.78));
       const target=running?Math.max(0,(rmsDb(channels[side])+48)/48):0;
@@ -78,8 +82,10 @@ export function drawExtraAnalyzer(ctx:CanvasRenderingContext2D,w:number,h:number
       // Filled pie-slice triangle from needle pivot (cx, cy) to -12 dB (-60 deg) and 0 dB (-30 deg): violet on Left, green on Right
       {const a0=-60*Math.PI/180,a1=-30*Math.PI/180;
       const rg=ctx.createRadialGradient(cx,cy,2,cx,cy,r);
-      rg.addColorStop(0,side===0?'rgba(179,77,255,0.18)':'rgba(57,255,20,0.16)');
-      rg.addColorStop(1,side===0?'rgba(179,77,255,0.68)':'rgba(57,255,20,0.62)');
+      const isDef=pal.id==='default';
+      const cA=isDef?'179,77,255':pal.secondaryRgb,cB=isDef?'57,255,20':pal.primaryRgb;
+      rg.addColorStop(0,side===0?`rgba(${cA},0.20)`:`rgba(${cB},0.18)`);
+      rg.addColorStop(1,side===0?`rgba(${cA},0.72)`:`rgba(${cB},0.66)`);
       ctx.save();ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a0,a1);ctx.closePath();ctx.fillStyle=rg;ctx.fill();ctx.restore();}
       for(let tick=0;tick<=4;tick++){
         const angle=(-150+30*tick)*Math.PI/180;

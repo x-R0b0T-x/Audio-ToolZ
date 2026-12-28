@@ -35,15 +35,35 @@ function resolveFader(target: EventTarget | null): HTMLInputElement | null {
   return input && isSupportedFader(input) ? input : null;
 }
 
+function syncFaderPct(input: HTMLInputElement): void {
+  if (input.type !== 'range') return;
+  const min = Number(input.min || 0);
+  const max = Number(input.max || 100);
+  const val = Number(input.value);
+  const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+  const css = `${pct.toFixed(2)}%`;
+  input.style.setProperty('--fader-pct', css);
+  const host = input.closest<HTMLElement>('.zonyx-rv-fader-track, .zonyx-fader-track, .zm-metal-fader');
+  if (host) {
+    host.style.setProperty('--fader-pct', css);
+  }
+}
+
+function syncAllFaders(): void {
+  document.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach(syncFaderPct);
+}
+
 function setHovered(next: HTMLInputElement | null): void {
   if (next === hovered) return;
   hovered?.removeAttribute(HOVER);
   next?.setAttribute(HOVER, 'true');
+  if (next) syncFaderPct(next);
   hovered = next;
 }
 
 function pulseActive(input: HTMLInputElement): void {
   if (input.disabled) return;
+  syncFaderPct(input);
   input.setAttribute(ACTIVE, 'true');
   const prev = activeTimers.get(input);
   if (prev) window.clearTimeout(prev);
@@ -81,6 +101,7 @@ if (typeof document !== 'undefined') {
 
   const onPointerMove = (e: PointerEvent) => {
     const t = resolveFader(e.target);
+    if (t) syncFaderPct(t);
     const next = t && !t.disabled && (onThumb(t, e) || grabbed === t) ? t : null;
     setHovered(next);
     if (grabbed && !grabbed.disabled) {
@@ -91,6 +112,7 @@ if (typeof document !== 'undefined') {
   const onPointerDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const t = resolveFader(e.target);
+    if (t) syncFaderPct(t);
     if (t && !t.disabled && (e.target === t || getComputedStyle(t).pointerEvents === 'none')) {
       grabbed = t;
       grabbed.setAttribute(GRAB, 'true');
@@ -99,7 +121,9 @@ if (typeof document !== 'undefined') {
   };
 
   const pulseFromEvent = (e: Event) => {
-    const t = resolveFader(e.target);
+    const raw = e.target;
+    if (raw instanceof HTMLInputElement && raw.type === 'range') syncFaderPct(raw);
+    const t = resolveFader(raw);
     if (t) pulseActive(t);
   };
 
@@ -114,6 +138,7 @@ if (typeof document !== 'undefined') {
     grabbed?.removeAttribute(GRAB);
     grabbed = null;
     if (prev) {
+      syncFaderPct(prev);
       const t = resolveFader(e.target);
       setHovered(t && !t.disabled && onThumb(t, e) ? t : null);
     }
@@ -129,9 +154,21 @@ if (typeof document !== 'undefined') {
     if (!grabbed) setHovered(null);
   };
 
+  syncAllFaders();
+  let rafSync = 0;
+  const observer = new MutationObserver(() => {
+    if (rafSync) return;
+    rafSync = window.requestAnimationFrame(() => {
+      rafSync = 0;
+      syncAllFaders();
+    });
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
   document.addEventListener('pointermove', onPointerMove, true);
   document.addEventListener('pointerdown', onPointerDown, true);
   document.addEventListener('input', pulseFromEvent, true);
+  document.addEventListener('change', pulseFromEvent, true);
   document.addEventListener('wheel', onWheel, { capture: true, passive: true });
   document.addEventListener('keydown', pulseFromEvent, true);
   document.addEventListener('pointerup', onPointerUp, true);
@@ -141,9 +178,12 @@ if (typeof document !== 'undefined') {
 
   win.__zonyxFaderHoverCleanup = () => {
     clearAll();
+    observer.disconnect();
+    if (rafSync) window.cancelAnimationFrame(rafSync);
     document.removeEventListener('pointermove', onPointerMove, true);
     document.removeEventListener('pointerdown', onPointerDown, true);
     document.removeEventListener('input', pulseFromEvent, true);
+    document.removeEventListener('change', pulseFromEvent, true);
     document.removeEventListener('wheel', onWheel, true);
     document.removeEventListener('keydown', pulseFromEvent, true);
     document.removeEventListener('pointerup', onPointerUp, true);

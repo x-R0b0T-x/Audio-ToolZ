@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
 import { tu } from '../i18n/uiStrings';
+import { useThemePalette } from '../utils/themePalette';
 import {
   FolderOpen,
   FileAudio,
@@ -100,6 +101,11 @@ function makeDraftFromRecord(rec: ZTagFileRecord): ZTagDraftItem {
 
 export const ZTagModal: React.FC<ZTagModalProps> = ({ open, onClose, initialFilePath }) => {
     const { lang } = useI18n();
+  const pal = useThemePalette();
+  const accentCss = pal.id === 'default' ? '#39ff14' : pal.isLight ? pal.primary : pal.scopePrimary;
+  const accent2Css = pal.id === 'default' ? '#c276ff' : pal.isLight ? pal.secondary : pal.scopeTertiary;
+  const cardBgCss = pal.id === 'default' ? 'rgba(14, 10, 24, 0.8)' : 'var(--t-card, rgba(14, 10, 24, 0.8))';
+  const cardBorderCss = pal.id === 'default' ? '1px solid rgba(179, 77, 255, 0.25)' : '1px solid var(--t-border)';
 const desktopAvailable = isZTagDesktopAvailable();
   const [records, setRecords] = useState<ZTagFileRecord[]>([]);
   const [drafts, setDrafts] = useState<Record<string, ZTagDraftItem>>({});
@@ -982,7 +988,7 @@ const desktopAvailable = isZTagDesktopAvailable();
           {/* Colonne gauche : liste multi-sélection */}
           <aside className="ztag-left">
             <div className="ztag-list-head">
-              <span style={{ fontWeight: 700, color: '#c276ff' }}>
+              <span style={{ fontWeight: 700, color: accent2Css }}>
                 Sélection : {selectedPaths.length}/{records.length}
               </span>
               <div style={{ display: 'flex', gap: 4 }}>
@@ -1007,7 +1013,7 @@ const desktopAvailable = isZTagDesktopAvailable();
 
             {records.length === 0 ? (
               <div className="ztag-empty">
-                <FileAudio size={34} color="#b34dff" />
+                <FileAudio size={34} color={accent2Css} />
                 <div>{tu("Ouvrez un fichier audio ou un dossier pour éditer ses métadonnées.", lang)}</div>
                 <div style={{ fontSize: 10.5, opacity: 0.72 }}>
                   {tu("Formats supportés en écriture : MP3, FLAC, WAV, AIFF, M4A, OGG, OPUS, APE. WMA en lecture seule.", lang)}
@@ -1055,7 +1061,7 @@ const desktopAvailable = isZTagDesktopAvailable();
                       />
                       <div style={{ minWidth: 0 }}>
                         <div className="ztag-file-name">
-                          <span style={{ color: '#c276ff', fontWeight: 700, marginRight: 6 }}>{trackLabel}</span>
+                          <span style={{ color: accent2Css, fontWeight: 700, marginRight: 6 }}>{trackLabel}</span>
                           {displayTitle}
                         </div>
                         <div className="ztag-file-meta">
@@ -1072,7 +1078,7 @@ const desktopAvailable = isZTagDesktopAvailable();
                           </span>
                         )}
                         {coverState === 'pending-set' && (
-                          <span title={tu("Nouvelle pochette en attente d’écriture (non encore sur disque)", lang)} style={{ color: '#c276ff', display: 'inline-flex' }}>
+                          <span title={tu("Nouvelle pochette en attente d’écriture (non encore sur disque)", lang)} style={{ color: accent2Css, display: 'inline-flex' }}>
                             <ImageIcon size={12} />
                           </span>
                         )}
@@ -1082,7 +1088,7 @@ const desktopAvailable = isZTagDesktopAvailable();
                           </span>
                         )}
                         {coverState === 'embedded' && (
-                          <span title={tu("Pochette embarquée dans le fichier sur disque", lang)} style={{ color: '#39ff14', display: 'inline-flex' }}>
+                          <span title={tu("Pochette embarquée dans le fichier sur disque", lang)} style={{ color: accentCss, display: 'inline-flex' }}>
                             <ImageIcon size={12} />
                           </span>
                         )}
@@ -1458,7 +1464,7 @@ const desktopAvailable = isZTagDesktopAvailable();
                               title={`Appliquer ${cand.artist} - ${cand.title}`}
                             >
                               <img src={cand.thumbUrl} alt={`${cand.artist} - ${cand.title}`} loading="lazy" />
-                              <span style={{ fontSize: 10, fontWeight: 700, color: '#39ff14', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              <span style={{ fontSize: 10, fontWeight: 700, color: accentCss, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {cand.title}
                               </span>
                               <span style={{ fontSize: 9.5, opacity: 0.78, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -1533,9 +1539,9 @@ const desktopAvailable = isZTagDesktopAvailable();
                                 borderRadius: 8,
                                 border:
                                   onlineSelectedRelease?.id === rel.id
-                                    ? '1px solid #39ff14'
-                                    : '1px solid rgba(179, 77, 255, 0.25)',
-                                background: 'rgba(14, 10, 24, 0.8)',
+                                    ? `1px solid ${accentCss}`
+                                    : cardBorderCss,
+                                background: cardBgCss,
                               }}
                             >
                               <div
@@ -2073,7 +2079,7 @@ const desktopAvailable = isZTagDesktopAvailable();
                         {lastBatchResult.results.map((r) => (
                           <div key={r.path} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
                             {r.ok ? (
-                              <CheckCircle2 size={13} color="#39ff14" />
+                              <CheckCircle2 size={13} color={accentCss} />
                             ) : (
                               <AlertTriangle size={13} color="#f87171" />
                             )}
@@ -2103,7 +2109,7 @@ const desktopAvailable = isZTagDesktopAvailable();
               {tu("Créer une sauvegarde avant écriture", lang)}
             </label>
             {statusMessage && (
-              <span style={{ fontSize: 11, color: '#39ff14', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 11, color: accentCss, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {statusMessage}
               </span>
             )}

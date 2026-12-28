@@ -16,7 +16,7 @@ const CSS_STUDIO_CLASS_RE = new RegExp(
 );
 
 const CAMEL_MASCOT_ID_RE = new RegExp(
-  `\\b(?:[a-z][A-Za-z0-9]*${MASCOT_T}[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+${MASCOT_T}[A-Z][A-Za-z0-9]*|${MASCOT_T}(?:[A-Z][a-z0-9]+)+)\\b`,
+  `\\b(?:themed${MASCOT_T}|[a-z][A-Za-z0-9]*${MASCOT_T}[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+${MASCOT_T}[A-Z][A-Za-z0-9]*|${MASCOT_T}(?:[A-Z][a-z0-9]+)+)\\b`,
   'gu'
 );
 

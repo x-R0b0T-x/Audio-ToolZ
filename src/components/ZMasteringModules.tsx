@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getThemePalette } from '../utils/themePalette';
 import {
   DEFAULT_BASS_CONTROL_PARAMS,
   DEFAULT_MAXIMIZER_PARAMS,
@@ -163,14 +164,14 @@ function OzoneRingDial({
         >
           <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
             <KnobTicks fraction={frac} count={ticks} center={32} inner={25} outer={30} />
-            <circle cx="32" cy="32" r="20" fill="#3d2466" stroke="#bd93f9" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="16.5" fill="#533271" stroke="#922bec" strokeWidth="1" />
+            <circle cx="32" cy="32" r="20" fill={getThemePalette().knobRim} stroke={getThemePalette().knobStroke} strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="16.5" fill={getThemePalette().knobBody} stroke={getThemePalette().knobStroke} strokeWidth="1" />
             <line
               x1="32"
               y1="20"
               x2="32"
               y2="12.5"
-              stroke="#ffffff"
+              stroke={getThemePalette().isLight ? getThemePalette().primary : '#ffffff'}
               strokeWidth="3"
               strokeLinecap="round"
               transform={`rotate(${angle} 32 32)`}
@@ -281,10 +282,11 @@ function MaximizerModuleView({
         liveFilled = true;
       }
 
-      ctx.fillStyle = '#080513';
+      const maxPal = getThemePalette();
+      ctx.fillStyle = maxPal.id === 'default' ? '#080513' : maxPal.scopeBgDark;
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(179, 77, 255, 0.14)';
+      ctx.strokeStyle = maxPal.id === 'default' ? 'rgba(179, 77, 255, 0.14)' : maxPal.scopeGridMinor;
       ctx.lineWidth = 1;
       for (let i = 1; i < 6; i++) {
         const y = (h * i) / 6;
@@ -302,8 +304,8 @@ function MaximizerModuleView({
         const getGr = (i: number) => (useLive ? grHist[(head + i) % HIST] : res.grTrace[i]);
 
         const gradW = ctx.createLinearGradient(0, h, 0, 0);
-        gradW.addColorStop(0, 'rgba(179, 77, 255, 0.08)');
-        gradW.addColorStop(1, 'rgba(179, 77, 255, 0.42)');
+        gradW.addColorStop(0, maxPal.id === 'default' ? 'rgba(179, 77, 255, 0.08)' : `rgba(${maxPal.secondaryRgb}, 0.10)`);
+        gradW.addColorStop(1, maxPal.id === 'default' ? 'rgba(179, 77, 255, 0.42)' : `rgba(${maxPal.secondaryRgb}, 0.46)`);
         ctx.fillStyle = gradW;
         ctx.beginPath();
         ctx.moveTo(0, h);
@@ -316,7 +318,7 @@ function MaximizerModuleView({
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = 'rgba(57, 255, 20, 0.14)';
+        ctx.fillStyle = maxPal.id === 'default' ? 'rgba(57, 255, 20, 0.14)' : `rgba(${maxPal.primaryRgb}, 0.18)`;
         ctx.beginPath();
         ctx.moveTo(0, 0);
         for (let i = 0; i < n; i++) {
@@ -328,7 +330,7 @@ function MaximizerModuleView({
         ctx.closePath();
         ctx.fill();
 
-        ctx.strokeStyle = '#39ff14';
+        ctx.strokeStyle = maxPal.id === 'default' ? maxPal.primary : maxPal.scopePrimary;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         for (let i = 0; i < n; i++) {
@@ -624,13 +626,14 @@ function BassControlModuleView({
         }
       }
 
-      ctx.fillStyle = '#070412';
+      const bassPal = getThemePalette();
+      ctx.fillStyle = bassPal.id === 'default' ? '#070412' : bassPal.scopeBgDark;
       ctx.fillRect(0, 0, w, h);
 
       const midY = h * 0.5;
       const zoom = p.zoomPct / 100;
 
-      ctx.strokeStyle = 'rgba(179, 77, 255, 0.14)';
+      ctx.strokeStyle = `rgba(${bassPal.secondaryRgb}, 0.16)`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, midY);
@@ -640,7 +643,7 @@ function BassControlModuleView({
       const res = bassResultRef.current;
       const useLive = audioEngine.isPlaying || liveFilled;
       const n = useLive ? HIST : res.bassWave.length;
-      ctx.strokeStyle = '#b34dff';
+      ctx.strokeStyle = bassPal.id === 'default' ? bassPal.secondary : bassPal.scopeSecondary;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       for (let i = 0; i < n; i++) {
@@ -658,7 +661,7 @@ function BassControlModuleView({
         const dy = peakLin * (h * 0.44);
         ctx.save();
         ctx.setLineDash([5, 4]);
-        ctx.strokeStyle = 'rgba(57, 255, 20, 0.72)';
+        ctx.strokeStyle = bassPal.id === 'default' ? 'rgba(57, 255, 20, 0.72)' : bassPal.scopePrimary;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(0, midY - dy);
@@ -984,7 +987,8 @@ function UnlimiterModuleView({
         liveFilled = true;
       }
 
-      ctx.fillStyle = '#070512';
+      const unlimPal = getThemePalette();
+      ctx.fillStyle = unlimPal.id === 'default' ? '#070512' : unlimPal.scopeBgDark;
       ctx.fillRect(0, 0, w, h);
 
       const splitY = h * 0.62;
@@ -992,7 +996,7 @@ function UnlimiterModuleView({
       const useLive = audioEngine.isPlaying || liveFilled;
       const n = useLive ? HIST : res.boostTrace.length;
 
-      ctx.strokeStyle = 'rgba(179, 77, 255, 0.16)';
+      ctx.strokeStyle = `rgba(${unlimPal.secondaryRgb}, 0.16)`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, splitY);
@@ -1003,7 +1007,7 @@ function UnlimiterModuleView({
         const getBoost = (i: number) => (useLive ? boostHist[(head + i) % HIST] : res.boostTrace[i]);
         const getWave = (i: number) => (useLive ? waveHist[(head + i) % HIST] : res.waveTrace[i]);
 
-        ctx.strokeStyle = '#39ff14';
+        ctx.strokeStyle = unlimPal.id === 'default' ? unlimPal.primary : unlimPal.scopePrimary;
         ctx.lineWidth = 1.7;
         ctx.beginPath();
         for (let i = 0; i < n; i++) {
@@ -1015,7 +1019,7 @@ function UnlimiterModuleView({
         ctx.stroke();
 
         const lowH = h - splitY;
-        ctx.fillStyle = 'rgba(179, 77, 255, 0.28)';
+        ctx.fillStyle = `rgba(${unlimPal.secondaryRgb}, 0.28)`;
         ctx.beginPath();
         ctx.moveTo(0, splitY);
         for (let i = 0; i < n; i++) {

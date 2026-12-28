@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import toastyImgRaw from '../vault/q4m8x2n7?url';
+import { useThemedZonyxSrc } from '../utils/themedZonyx';
 import zonyxFallbackHeadUrl from '../medias/zonyx-head-official.webp?url';
 import { useVaultUrl } from '../utils/vault';
 import { discoverEasterEgg } from '../utils/easterEggTracker.mjs';
@@ -307,8 +308,9 @@ export const ToastyEasterEgg: React.FC<ToastyEasterEggProps> = ({ hasDocument, d
     };
   }, []);
 
+  const themedHeadFallback = useThemedZonyxSrc('zonyx-head-official', zonyxFallbackHeadUrl);
   if (disabled || phase === 'idle' || typeof document === 'undefined') return null;
-  const resolvedSrc = imgUrl || zonyxFallbackHeadUrl;
+  const resolvedSrc = themedHeadFallback === zonyxFallbackHeadUrl ? (imgUrl || zonyxFallbackHeadUrl) : themedHeadFallback;
 
   return createPortal(
     <div

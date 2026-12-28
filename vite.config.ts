@@ -36,13 +36,14 @@ export default defineConfig(({ command }) => ({
     writeBundle(options) {
       const output = options.dir ?? 'dist';
       mkdirSync(output, { recursive: true });
-      for (const icon of ['icon.ico', 'icon.png']) {
+      for (const icon of ['icon.png']) {
         copyFileSync(path.resolve(__dirname, 'public', icon), path.join(output, icon));
       }
     },
   }],
   resolve: { alias: { '@': path.resolve(__dirname, '.') } },
   build: {
+    assetsInlineLimit: 0,
     rollupOptions: {
       output: {
         assetFileNames(assetInfo) {

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getThemePalette } from '../utils/themePalette';
 import { tx } from '../i18n/uiStrings';
 import { audioEngine, type PreviewBand } from '../audio/engine';
 import { hydrateRackParams, syncRackManagedSlot, type RackManagedBinding } from '../audio/rackManagedBinding';
@@ -48,10 +49,10 @@ const BAND_BG_DEFAULT = ['#2b0a21', '#311e08', '#0e280d', '#06222e'] as const;
 const BAND_BG_MATRIX = ['#03140a', '#082410', '#0b3d17', '#10501f'] as const;
 const BAND_SIDE_FILL_DEFAULT = ['#b32169', '#b86e06', '#249f0d', '#068fad'] as const;
 const BAND_SIDE_FILL_MATRIX = ['#0f7a2a', '#4de37a', '#00a030', '#8ab83a'] as const;
-const bandColors = () => (isMatrixTheme() ? BAND_COLORS_MATRIX : BAND_COLORS_DEFAULT);
+const bandColors = () => getThemePalette().stereoBands;
 const BAND_RGBS_DEFAULT = BAND_COLORS_DEFAULT.map((c) => cssColorToRgb01(c));
 const BAND_RGBS_MATRIX = BAND_COLORS_MATRIX.map((c) => cssColorToRgb01(c));
-const bandRgbs = () => (isMatrixTheme() ? BAND_RGBS_MATRIX : BAND_RGBS_DEFAULT);
+const bandRgbs = () => getThemePalette().stereoBands.map((c) => cssColorToRgb01(c));
 const GREEN_RGB_DEFAULT = cssColorToRgb01('#39ff14');
 const GREEN_RGB_MATRIX = cssColorToRgb01('#00ff41');
 const CORAL_RGB = cssColorToRgb01('#ff4f5a');
@@ -238,7 +239,11 @@ function BandWidthFader({
             </i>
           ))}
         </div>
-        <div className="zonyx-st-fader-rail" aria-hidden="true">
+        <div
+          className="zonyx-st-fader-rail"
+          style={{ '--st-fill': `${norm * 100}%` } as React.CSSProperties}
+          aria-hidden="true"
+        >
           <div
             className="zonyx-st-fader-thumb"
             style={{ bottom: `${norm * 100}%`, background: color }}
@@ -787,15 +792,17 @@ export function StereoModal(p: Props) {
               else ctx.lineTo(px, py);
               pts.push({ x: px * dpr, y: py * dpr });
             }
-            ctx.strokeStyle = '#39ff14';
+            const pal = getThemePalette();
+            ctx.strokeStyle = pal.primary;
             ctx.lineWidth = 1.4;
             ctx.stroke();
-            if (glr && pts.length >= 2) {
-              glr.addPolyline(pts, 2.0 * dpr, (isMatrixTheme() ? GREEN_RGB_MATRIX : GREEN_RGB_DEFAULT), 0.8);
+            if (glr && pts.length >= 2 && !pal.isLight) {
+              glr.addPolyline(pts, 2.0 * dpr, cssColorToRgb01(pal.primary), 0.8);
             }
           } else {
+            const pal = getThemePalette();
             // Semi-circular Polar Vectorscope (Level or Sample)
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+            ctx.strokeStyle = pal.gridMajor;
             ctx.lineWidth = 1;
             // +45 deg (D) & -45 deg (G) diagonals
             const diag = Math.SQRT1_2 * radius;
@@ -806,8 +813,8 @@ export function StereoModal(p: Props) {
             ctx.lineTo(cx + diag, cy - diag);
             ctx.stroke();
 
-            // Outer violet semi-circle arc + baseline
-            ctx.strokeStyle = mx('#9f72ea', '#00c83a');
+            // Outer theme semi-circle arc + baseline
+            ctx.strokeStyle = pal.secondary;
             ctx.lineWidth = 1.7;
             ctx.beginPath();
             ctx.arc(cx, cy, radius, Math.PI, 0, false);
@@ -815,7 +822,7 @@ export function StereoModal(p: Props) {
             ctx.stroke();
 
             // Labels G / M / D
-            ctx.fillStyle = mx('#ddd2f2', '#b8ffc0');
+            ctx.fillStyle = pal.textPrimary;
             ctx.font = '600 11.5px system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText('M', cx, cy - radius - 7);
@@ -824,7 +831,7 @@ export function StereoModal(p: Props) {
 
             if (vMode === 'polar-level') {
               const pLen = analysis.polarBins.length;
-              // Draw green in-phase rays
+              // Draw in-phase rays
               for (let i = 0; i < pLen; i++) {
                 const amp = analysis.polarBins[i];
                 if (amp < 0.02) continue;
@@ -833,16 +840,16 @@ export function StereoModal(p: Props) {
                 const ex = cx + Math.sin(theta) * rayLen;
                 const ey = cy - Math.cos(theta) * rayLen;
                 const grad = ctx.createLinearGradient(cx, cy, ex, ey);
-                grad.addColorStop(0, '#39ff14');
-                grad.addColorStop(1, '#84ff2e');
+                grad.addColorStop(0, pal.primary);
+                grad.addColorStop(1, pal.tertiary);
                 ctx.strokeStyle = grad;
                 ctx.lineWidth = 1.9;
                 ctx.beginPath();
                 ctx.moveTo(cx, cy);
                 ctx.lineTo(ex, ey);
                 ctx.stroke();
-                if (glr && amp > 0.14) {
-                  glr.addLine(cx * dpr, cy * dpr, ex * dpr, ey * dpr, 1.8 * dpr, (isMatrixTheme() ? GREEN_RGB_MATRIX : GREEN_RGB_DEFAULT), 0.55 * amp);
+                if (glr && amp > 0.14 && !pal.isLight) {
+                  glr.addLine(cx * dpr, cy * dpr, ex * dpr, ey * dpr, 1.8 * dpr, cssColorToRgb01(pal.primary), 0.55 * amp);
                 }
               }
               // Draw coral/red out-of-phase rays on top near origin/wide angles
@@ -882,15 +889,15 @@ export function StereoModal(p: Props) {
                 const px = cx + Math.sin(angle) * rr;
                 const py = cy - Math.cos(angle) * rr;
                 const inPhase = lv * rv >= -1e-6;
-                ctx.fillStyle = inPhase ? '#39ff14cc' : '#ff5763cc';
+                ctx.fillStyle = inPhase ? `${pal.primary}cc` : '#ff5763cc';
                 ctx.fillRect(px - 1, py - 1, 2.2, 2.2);
-                if (glr && i % (step * 4) === 0) {
-                  glr.addFlare(px * dpr, py * dpr, 4.5 * dpr, inPhase ? (isMatrixTheme() ? GREEN_RGB_MATRIX : GREEN_RGB_DEFAULT) : CORAL_RGB, 0.55, 0.3, 0);
+                if (glr && i % (step * 4) === 0 && !pal.isLight) {
+                  glr.addFlare(px * dpr, py * dpr, 4.5 * dpr, inPhase ? cssColorToRgb01(pal.primary) : CORAL_RGB, 0.55, 0.3, 0);
                 }
               }
             }
-            if (glr) {
-              glr.addFlare(cx * dpr, cy * dpr, 12 * dpr, (isMatrixTheme() ? VIOLET_RGB_MATRIX : VIOLET_RGB_DEFAULT), 0.32, 0.25, isPlaying ? now * 0.001 : 0);
+            if (glr && !pal.isLight) {
+              glr.addFlare(cx * dpr, cy * dpr, 12 * dpr, cssColorToRgb01(pal.secondary), 0.32, 0.25, isPlaying ? now * 0.001 : 0);
             }
           }
 
@@ -898,24 +905,31 @@ export function StereoModal(p: Props) {
             glr.endFrame(1.45, 2);
           }
 
-          // Vertical Correlation Meter on right edge
+          // Vertical Correlation Meter on right edge (conventional green/yellow/red signal indicator)
           const meterX = w - 22;
           const mTop = 22;
           const mBot = h - 18;
           const mH = Math.max(20, mBot - mTop);
           const mBarW = 8;
 
+          const corrPal = getThemePalette();
           const corrGrad = ctx.createLinearGradient(0, mTop, 0, mBot);
-          corrGrad.addColorStop(0, '#39ff14');
-          corrGrad.addColorStop(0.35, '#9be81e');
-          corrGrad.addColorStop(0.55, '#f6c324');
-          corrGrad.addColorStop(0.8, '#ff7831');
-          corrGrad.addColorStop(1, '#ff453a');
+          if (corrPal.id === 'foundry') {
+            corrGrad.addColorStop(0, '#ffd04a');
+            corrGrad.addColorStop(0.5, '#ff9b24');
+            corrGrad.addColorStop(1, '#d9480f');
+          } else {
+            corrGrad.addColorStop(0, '#39ff14');
+            corrGrad.addColorStop(0.35, '#9be81e');
+            corrGrad.addColorStop(0.55, '#f6c324');
+            corrGrad.addColorStop(0.8, '#ff7831');
+            corrGrad.addColorStop(1, '#ff453a');
+          }
           ctx.fillStyle = corrGrad;
           ctx.fillRect(meterX, mTop, mBarW, mH);
 
           // Labels +1, 0, -1
-          ctx.fillStyle = mx('#ddd2f2', '#b8ffc0');
+          ctx.fillStyle = getThemePalette().textPrimary;
           ctx.font = '600 10.5px system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('+1', meterX + mBarW * 0.5, mTop - 6);
@@ -947,7 +961,8 @@ export function StereoModal(p: Props) {
         if (ctx) {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, w, h);
-          ctx.fillStyle = mx('#0d0815', '#000000');
+          const histPal = getThemePalette();
+          ctx.fillStyle = histPal.id === 'foundry' ? '#0a0807' : mx('#0d0815', '#000000');
           ctx.fillRect(0, 0, w, h);
 
           const padX = 8;
@@ -972,11 +987,18 @@ export function StereoModal(p: Props) {
             const bx = padX + i * barStep;
             if (val >= 0) {
               const bh = Math.max(1.5, val * reachUp);
-              ctx.fillStyle = i >= historyLen - 2 ? '#64ff3b' : '#2bc914';
+              ctx.fillStyle =
+                histPal.id === 'foundry'
+                  ? i >= historyLen - 2
+                    ? '#ffe680'
+                    : '#ffd04a'
+                  : i >= historyLen - 2
+                    ? '#64ff3b'
+                    : '#2bc914';
               ctx.fillRect(bx, midY - bh, barW, bh);
             } else {
               const bh = Math.max(1.5, Math.abs(val) * reachDown);
-              ctx.fillStyle = '#e04848';
+              ctx.fillStyle = histPal.id === 'foundry' ? '#ff6a00' : '#e04848';
               ctx.fillRect(bx, midY, barW, bh);
             }
           }

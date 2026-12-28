@@ -32,8 +32,7 @@
   "active": false,
   "targets": [],
   "icon": [
-    "icons/icon.ico",
-    "../src/medias/logo.png"
+    "icons/icon.ico"
   ]
 }
 }

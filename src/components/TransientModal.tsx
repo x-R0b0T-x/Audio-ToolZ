@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { tx } from '../i18n/uiStrings';
+import { getThemePalette } from '../utils/themePalette';
 import { audioEngine, type PreviewBand } from '../audio/engine';
 import { attachRackTelemetryListener, hydrateRackParams, syncRackManagedSlot, type RackManagedBinding } from '../audio/rackManagedBinding';
 import type { AudioDocument } from '../audio/types';
@@ -518,15 +519,15 @@ export function TransientModal(p: Props) {
                 }
                 ctx.lineJoin = 'miter';
                 ctx.miterLimit = 4;
-                if (gpuOn) {
-                  ctx.strokeStyle = 'rgba(130, 255, 95, 0.45)';
+                if (gpuOn && !getThemePalette().isLight) {
+                  ctx.strokeStyle = `rgba(${getThemePalette().primaryRgb}, 0.45)`;
                   ctx.lineWidth = 2.4;
-                  ctx.shadowColor = '#39ff14';
+                  ctx.shadowColor = getThemePalette().primary;
                   ctx.shadowBlur = 9;
                   ctx.stroke();
                   ctx.shadowBlur = 3;
                 }
-                ctx.strokeStyle = 'rgba(155, 255, 118, 0.92)';
+                ctx.strokeStyle = getThemePalette().primary;
                 ctx.lineWidth = 1.15;
                 ctx.stroke();
                 ctx.restore();
@@ -544,11 +545,12 @@ export function TransientModal(p: Props) {
                 if (i === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
               }
+              const palT = getThemePalette();
               const gainGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-              gainGrad.addColorStop(0.0, '#7dff63');
-              gainGrad.addColorStop(0.45, '#d6ffc8');
-              gainGrad.addColorStop(0.5, '#ffffff');
-              gainGrad.addColorStop(0.55, mx('#dfb0ff', '#d6ffc8'));
+              gainGrad.addColorStop(0.0, palT.primary);
+              gainGrad.addColorStop(0.45, palT.tertiary);
+              gainGrad.addColorStop(0.5, palT.textPrimary);
+              gainGrad.addColorStop(0.55, palT.secondary);
               gainGrad.addColorStop(1.0, '#ff1a2e');
               ctx.lineJoin = 'miter';
               ctx.miterLimit = 4;
@@ -598,23 +600,26 @@ export function TransientModal(p: Props) {
             }
 
             // Crisp color-coded legend top-right above plot
+            const palLg = getThemePalette();
             const isFr = latestLang.current === 'fr';
+            const outLabel = palLg.id === 'foundry' ? (isFr ? 'Orange' : 'Orange') : palLg.id === 'candy' ? (isFr ? 'Rose' : 'Pink') : palLg.id === 'dream' ? (isFr ? 'Bleu' : 'Blue') : palLg.id === 'metallic' ? 'Cyan' : (isFr ? 'Vert' : 'Green');
+            const cutLabel = palLg.id === 'foundry' ? (isFr ? 'Ambre' : 'Amber') : palLg.id === 'candy' ? (isFr ? 'Ciel' : 'Sky') : palLg.id === 'dream' ? (isFr ? 'Glacier' : 'Glacier') : palLg.id === 'metallic' ? (isFr ? 'Ambre' : 'Amber') : palLg.id === 'matrix' ? (isFr ? 'Citron' : 'Lime') : (isFr ? 'Violet' : 'Violet');
             const legendParts: Array<{ text: string; color: string; bold?: boolean }> = isFr
               ? [
-                  { text: 'Vert', color: mx('#39ff14', '#00ff41'), bold: true },
-                  { text: ' : sortie  ·  ', color: mx('rgba(232, 224, 250, 0.84)', 'rgba(184, 255, 160, 0.84)') },
-                  { text: mx('Violet', 'Citron'), color: mx('#d486ff', '#b8ff57'), bold: true },
-                  { text: ' : atténuation  ·  ', color: mx('rgba(232, 224, 250, 0.84)', 'rgba(184, 255, 160, 0.84)') },
-                  { text: 'Courbe blanche', color: '#ffffff', bold: true },
-                  { text: ' : gain', color: mx('rgba(232, 224, 250, 0.84)', 'rgba(184, 255, 160, 0.84)') },
+                  { text: outLabel, color: palLg.primary, bold: true },
+                  { text: ' : sortie  ·  ', color: palLg.textSecondary },
+                  { text: cutLabel, color: palLg.secondary, bold: true },
+                  { text: ' : atténuation  ·  ', color: palLg.textSecondary },
+                  { text: palLg.isLight ? 'Courbe' : 'Courbe blanche', color: palLg.textPrimary, bold: true },
+                  { text: ' : gain', color: palLg.textSecondary },
                 ]
               : [
-                  { text: 'Green', color: mx('#39ff14', '#00ff41'), bold: true },
-                  { text: ': output  ·  ', color: mx('rgba(232, 224, 250, 0.84)', 'rgba(184, 255, 160, 0.84)') },
-                  { text: mx('Violet', 'Lime'), color: mx('#d486ff', '#b8ff57'), bold: true },
-                  { text: ': cut  ·  ', color: mx('rgba(232, 224, 250, 0.84)', 'rgba(184, 255, 160, 0.84)') },
-                  { text: 'White curve', color: '#ffffff', bold: true },
-                  { text: ': gain', color: mx('rgba(232, 224, 250, 0.84)', 'rgba(184, 255, 160, 0.84)') },
+                  { text: outLabel, color: palLg.primary, bold: true },
+                  { text: ': output  ·  ', color: palLg.textSecondary },
+                  { text: cutLabel, color: palLg.secondary, bold: true },
+                  { text: ': cut  ·  ', color: palLg.textSecondary },
+                  { text: palLg.isLight ? 'Curve' : 'White curve', color: palLg.textPrimary, bold: true },
+                  { text: ': gain', color: palLg.textSecondary },
                 ];
 
             const regularFont = '500 11px "JetBrains Mono", monospace';
@@ -731,21 +736,21 @@ export function TransientModal(p: Props) {
               <div className="zonyx-tr-hud">
                 <span className="zonyx-tr-badge is-atk">
                   <span className="zonyx-tr-badge-key">
-                    <span className="zonyx-tr-dot" style={{ background: '#39ff14' }} />
+                    <span className="zonyx-tr-dot" style={{ background: getThemePalette().primary }} />
                     ATK
                   </span>
                   <span ref={hudAtkRef} className="zonyx-tr-badge-val">0.0 dB</span>
                 </span>
                 <span className="zonyx-tr-badge is-pump">
                   <span className="zonyx-tr-badge-key">
-                    <span className="zonyx-tr-dot" style={{ background: mx('#c86bff', '#b8ff57') }} />
+                    <span className="zonyx-tr-dot" style={{ background: getThemePalette().secondary }} />
                     PUMP
                   </span>
                   <span ref={hudPumpRef} className="zonyx-tr-badge-val">0.0 dB</span>
                 </span>
                 <span className="zonyx-tr-badge is-sus">
                   <span className="zonyx-tr-badge-key">
-                    <span className="zonyx-tr-dot" style={{ background: mx('#8be9fd', '#7dffa0') }} />
+                    <span className="zonyx-tr-dot" style={{ background: getThemePalette().tertiary }} />
                     SUS
                   </span>
                   <span ref={hudSusRef} className="zonyx-tr-badge-val">0.0 dB</span>
@@ -757,7 +762,7 @@ export function TransientModal(p: Props) {
                   <span
                     ref={clipDotRef}
                     className="zonyx-tr-dot"
-                    style={{ background: settings.clip ? '#ff6b7a' : mx('#5b4c72', '#0b3d17') }}
+                    style={{ background: settings.clip ? '#ff6b7a' : getThemePalette().id === 'foundry' ? '#4c5360' : mx('#5b4c72', '#0b3d17') }}
                   />
                   <span>CLIP</span>
                 </span>

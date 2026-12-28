@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getLocale, tx } from '../i18n/uiStrings';
 import { createPortal } from 'react-dom';
+import { useThemedZonyxSrc } from '../utils/themedZonyx';
+import { getThemePalette, useThemePalette } from '../utils/themePalette';
 import helpImage from '../medias/help.webp?url';
 import heroSplashImage from '../medias/zmastering-hero.webp?url';
 import './closeGuard.css';
@@ -699,14 +701,14 @@ function StudioKnob({
       >
         <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
           <KnobTicks fraction={fraction} count={ticks} center={32} inner={25} outer={30} />
-          <circle cx="32" cy="32" r="20" fill="#3d2466" stroke="#bd93f9" strokeWidth="1.8" />
-          <circle cx="32" cy="32" r="16.5" fill="#533271" stroke="#922bec" strokeWidth="1" />
+          <circle cx="32" cy="32" r="20" fill={getThemePalette().knobRim} stroke={getThemePalette().knobStroke} strokeWidth="1.8" />
+          <circle cx="32" cy="32" r="16.5" fill={getThemePalette().knobBody} stroke={getThemePalette().knobStroke} strokeWidth="1" />
           <line
             x1="32"
             y1="20"
             x2="32"
             y2="13"
-            stroke="#ffffff"
+            stroke={getThemePalette().isLight ? getThemePalette().primary : '#ffffff'}
             strokeWidth="3"
             strokeLinecap="round"
             transform={`rotate(${angle} 32 32)`}
@@ -794,6 +796,8 @@ type SessionProps = Omit<Props, 'document' | 'open'> & { document: AudioDocument
 
 function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onClose }: SessionProps) {
   const { lang, t } = useI18n();
+  const themedHeroSplash = useThemedZonyxSrc('zmastering-hero', heroSplashImage);
+  const zmPalette = useThemePalette();
   const en = lang === 'en';
   const effectLabel = (e: MasteringSlotEffect) => tx(EFFECT_I18N[e].fr, EFFECT_I18N[e].en, lang);
   const effectDesc = (e: RealtimeMasteringEffectId) => tx(EFFECT_DESC_I18N[e].fr, EFFECT_DESC_I18N[e].en, lang);
@@ -1557,37 +1561,52 @@ function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onCl
             }
             ctx.stroke();
           };
-          drawTrace((idx) => wfL[idx], 'rgba(179, 77, 255, 0.72)', 1.4);
-          drawTrace((idx) => wfR[idx], 'rgba(0, 229, 255, 0.72)', 1.4);
-          drawTrace((idx) => (wfL[idx] + wfR[idx]) * 0.5, '#39ff14', 2.2, '#39ff14');
-          drawTrace((idx) => (wfL[idx] + wfR[idx]) * 0.5, 'rgba(255, 255, 255, 0.78)', 0.9);
+          const pal = getThemePalette();
+          drawTrace((idx) => wfL[idx], `rgba(${pal.secondaryRgb}, 0.72)`, 1.4);
+          drawTrace((idx) => wfR[idx], `rgba(${pal.tertiaryRgb}, 0.72)`, 1.4);
+          drawTrace((idx) => (wfL[idx] + wfR[idx]) * 0.5, pal.primary, 2.2, pal.isLight ? undefined : pal.primary);
+          drawTrace((idx) => (wfL[idx] + wfR[idx]) * 0.5, pal.isLight ? `rgba(${pal.primaryRgb}, 0.55)` : 'rgba(255, 255, 255, 0.78)', 0.9);
         } else {
+          const pal = getThemePalette();
           ctx.beginPath();
           ctx.moveTo(padL, midY);
           ctx.lineTo(padL + plotW, midY);
-          ctx.strokeStyle = 'rgba(57, 255, 20, 0.45)';
+          ctx.strokeStyle = `rgba(${pal.primaryRgb}, 0.45)`;
           ctx.lineWidth = 1.4;
           ctx.stroke();
         }
         ctx.restore();
       } else if (visMode === 'spectrum') {
+      const pal = getThemePalette();
       // 2) Subtle studio frequency grid & Hz labels (25 Hz .. 20 kHz log scale)
       const minLog = Math.log10(25);
       const maxLog = Math.log10(20000);
       const freqToX = (hz: number) =>
         padL + ((Math.log10(hz) - minLog) / (maxLog - minLog)) * plotW;
 
-      const hzTicks: Array<[number, string, string]> = [
-        [60, '60 Hz', '#b34dff'],
-        [120, '120 Hz', '#8c66ff'],
-        [250, '250 Hz', '#5b7cff'],
-        [500, '500 Hz', '#22b8ff'],
-        [1000, '1 kHz', '#00e5ff'],
-        [2000, '2 kHz', '#1cf58c'],
-        [4000, '4 kHz', '#39ff14'],
-        [8000, '8 kHz', '#a8f028'],
-        [16000, '16 kHz', '#ffd43b'],
-      ];
+      const hzTicks: Array<[number, string, string]> = pal.id === 'default'
+        ? [
+            [60, '60 Hz', '#b34dff'],
+            [120, '120 Hz', '#8c66ff'],
+            [250, '250 Hz', '#5b7cff'],
+            [500, '500 Hz', '#22b8ff'],
+            [1000, '1 kHz', '#00e5ff'],
+            [2000, '2 kHz', '#1cf58c'],
+            [4000, '4 kHz', '#39ff14'],
+            [8000, '8 kHz', '#a8f028'],
+            [16000, '16 kHz', '#ffd43b'],
+          ]
+        : [
+            [60, '60 Hz', pal.eqBands[0]],
+            [120, '120 Hz', pal.eqBands[1]],
+            [250, '250 Hz', pal.eqBands[2]],
+            [500, '500 Hz', pal.eqBands[3]],
+            [1000, '1 kHz', pal.eqBands[4]],
+            [2000, '2 kHz', pal.eqBands[5]],
+            [4000, '4 kHz', pal.eqBands[6]],
+            [8000, '8 kHz', pal.primary],
+            [16000, '16 kHz', pal.tertiary],
+          ];
 
       ctx.save();
       ctx.lineWidth = 0.7;
@@ -1672,13 +1691,21 @@ function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onCl
         ctx.lineTo(ptX(SPEC_PTS - 1), ptY(arr[SPEC_PTS - 1] * scaleY, yShift));
       };
 
-      // Rich horizontal spectral color gradient (deep violet -> electric cyan -> neon green -> warm gold)
+      // Rich horizontal spectral color gradient (theme-aligned)
       const specColorGrad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
-      specColorGrad.addColorStop(0, '#b34dff');
-      specColorGrad.addColorStop(0.26, '#5b7cff');
-      specColorGrad.addColorStop(0.52, '#00e5ff');
-      specColorGrad.addColorStop(0.76, '#39ff14');
-      specColorGrad.addColorStop(1, '#ffd43b');
+      if (pal.id === 'default') {
+        specColorGrad.addColorStop(0, '#b34dff');
+        specColorGrad.addColorStop(0.26, '#5b7cff');
+        specColorGrad.addColorStop(0.52, '#00e5ff');
+        specColorGrad.addColorStop(0.76, '#39ff14');
+        specColorGrad.addColorStop(1, '#ffd43b');
+      } else {
+        specColorGrad.addColorStop(0, pal.eqBands[0]);
+        specColorGrad.addColorStop(0.26, pal.eqBands[2]);
+        specColorGrad.addColorStop(0.52, pal.secondary);
+        specColorGrad.addColorStop(0.76, pal.primary);
+        specColorGrad.addColorStop(1, pal.tertiary);
+      }
 
       ctx.save();
       // 3D volumetric echo ridges receding into depth behind the main curve
@@ -1737,8 +1764,8 @@ function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onCl
       traceSpline(specCurve, 0, 1);
       ctx.strokeStyle = specColorGrad;
       ctx.lineWidth = 2.6 + highs * 0.8;
-      if (activeBudget.allowShadowBlur) {
-        ctx.shadowColor = dropFlash > 0.1 ? '#ffd43b' : '#39ff14';
+      if (activeBudget.allowShadowBlur && !pal.isLight) {
+        ctx.shadowColor = dropFlash > 0.1 ? pal.tertiary : pal.primary;
         ctx.shadowBlur = 14 + dropFlash * 12;
       } else {
         ctx.shadowBlur = 0;
@@ -3412,7 +3439,11 @@ function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onCl
                 onClick={openSaveChainDialog}
                 title={tx("Sauvegarder la chaîne de modules dans Module Administrateur", "Save current module chain in Administrator Module", lang)}
               >
-                <span>&#128190;</span>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
+                </svg>
                 <span>{tx("Sauvegarder", "Save", lang)}</span>
               </button>
               <button
@@ -3649,14 +3680,14 @@ function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onCl
                 {viewMode === 'module' && (!editing || activeSlots.length === 0) && (
                   <div className="zm-hero-splash">
                     <img
-                      src={heroSplashImage}
+                      src={themedHeroSplash}
                       alt=""
                       aria-hidden="true"
                       className="zm-hero-backdrop"
                       draggable={false}
                     />
                     <img
-                      src={heroSplashImage}
+                      src={themedHeroSplash}
                       alt="ZØNYX Studio"
                       className="zm-hero-img"
                       draggable={false}
@@ -3879,7 +3910,7 @@ function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onCl
                     onClick={() => setBypassActive((v) => !v)}
                     title={tx("Comparer avec l'original sans effets A/B (non exporté)", "Compare processed sound vs original (not exported)", lang)}
                   >
-                    Original A/B
+                    A/B
                   </button>
                   <button
                     type="button"
@@ -3954,19 +3985,25 @@ function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onCl
                   >
                     {referenceTrack ? (referenceActive ? 'Ref: ON' : 'Ref: A/B') : 'Ref +'}
                   </button>
-                  <select
-                    className="zm-util-select"
-                    aria-label={t('mastering.display')}
-                    value={display}
-                    onChange={(e) => setDisplay(e.target.value as MeterDisplay)}
-                  >
-                    <option value="FS">dB FS</option>
-                    <option value="TP">dB TP (4x)</option>
-                    <option value="LUFS">LUFS-M</option>
-                    <option value="LUFS-S">LUFS-S</option>
-                    <option value="RMS">dB RMS</option>
-                    <option value="LRA">LRA</option>
-                  </select>
+                  <div className="zm-util-select-wrap">
+                    <select
+                      className="zm-util-select"
+                      aria-label={t('mastering.display')}
+                      value={display}
+                      onChange={(e) => setDisplay(e.target.value as MeterDisplay)}
+                    >
+                      <option value="FS">dB FS</option>
+                      <option value="TP">dB TP (4x)</option>
+                      <option value="LUFS">LUFS-M</option>
+                      <option value="LUFS-S">LUFS-S</option>
+                      <option value="RMS">dB RMS</option>
+                      <option value="LRA">LRA</option>
+                    </select>
+                    <span className="zm-util-select-label" aria-hidden="true">
+                      {display === 'FS' ? 'dB FS' : display === 'TP' ? 'dB TP (4x)' : display === 'LUFS' ? 'LUFS-M' : display === 'LUFS-S' ? 'LUFS-S' : display === 'RMS' ? 'dB RMS' : 'LRA'}
+                    </span>
+                    <span className="zm-util-select-arrow" aria-hidden="true">▾</span>
+                  </div>
                 </div>
 
                 <div className="zm-master-cta-row">
@@ -4130,7 +4167,11 @@ function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onCl
                 onClick={openExportDialog}
                 title={tx("Enregistrer la piste audio retravaillée par Z-Mastering", "Save the audio track processed by Z-Mastering", lang)}
               >
-                <span>&#128190;</span>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
+                </svg>
                 <span>{tx("Enregistrer", "Save Audio", lang)}</span>
               </button>
             </div>
@@ -4402,7 +4443,7 @@ function ZMasteringSession({ document: doc, monitorDb, onOpenFile, onApply, onCl
               aria-label={tx("Sauvegarder le Master WAV", "Save Master WAV", lang)}
             >
               <div className="zm-prefs-head">
-                <h4>&#128190; {tx("Sauvegarder le Master", "Save Master Audio", lang)}</h4>
+                <h4><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: '6px' }}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>{tx("Sauvegarder le Master", "Save Master Audio", lang)}</h4>
                 <button
                   type="button"
                   className="zm-prefs-close"

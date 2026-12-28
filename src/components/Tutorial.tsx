@@ -3,6 +3,7 @@ import {audioEngine} from '../audio/engine';
 import {fadeOutDecodedLoops} from '../audio/bufferLoop.mjs';
 import {NeonWave} from '../features/q7m4n2/NeonWave';
 import musicUrl from '../medias/ZØNYX.ogg?url';
+import {useThemedZonyxSrc,type ZonyxAssetKey} from '../utils/themedZonyx';
 import img1 from '../medias/01.webp?url';
 import img2 from '../medias/02.webp?url';
 import img3 from '../medias/03.webp?url';
@@ -25,17 +26,17 @@ const KEY='zonyx-tutorial-hidden';
 const FADE_SECONDS=1.4;
 const BOLD_PARTS=/\*\*([^*]+)\*\*/g;
 const formatIntro=(line:string)=>line.split(BOLD_PARTS).map((part,i)=>i%2===1?<strong key={i} className="zonyx-tuto-key">{part}</strong>:part);
-type Asset={image:string;links?:{label:string;href:string;icon:()=>ReactElement}[]};
+type Asset={key:ZonyxAssetKey;image:string;links?:{label:string;href:string;icon:()=>ReactElement}[]};
 const ASSETS:Asset[]=[
- {image:img1},
- {image:scanner},
- {image:gpuImage},
- {image:img2},
- {image:mouseImage},
- {image:professor},
- {image:img3},
- {image:img4},
- {image:img5,links:[{label:"Telegram",href:"https://t.me/Audio_ToolZ",icon:IconTelegram},{label:"Github",href:"https://github.com/x-R0b0T-x/Audio-ToolZ",icon:IconGithub},{label:"Paypal",href:"https://www.paypal.com/ncp/payment/GAUJE54VM28T8",icon:IconPaypal}]}
+ {key:'01',image:img1},
+ {key:'test',image:scanner},
+ {key:'GPU',image:gpuImage},
+ {key:'02',image:img2},
+ {key:'Mouse',image:mouseImage},
+ {key:'pro',image:professor},
+ {key:'03',image:img3},
+ {key:'04',image:img4},
+ {key:'05',image:img5,links:[{label:"Telegram",href:"https://t.me/Audio_ToolZ",icon:IconTelegram},{label:"Github",href:"https://github.com/x-R0b0T-x/Audio-ToolZ",icon:IconGithub},{label:"Paypal",href:"https://www.paypal.com/ncp/payment/GAUJE54VM28T8",icon:IconPaypal}]}
 ];
 const readHidden=()=>{try{return window.localStorage.getItem(KEY)==='1';}catch{return false;}};
 const writeHidden=(hidden:boolean)=>{try{if(hidden)window.localStorage.setItem(KEY,'1');else window.localStorage.removeItem(KEY);}catch{/* stockage indisponible */}};
@@ -120,8 +121,10 @@ export function Tutorial(){
   window.addEventListener('keydown',key,true);
   return()=>{window.removeEventListener('keydown',key,true);if(root)root.inert=wasInert;if(previous instanceof HTMLElement&&previous.isConnected)previous.focus();};
  },[open,close,moveStep]);
+ const asset=ASSETS[step];
+ const themedStepImg=useThemedZonyxSrc(asset.key,asset.image);
  if(!open)return null;
- const asset=ASSETS[step],copy=text.steps[step],stepPos=Math.max(0,visibleSteps.indexOf(step)),last=step===visibleSteps[visibleSteps.length-1];
+ const copy=text.steps[step],stepPos=Math.max(0,visibleSteps.indexOf(step)),last=step===visibleSteps[visibleSteps.length-1];
  return <div className={`zonyx-tuto-backdrop${closing?' is-closing':''}`}>
   <NeonWave samples={samples} pulse={pulse}/>
   <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="zonyx-tuto-title" className="zonyx-tuto">
@@ -130,7 +133,7 @@ export function Tutorial(){
     <button type="button" className="zonyx-tuto-close" aria-label={text.ui.close} onClick={close}>×</button>
    </header>
    <div className="zonyx-tuto-main">
-    <div className="zonyx-tuto-art" data-step={step}><div className="zonyx-tuto-mascot-name"><span className="zonyx-tuto-mascot-word">ZØNYX</span></div><img key={step} src={asset.image} alt={copy.alt} draggable={false}/></div>
+    <div className="zonyx-tuto-art" data-step={step}><div className="zonyx-tuto-mascot-name"><span className="zonyx-tuto-mascot-word">ZØNYX</span></div><img key={step} src={themedStepImg} alt={copy.alt} draggable={false}/></div>
     <div className="zonyx-tuto-copy" key={step} data-step={step} aria-live="polite">
      <h3>{copy.title}</h3>
      {step===1&&<ConfigurationScan/>}

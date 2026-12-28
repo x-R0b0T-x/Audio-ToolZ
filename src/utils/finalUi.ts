@@ -6,6 +6,7 @@ import {robotBeatPulse} from './finalUiMath.mjs';
 import {getLang} from '../i18n';
 import {tx} from '../i18n/uiStrings';
 import {installSpaceTransport} from './spaceTransport.mjs';
+import {getThemePalette} from './themePalette';
 type RobotTempo={bpm:number;origin:number;rate:number;targets?:number[];targetBeats?:number[]};
 let headerTempo:RobotTempo|null=null;
 export function readHeaderTempo():RobotTempo|null{return headerTempo;}
@@ -100,6 +101,7 @@ export function useBeatSync(doc:AudioDocument|null){
      const isFoundry=themeAttr==='foundry';
      const isCandy=themeAttr==='candy';
      const isMetallic=themeAttr==='metallic';
+     const isDream=themeAttr==='dream';
      // Real kick hitting: bounce + alternate theme pulse colors
      const isKickHigh=desired>0.52;
      if(isKickHigh&&!wasKickHigh){
@@ -108,7 +110,7 @@ export function useBeatSync(doc:AudioDocument|null){
      wasKickHigh=isKickHigh;
      pulseAmt=Math.max(0,Math.min(1.25,Math.max(desired*1.12,rebound*1.08)));
      if(pulseAmt>0.14){
-      const target:[number,number,number]=isFoundry?(kickColorStep===0?[255,101,0]:[255,192,120]):isCandy?(kickColorStep===0?[255,110,199]:[92,214,255]):isMetallic?(kickColorStep===0?[38,200,255]:[255,152,36]):(kickColorStep===0?[57,255,20]:[196,82,255]);
+      const target:[number,number,number]=isFoundry?(kickColorStep===0?[255,101,0]:[255,192,120]):isCandy?(kickColorStep===0?[255,110,199]:[92,214,255]):isMetallic?(kickColorStep===0?[38,200,255]:[255,152,36]):isDream?(kickColorStep===0?[62,168,255]:[126,226,242]):(kickColorStep===0?[57,255,20]:[196,82,255]);
       const colorMix=Math.min(1,Math.pow((pulseAmt-0.14)/0.62,0.72));
       r=Math.round(255+(target[0]-255)*colorMix);
       g=Math.round(255+(target[1]-255)*colorMix);
@@ -120,12 +122,13 @@ export function useBeatSync(doc:AudioDocument|null){
      const isFoundry=themeAttr==='foundry';
      const isCandy=themeAttr==='candy';
      const isMetallic=themeAttr==='metallic';
+     const isDream=themeAttr==='dream';
      // No kick (intro, breakdown, vocal or paused): stay small (pulseAmt = 0) while gently cycling colors!
      wasKickHigh=false;
      pulseAmt=0;
      const cyc=Math.sin(now*0.0022);
      const colorMix=Math.abs(cyc);
-     const target:[number,number,number]=isFoundry?(cyc>=0?[255,101,0]:[255,192,120]):isCandy?(cyc>=0?[255,110,199]:[92,214,255]):isMetallic?(cyc>=0?[38,200,255]:[255,152,36]):(cyc>=0?[57,255,20]:[196,82,255]);
+     const target:[number,number,number]=isFoundry?(cyc>=0?[255,101,0]:[255,192,120]):isCandy?(cyc>=0?[255,110,199]:[92,214,255]):isMetallic?(cyc>=0?[38,200,255]:[255,152,36]):isDream?(cyc>=0?[62,168,255]:[126,226,242]):(cyc>=0?[57,255,20]:[196,82,255]);
      r=Math.round(255+(target[0]-255)*colorMix);
      g=Math.round(255+(target[1]-255)*colorMix);
      b=Math.round(255+(target[2]-255)*colorMix);
@@ -146,6 +149,8 @@ export function installDescriptions(root:HTMLElement){
  const removeSpaceTransport=installSpaceTransport({isPlaying:()=>audioEngine.isPlaying,isRecording:()=>audioEngine.isRecording});
  const tip=document.createElement('div');tip.id='zonyx-description';tip.setAttribute('role','tooltip');
  Object.assign(tip.style,{position:'fixed',zIndex:'2147483647',maxWidth:'min(340px, calc(100vw - 16px))',padding:'8px 12px',border:'1px solid #39ff14',borderRadius:'7px',background:'#17131f',color:'#fff',font:'12px/1.45 system-ui',boxShadow:'0 0 6px #39ff14aa,0 0 14px #39ff1455',pointerEvents:'none'});
+ const applyTipTheme=()=>{const pal=getThemePalette();tip.style.borderColor=pal.tooltipBorder;tip.style.background=pal.tooltipBg;tip.style.color=pal.tooltipText;tip.style.boxShadow=`0 0 6px ${pal.tooltipGlow}, 0 0 14px rgba(${pal.primaryRgb}, 0.28)`;};
+ applyTipTheme();
  let current:HTMLElement|null=null,title:string|null=null,described:string|null=null,timer=0;
  const hide=()=>{window.clearTimeout(timer);tip.remove();if(current){if(title!==null)current.setAttribute('title',title);if(described===null)current.removeAttribute('aria-describedby');else current.setAttribute('aria-describedby',described);}current=null;};
  const show=(event:Event)=>{
@@ -154,7 +159,7 @@ export function installDescriptions(root:HTMLElement){
   const node=event.target.closest<HTMLElement>('[title]');if(!node||!root.contains(node))return;
   hide();current=node;title=node.getAttribute('title');described=node.getAttribute('aria-describedby');node.removeAttribute('title');
   tip.textContent=title==='Volume'?tx('Volume : régler le niveau sonore de la sélection ou du morceau.','Volume: adjust the sound level of the selection or the track.',getLang()):title;
-  timer=window.setTimeout(()=>{if(current!==node)return;document.body.appendChild(tip);node.setAttribute('aria-describedby',[described,tip.id].filter(Boolean).join(' '));const r=node.getBoundingClientRect(),box=tip.getBoundingClientRect();tip.style.left=`${Math.max(8,Math.min(innerWidth-box.width-8,r.left+r.width/2-box.width/2))}px`;tip.style.top=`${r.bottom+box.height+12>=innerHeight?Math.max(8,r.top-box.height-8):r.bottom+8}px`;},300);
+  timer=window.setTimeout(()=>{if(current!==node)return;applyTipTheme();document.body.appendChild(tip);node.setAttribute('aria-describedby',[described,tip.id].filter(Boolean).join(' '));const r=node.getBoundingClientRect(),box=tip.getBoundingClientRect();tip.style.left=`${Math.max(8,Math.min(innerWidth-box.width-8,r.left+r.width/2-box.width/2))}px`;tip.style.top=`${r.bottom+box.height+12>=innerHeight?Math.max(8,r.top-box.height-8):r.bottom+8}px`;},300);
  };
  const out=(event:PointerEvent)=>{if(current&&(!(event.relatedTarget instanceof Node)||!current.contains(event.relatedTarget)))hide();};
  const key=(event:KeyboardEvent)=>{if(event.key==='Escape')hide();};

@@ -3,6 +3,7 @@ import waitImage from '../medias/wait.webp?url';
 import {FileOpeningMessage} from './FileOpeningOverlay';
 import {subscribeFileOpening,getOpeningSnapshot,registerWelcomeArtwork} from '../utils/fileOpening.mjs';
 import defaultArtwork from '../medias/mix.webp?url';
+import {useThemedZonyxSrc} from '../utils/themedZonyx';
 import {useMascotMood} from '../utils/zonyxMood';
 import {useI18n,type Lang} from '../i18n';
 import './zonyxMood.css';
@@ -26,7 +27,9 @@ export function WelcomeArtwork(){
  const presentation=useRef<HTMLDivElement>(null);
  useLayoutEffect(registerWelcomeArtwork,[]);
  const artwork=mood.image??defaultArtwork;
- const source=loading?waitImage:artwork;
+ const rawSource=loading?waitImage:artwork;
+ const zonyxKey=loading?'wait':'mix';
+ const source=useThemedZonyxSrc(zonyxKey,rawSource);
  const description=loading?LOADING_ALT[lang]:mood.alt[lang];
  const showThought=!loading;
  const syncLayout=(width:number,offset:number)=>{

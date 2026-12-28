@@ -94,7 +94,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ open, onClose }) => {
       <section aria-labelledby="about-changelog-title" className="zonyx-about-changes">
         <h3 id="about-changelog-title" className="text-sm font-bold">{T.since}</h3>
         <div className="zonyx-about-scroll" role="region" aria-labelledby="about-changelog-title" tabIndex={0}>
-          {([[T.additions, additions], [T.fixes, fixes]] as [string, string[]][]).map(([heading, items]) => <section key={heading}><h4 className="font-bold text-center mb-2 text-[var(--accent-secondary)]">{heading}</h4><ul className="list-disc pl-4 space-y-2">{items.map((item) => <li key={item}>{item}</li>)}</ul></section>)}
+          {([[T.additions, additions], [T.fixes, fixes]] as [string, string[]][]).map(([heading, items]) => <section key={heading}><h4 className="font-bold text-center mb-2 text-[var(--accent-secondary)]">{heading}</h4><ul className="list-disc pl-4 space-y-2">{items.map((item) => { const colon = item.indexOf(':'); return colon > 0 ? <li key={item}><span className="zonyx-about-item-lead">{item.slice(0, colon)}</span>{item.slice(colon)}</li> : <li key={item}>{item}</li>; })}</ul></section>)}
         </div>
       </section>
     </div>

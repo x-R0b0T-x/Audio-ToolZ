@@ -26,6 +26,7 @@ import {
 import { createVisualLoop, readVisualQualityMode, resolveVisualQualityBudget } from '../utils/visualQuality';
 import { EffectPanel } from './EffectPanel';
 import { EffectParameter } from './EffectParameter';
+import { getThemePalette } from '../utils/themePalette';
 import { useEffectPower } from '../utils/effectPower';
 import { createTx, tx } from '../i18n/uiStrings';
 import { useI18n } from '../i18n';
@@ -292,7 +293,8 @@ export function SoftClipModal(p: Props) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      ctx.fillStyle = isMatrix ? '#020703' : '#090612';
+      const pal = getThemePalette();
+      ctx.fillStyle = pal.scopeBgDark;
       ctx.fillRect(0, 0, w, h);
 
       // Grille bipolaire (-1, -0.5, 0, +0.5, +1)
@@ -300,7 +302,7 @@ export function SoftClipModal(p: Props) {
       for (const v of [-1, -0.5, 0, 0.5, 1]) {
         const gx = mapX(v);
         const gy = mapY(v);
-        ctx.strokeStyle = v === 0 ? 'rgba(179,77,255,0.34)' : 'rgba(255,255,255,0.08)';
+        ctx.strokeStyle = v === 0 ? pal.scopeGridMajor : pal.scopeGridMinor;
         ctx.beginPath();
         ctx.moveTo(gx, padT);
         ctx.lineTo(gx, padT + plotH);
@@ -325,7 +327,7 @@ export function SoftClipModal(p: Props) {
       // Lignes de seuil ±Threshold
       const threshLin = Math.pow(10, s.thresholdDb / 20);
       ctx.save();
-      ctx.strokeStyle = isMatrix ? 'rgba(125,255,160,0.45)' : 'rgba(179,77,255,0.55)';
+      ctx.strokeStyle = isMatrix ? 'rgba(125,255,160,0.45)' : pal.id === 'default' ? 'rgba(179,77,255,0.55)' : pal.scopeSecondary;
       ctx.setLineDash([5, 4]);
       ctx.lineWidth = 1.2;
       for (const sign of [-1, 1]) {
@@ -347,12 +349,12 @@ export function SoftClipModal(p: Props) {
       }
 
       ctx.save();
-      ctx.strokeStyle = '#39ff14';
+      ctx.strokeStyle = pal.id === 'default' ? pal.primary : pal.scopePrimary;
       ctx.lineWidth = 2.3;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-      if (budget.allowShadowBlur) {
-        ctx.shadowColor = 'rgba(57,255,20,0.5)';
+      if (budget.allowShadowBlur && !pal.isLight) {
+        ctx.shadowColor = `rgba(${pal.primaryRgb},0.5)`;
         ctx.shadowBlur = 7;
       }
       ctx.beginPath();
@@ -378,8 +380,8 @@ export function SoftClipModal(p: Props) {
           const px = mapX(inLin);
           const py = mapY(outLin);
           ctx.save();
-          ctx.fillStyle = '#c84dff';
-          ctx.strokeStyle = '#ffffff';
+          ctx.fillStyle = pal.secondary;
+          ctx.strokeStyle = pal.textPrimary;
           ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.arc(px, py, 5.0, 0, Math.PI * 2);
@@ -393,14 +395,14 @@ export function SoftClipModal(p: Props) {
         smoothGrDb *= decay;
       }
 
-      ctx.fillStyle = 'rgba(232,222,248,0.62)';
+      ctx.fillStyle = pal.scopeAxisText;
       ctx.font = '600 10px ui-monospace,monospace';
       ctx.textAlign = 'right';
       ctx.fillText('+1', padL - 5, padT + 6);
       ctx.fillText('0', padL - 5, cy + 3);
       ctx.fillText('-1', padL - 5, padT + plotH);
 
-      ctx.fillStyle = '#d68fff';
+      ctx.fillStyle = pal.id === 'default' ? '#d68fff' : pal.scopeTertiary;
       ctx.fillText(
         `${tx('SEUIL', 'THRESH', langRef.current)} ±${s.thresholdDb.toFixed(1)} dB`,
         padL + plotW - 4,

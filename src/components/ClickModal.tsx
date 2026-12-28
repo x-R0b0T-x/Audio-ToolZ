@@ -9,6 +9,7 @@ import { EffectParameter } from './EffectParameter';
 import { BloomSceneRenderer, cssColorToRgb01 } from '../utils/webglBloom';
 import { isWebGL2Available, useGpuMode } from '../utils/gpuMode';
 import { useTheme } from '../utils/theme';
+import { getThemePalette } from '../utils/themePalette';
 import { useI18n } from '../i18n';
 import './denoiser.css';
 
@@ -321,6 +322,13 @@ export function ClickModal(p: Props) {
         const sx = gw / SW;
         const sy = gh / SH;
         const { bars, marks: clickMarks } = bloomDataRef.current;
+        const cPal = getThemePalette();
+        const isFd = cPal.id === 'foundry';
+        const isMx = cPal.id === 'matrix';
+        const isDef = cPal.id === 'default';
+        const waveRgb = isFd ? cssColorToRgb01('#d97c38') : isMx ? COL_WAVE_MATRIX : isDef ? COL_WAVE : cssColorToRgb01(cPal.secondary);
+        const clickRgb = isFd ? cssColorToRgb01('#ff5a14') : COL_CLICK;
+        const headRgb = isFd ? cssColorToRgb01('#ffd878') : isDef || isMx ? COL_HEAD : cssColorToRgb01(cPal.primary);
         glr.beginFrame(gw, gh);
         for (const b of bars) {
           glr.addQuad(
@@ -328,20 +336,18 @@ export function ClickModal(p: Props) {
             b.y1 * sy,
             2 * sx,
             Math.max(1, b.y2 - b.y1) * sy,
-            document.documentElement.getAttribute('data-theme') === 'matrix'
-              ? COL_WAVE_MATRIX
-              : COL_WAVE,
+            waveRgb,
             0.38
           );
         }
         for (const m of clickMarks) {
           const mx = (SL + (SPW * m) / Math.max(1, n)) * sx;
-          glr.addLine(mx, ST * sy, mx, (ST + SPH) * sy, 2.2 * sx, COL_CLICK, 0.9);
-          glr.addFlare(mx, (ST + SPH / 2) * sy, 14 * sx, COL_CLICK, 0.75, 0.85, now * 0.0015);
+          glr.addLine(mx, ST * sy, mx, (ST + SPH) * sy, 2.2 * sx, clickRgb, 0.9);
+          glr.addFlare(mx, (ST + SPH / 2) * sy, 14 * sx, clickRgb, 0.75, 0.85, now * 0.0015);
         }
         if (playing) {
-          glr.addLine(hx * sx, ST * sy, hx * sx, (ST + SPH) * sy, 2.5 * sx, COL_HEAD, 0.95);
-          glr.addFlare(hx * sx, (ST + SPH / 2) * sy, 18 * sx, COL_HEAD, 0.85, 0.7, now * 0.002);
+          glr.addLine(hx * sx, ST * sy, hx * sx, (ST + SPH) * sy, 2.5 * sx, headRgb, 0.95);
+          glr.addFlare(hx * sx, (ST + SPH / 2) * sy, 18 * sx, headRgb, 0.85, 0.7, now * 0.002);
         }
         glr.endFrame(1.65, 2);
       }
@@ -365,7 +371,7 @@ export function ClickModal(p: Props) {
           full.set(s, range.start);
           return full;
         }),
-        T('Pop/Clic', 'Pop/Click')
+        T('Z-Pop/Clic', 'Z-Pop/Click')
       );
     } catch (e) {
       setError(String(e));
@@ -417,7 +423,7 @@ export function ClickModal(p: Props) {
         aria-labelledby="declick-title"
       >
         <header>
-          <h2 id="declick-title">{T('Pop/Clic', 'Pop/Click')}</h2>
+          <h2 id="declick-title">{T('Z-Pop/Clic', 'Z-Pop/Click')}</h2>
           <button type="button" aria-label={T('Fermer', 'Close')} onClick={p.onClose}>
             ×
           </button>
@@ -435,22 +441,30 @@ export function ClickModal(p: Props) {
                     'Waveform of the selection, with detected clicks in red'
                   )}
                 >
-                  <rect
-                    x={SL}
-                    y={ST}
-                    width={SPW}
-                    height={SPH}
-                    fill="var(--wave-bg)"
-                    stroke={isMatrix ? '#00a82d' : '#bd93f9'}
-                  />
-                  <path
-                    d={peaks}
-                    fill="none"
-                    stroke={isMatrix ? '#00c83a' : '#bd93f9'}
-                    strokeWidth="1"
-                  />
-                  <path d={marks} fill="none" stroke="#ff5555" strokeWidth="2" />
-                  <path ref={headRef} fill="none" stroke="#39ff14" strokeWidth="2" />
+                  {(() => {
+                    const cPal = getThemePalette();
+                    const isFd = cPal.id === 'foundry';
+                    return (
+                      <>
+                        <rect
+                          x={SL}
+                          y={ST}
+                          width={SPW}
+                          height={SPH}
+                          fill="var(--wave-bg)"
+                          stroke={isFd ? '#525a69' : cPal.secondary}
+                        />
+                        <path
+                          d={peaks}
+                          fill="none"
+                          stroke={isFd ? '#d97c38' : cPal.secondary}
+                          strokeWidth="1"
+                        />
+                        <path d={marks} fill="none" stroke={isFd ? '#ff5a14' : '#ff5555'} strokeWidth="2" />
+                        <path ref={headRef} fill="none" stroke={isFd ? '#ffd878' : cPal.primary} strokeWidth="2" />
+                      </>
+                    );
+                  })()}
                 </svg>
                 {gpuActive && (
                   <canvas ref={bloomCanvas} className="zonyx-scope-bloom" aria-hidden="true" />
@@ -462,7 +476,7 @@ export function ClickModal(p: Props) {
                   {T('Sélection', 'Selection')}
                 </span>
                 <span>
-                  <i style={{ background: '#ff5555' }} />
+                  <i style={{ background: getThemePalette().id === 'foundry' ? '#ff6a1a' : '#ff5555' }} />
                   {T('Clic repéré', 'Click found')}
                 </span>
               </div>
@@ -501,7 +515,7 @@ export function ClickModal(p: Props) {
                     <input
                       type="checkbox"
                       checked={stereoVinyl}
-                      className="accent-[#39ff14]"
+                      style={{ accentColor: getThemePalette().primary }}
                       onChange={(e) => {
                         setTouched(true);
                         setStereoVinyl(e.target.checked);
@@ -520,8 +534,8 @@ export function ClickModal(p: Props) {
                   style={{
                     padding: '4px 10px',
                     fontSize: '11.5px',
-                    borderColor: diffMode ? '#39ff14' : undefined,
-                    color: diffMode ? '#39ff14' : undefined,
+                    borderColor: diffMode ? getThemePalette().primary : undefined,
+                    color: diffMode ? getThemePalette().primary : undefined,
                   }}
                   title={T(
                     'N’écouter que les clics, pops et crépitements retirés (si vous entendez de la musique, baissez la sensibilité)',

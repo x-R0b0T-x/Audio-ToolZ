@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {getThemePalette} from '../utils/themePalette';
 import type {AudioDocument,AudioSelection} from '../audio/types';
 import {audioEngine} from '../audio/engine';
 import {renderSignalsmith,splicePitcher} from '../audio/signalsmithPitcher';
@@ -113,28 +114,29 @@ export function PitcherModal(p:Props){
      if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}
      const ctx=c.getContext('2d');
      if(ctx){
+      const pal=getThemePalette();
       const w=rect.width,h=rect.height,mid=h*0.5;
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      ctx.fillStyle='#090612';ctx.fillRect(0,0,w,h);
-      ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;
+      ctx.fillStyle=pal.scopeBgDark;ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle=pal.scopeGridMinor;ctx.lineWidth=1;
       for(let g=1;g<4;g++){const y=(h*g)/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
       for(let g=1;g<8;g++){const x=(w*g)/8;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-      ctx.strokeStyle='rgba(179,77,255,0.32)';ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(w,mid);ctx.stroke();
+      ctx.strokeStyle=pal.scopeGridMajor;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(w,mid);ctx.stroke();
       const {speed:sp,pitch:pt}=wanted.current;
       if(audioEngine.isPlaying){
        const snap=audioEngine.readWaveformSnapshot();
        if(snap&&snap.length>2){
-        ctx.strokeStyle='#39ff14';ctx.lineWidth=2;ctx.beginPath();
+        ctx.strokeStyle=pal.id==='default'?pal.primary:pal.scopePrimary;ctx.lineWidth=2;ctx.beginPath();
         for(let i=0;i<snap.length;i+=2){const x=(i/(snap.length-1))*w,y=mid-Math.max(-1,Math.min(1,snap[i]))*(h*0.38);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
         ctx.stroke();
        }
       }else{
        const freq=Math.max(1.5,4*sp*Math.pow(2,pt/24));
-       ctx.strokeStyle='#c84dff';ctx.lineWidth=1.8;ctx.beginPath();
+       ctx.strokeStyle=pal.id==='default'?pal.secondary:pal.scopeSecondary;ctx.lineWidth=1.8;ctx.beginPath();
        for(let i=0;i<=80;i++){const u=i/80,x=u*w,y=mid-Math.sin(u*Math.PI*2*freq)*Math.sin(u*Math.PI)*(h*0.34);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
        ctx.stroke();
       }
-      ctx.font='600 10px ui-monospace,monospace';ctx.fillStyle='#39ff14';
+      ctx.font='600 10px ui-monospace,monospace';ctx.fillStyle=pal.primary;
       ctx.fillText(`SPEED ${sp.toFixed(2)}x  ·  PITCH ${pt>0?'+':''}${pt} st`,10,15);
      }
     }

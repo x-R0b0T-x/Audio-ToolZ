@@ -28,6 +28,7 @@ import {
 import { createVisualLoop, readVisualQualityMode, resolveVisualQualityBudget } from '../utils/visualQuality';
 import { EffectPanel } from './EffectPanel';
 import { EffectParameter } from './EffectParameter';
+import { getThemePalette } from '../utils/themePalette';
 import { useEffectPower } from '../utils/effectPower';
 import { createTx, tx } from '../i18n/uiStrings';
 import { useI18n } from '../i18n';
@@ -312,7 +313,7 @@ export function LimiterModal(p: Props) {
       if (!ctx) return;
 
       const s = latestSettingsRef.current;
-      const isMatrix = document.documentElement.getAttribute('data-theme') === 'matrix';
+      const pal = getThemePalette();
       const padL = 34;
       const padR = 12;
       const padT = 14;
@@ -326,7 +327,7 @@ export function LimiterModal(p: Props) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      ctx.fillStyle = isMatrix ? '#020703' : '#090612';
+      ctx.fillStyle = pal.scopeBgDark;
       ctx.fillRect(0, 0, w, h);
 
       ctx.lineWidth = 1;
@@ -334,17 +335,17 @@ export function LimiterModal(p: Props) {
       ctx.textAlign = 'right';
       for (const db of [0, -6, -12, -18, -24, -30, -36]) {
         const y = dbToY(db);
-        ctx.strokeStyle = db === 0 ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.07)';
+        ctx.strokeStyle = db === 0 ? pal.scopeGridMajor : pal.scopeGridMinor;
         ctx.beginPath();
         ctx.moveTo(padL, y);
         ctx.lineTo(padL + plotW, y);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(232,222,248,0.58)';
+        ctx.fillStyle = pal.scopeAxisText;
         ctx.fillText(`${db}`, padL - 5, y + 3);
       }
 
       // Historique Entrée
-      ctx.fillStyle = isMatrix ? 'rgba(125,255,160,0.12)' : 'rgba(179,77,255,0.16)';
+      ctx.fillStyle = pal.id === 'default' ? 'rgba(179,77,255,0.16)' : `rgba(${pal.secondaryRgb},0.16)`;
       ctx.beginPath();
       ctx.moveTo(padL, padT + plotH);
       for (let i = 0; i < HISTORY_SIZE; i++) {
@@ -356,8 +357,8 @@ export function LimiterModal(p: Props) {
       ctx.fill();
 
       // Historique Sortie limitée
-      ctx.fillStyle = isMatrix ? 'rgba(57,255,20,0.24)' : 'rgba(57,255,20,0.18)';
-      ctx.strokeStyle = '#39ff14';
+      ctx.fillStyle = pal.id === 'default' ? `rgba(${pal.primaryRgb},0.18)` : `rgba(${pal.primaryRgb},0.20)`;
+      ctx.strokeStyle = pal.id === 'default' ? pal.primary : pal.scopePrimary;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(padL, padT + plotH);
@@ -370,10 +371,10 @@ export function LimiterModal(p: Props) {
       ctx.fill();
       ctx.stroke();
 
-      // Trace GR violette depuis le haut
+      // Trace GR depuis le haut
       ctx.save();
-      ctx.fillStyle = isMatrix ? 'rgba(184,255,87,0.18)' : 'rgba(200,77,255,0.24)';
-      ctx.strokeStyle = isMatrix ? '#b8ff57' : '#c84dff';
+      ctx.fillStyle = `rgba(${pal.secondaryRgb},0.22)`;
+      ctx.strokeStyle = pal.id === 'default' ? pal.secondary : pal.scopeSecondary;
       ctx.lineWidth = 1.7;
       ctx.beginPath();
       ctx.moveTo(padL, padT);
@@ -389,12 +390,13 @@ export function LimiterModal(p: Props) {
 
       // Ligne Plafond
       const ceilY = dbToY(s.ceilingDb);
+      const ceilColor = pal.id === 'default' ? pal.primary : pal.scopePrimary;
       ctx.save();
-      ctx.strokeStyle = '#39ff14';
+      ctx.strokeStyle = ceilColor;
       ctx.lineWidth = 1.4;
       ctx.setLineDash([6, 4]);
-      if (budget.allowShadowBlur) {
-        ctx.shadowColor = 'rgba(57,255,20,0.45)';
+      if (budget.allowShadowBlur && !pal.isLight) {
+        ctx.shadowColor = `rgba(${pal.primaryRgb},0.45)`;
         ctx.shadowBlur = 5;
       }
       ctx.beginPath();
@@ -403,7 +405,8 @@ export function LimiterModal(p: Props) {
       ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = '#39ff14';
+      ctx.fillStyle = pal.id === 'default' ? pal.primary : pal.scopeTertiary;
+      ctx.font = '700 10.5px ui-monospace,monospace';
       ctx.textAlign = 'right';
       ctx.fillText(
         `${tx('PLAFOND', 'CEILING', langRef.current)} ${s.ceilingDb.toFixed(2)} ${s.truePeak ? 'dBTP' : 'dBFS'}`,

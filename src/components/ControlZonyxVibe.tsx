@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { audioEngine } from '../audio/engine';
 import { readHeaderTempo } from '../utils/finalUi';
 import { useGpuBloom } from '../utils/gpuBloom';
+import { useThemedZonyxSrc } from '../utils/themedZonyx';
 import zonyxOfficialHeadUrl from '../medias/zonyx-head-official.webp?url';
 import zonyxZenHeadUrl from '../medias/zonyx-head-vibe.webp?url';
 import zonyxTekMidUrl from '../medias/zonyx-head-tek.webp?url';
@@ -449,8 +450,15 @@ export const ControlZonyxVibe: React.FC<ControlZonyxVibeProps> = ({
     return () => cancelAnimationFrame(raf);
   }, [isPlaying, detectedBpm, gpuActive]);
 
-  if (!(detectedBpm > 0) || !gpuActive) return null;
+  const zHeadOfficial = useThemedZonyxSrc('zonyx-head-official', zonyxOfficialHeadUrl);
+  const zHeadZen = useThemedZonyxSrc('zonyx-head-vibe', zonyxZenHeadUrl);
+  const zHeadTek = useThemedZonyxSrc('zonyx-head-tek', zonyxTekMidUrl);
+  const zTorsoCalm = useThemedZonyxSrc('zonyx-torso-calm', zonyxTorsoCalmUrl);
+  const zTorsoShoulders = useThemedZonyxSrc('zonyx-torso-shoulders', zonyxTorsoShouldersUrl);
+  const zUpperArm = useThemedZonyxSrc('zonyx-upper-arm', zonyxUpperArmUrl);
+  const zArmRaise = useThemedZonyxSrc('zonyx-arm-raise', zonyxArmRaiseUrl);
 
+  if (!(detectedBpm > 0) || !gpuActive) return null;
   return (
     <div
       className="zonyx-control-vibe relative w-full h-[80px] mt-1 flex items-center justify-center select-none pointer-events-none overflow-visible"
@@ -470,14 +478,14 @@ export const ControlZonyxVibe: React.FC<ControlZonyxVibeProps> = ({
           >
             <img
               ref={torsoCalmImgRef}
-              src={zonyxTorsoCalmUrl}
+              src={zTorsoCalm}
               alt=""
               draggable={false}
               className="w-full h-auto block object-contain"
             />
             <img
               ref={torsoShouldersImgRef}
-              src={zonyxTorsoShouldersUrl}
+              src={zTorsoShoulders}
               alt=""
               draggable={false}
               className="absolute inset-0 w-full h-full object-contain"
@@ -510,7 +518,7 @@ export const ControlZonyxVibe: React.FC<ControlZonyxVibeProps> = ({
           style={{ opacity: 0, zIndex: 14, transformOrigin: '50% 14%', willChange: 'transform' }}
         >
           <img
-            src={zonyxUpperArmUrl}
+            src={zUpperArm}
             alt=""
             draggable={false}
             className="w-full h-full object-contain block"
@@ -521,7 +529,7 @@ export const ControlZonyxVibe: React.FC<ControlZonyxVibeProps> = ({
             style={{ transformOrigin: '29% 88%', willChange: 'transform' }}
           >
             <img
-              src={zonyxArmRaiseUrl}
+              src={zArmRaise}
               alt=""
               draggable={false}
               className="w-full h-full object-contain block"
@@ -536,7 +544,7 @@ export const ControlZonyxVibe: React.FC<ControlZonyxVibeProps> = ({
           style={{ opacity: 0, zIndex: 14, transformOrigin: '50% 14%', willChange: 'transform' }}
         >
           <img
-            src={zonyxUpperArmUrl}
+            src={zUpperArm}
             alt=""
             draggable={false}
             className="w-full h-full object-contain block"
@@ -547,7 +555,7 @@ export const ControlZonyxVibe: React.FC<ControlZonyxVibeProps> = ({
             style={{ transformOrigin: '29% 88%', willChange: 'transform' }}
           >
             <img
-              src={zonyxArmRaiseUrl}
+              src={zArmRaise}
               alt=""
               draggable={false}
               className="w-full h-full object-contain block"
@@ -563,14 +571,14 @@ export const ControlZonyxVibe: React.FC<ControlZonyxVibeProps> = ({
         >
           <img
             ref={headOfficialImgRef}
-            src={zonyxOfficialHeadUrl}
+            src={zHeadOfficial}
             alt=""
             draggable={false}
             className="absolute inset-0 w-full h-full object-contain block"
           />
           <img
             ref={headZenImgRef}
-            src={zonyxZenHeadUrl}
+            src={zHeadZen}
             alt=""
             draggable={false}
             className="absolute inset-0 w-full h-full object-contain block"
@@ -578,7 +586,7 @@ export const ControlZonyxVibe: React.FC<ControlZonyxVibeProps> = ({
           />
           <img
             ref={headFierceImgRef}
-            src={zonyxTekMidUrl}
+            src={zHeadTek}
             alt=""
             draggable={false}
             className="absolute inset-0 w-full h-full object-contain block"

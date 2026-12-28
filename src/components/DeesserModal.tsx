@@ -23,8 +23,10 @@ import {
 import { EffectPanel } from './EffectPanel';
 import { EffectParameter } from './EffectParameter';
 import { useI18n } from '../i18n';
+import { getThemePalette } from '../utils/themePalette';
 import { useGpuBloom } from '../utils/gpuBloom';
 import { useEffectPower } from '../utils/effectPower';
+import foundryKnobUrl from '../assets/themes/foundry/knob-1.webp';
 import './deesser.css';
 
 const INITIAL_DEESSER_UI: DeesserSettings = {
@@ -133,6 +135,12 @@ function ProcessingDial({ value, grDb, label, onChange }: ProcessingDialProps) {
   };
 
   const threshDb = -0.48 * value;
+  const pal = getThemePalette();
+  const isFoundry = pal.id === 'foundry';
+  const isDefault = pal.id === 'default';
+  const isMatrix = pal.id === 'matrix';
+  const foundryTickCount = 21;
+  const activeTickIdx = Math.round(norm * (foundryTickCount - 1));
 
   return (
     <div ref={wrapRef} className="zonyx-de-dial-wrap">
@@ -185,21 +193,51 @@ function ProcessingDial({ value, grDb, label, onChange }: ProcessingDialProps) {
       >
         <svg viewBox="0 0 156 156" aria-hidden="true">
           <defs>
-            <radialGradient id="zonyx-de-body" cx="50%" cy="38%" r="65%">
-              <stop offset="0%" stopColor={mx('#3d245a', '#0f7a2a')} />
-              <stop offset="72%" stopColor={mx('#211334', '#06180b')} />
-              <stop offset="100%" stopColor={mx('#140b21', '#030d06')} />
-            </radialGradient>
-            {/* Bloom halo strictly on green progress arc */}
-            <filter id="zonyx-de-green-bloom" x="-45%" y="-45%" width="190%" height="190%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation={lit ? '3.4' : '2.4'} result="g1" />
-              <feGaussianBlur in="SourceGraphic" stdDeviation={lit ? '7.5' : '5.0'} result="g2" />
-              <feMerge>
-                <feMergeNode in="g2" />
-                <feMergeNode in="g1" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
+            {isFoundry ? (
+              <>
+                <filter id="zonyx-de-foundry-tick-hot" x="-120%" y="-120%" width="340%" height="340%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="fh1" />
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="4.8" result="fh2" />
+                  <feMerge>
+                    <feMergeNode in="fh2" />
+                    <feMergeNode in="fh1" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="zonyx-de-foundry-tick-mid" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="2.0" result="fm1" />
+                  <feMerge>
+                    <feMergeNode in="fm1" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="zonyx-de-foundry-tick-soft" x="-90%" y="-90%" width="280%" height="280%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="fs1" />
+                  <feMerge>
+                    <feMergeNode in="fs1" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </>
+            ) : (
+              <>
+                <radialGradient id="zonyx-de-body" cx="50%" cy="38%" r="65%">
+                  <stop offset="0%" stopColor={isDefault ? '#3d245a' : isMatrix ? '#0f7a2a' : pal.knobBody} />
+                  <stop offset="72%" stopColor={isDefault ? '#211334' : isMatrix ? '#06180b' : pal.scopeBgDark} />
+                  <stop offset="100%" stopColor={isDefault ? '#140b21' : isMatrix ? '#030d06' : pal.scopeBgDark} />
+                </radialGradient>
+                {/* Bloom halo strictly on primary progress arc */}
+                <filter id="zonyx-de-green-bloom" x="-45%" y="-45%" width="190%" height="190%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation={lit ? '3.4' : '2.4'} result="g1" />
+                  <feGaussianBlur in="SourceGraphic" stdDeviation={lit ? '7.5' : '5.0'} result="g2" />
+                  <feMerge>
+                    <feMergeNode in="g2" />
+                    <feMergeNode in="g1" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </>
+            )}
             {/* Bloom halo strictly on red gain-reduction contour arc */}
             <filter id="zonyx-de-red-bloom" x="-45%" y="-45%" width="190%" height="190%">
               <feGaussianBlur in="SourceGraphic" stdDeviation="3.0" result="r1" />
@@ -212,75 +250,184 @@ function ProcessingDial({ value, grDb, label, onChange }: ProcessingDialProps) {
             </filter>
           </defs>
 
-          {/* Subtle dark tracks for green & red outer rings */}
-          <path
-            d={arcPath(78, 78, 60, startDeg, endDeg)}
-            fill="none"
-            stroke={mx('#2f2144', '#0b3d17')}
-            strokeWidth="6.5"
-            strokeLinecap="round"
-          />
-          <path
-            d={arcPath(78, 78, 69, startDeg, endDeg)}
-            fill="none"
-            stroke="rgba(255, 26, 46, 0.28)"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
+          {isFoundry ? (
+            <>
+              {/* Subtle outer red GR functional track */}
+              <path
+                d={arcPath(78, 78, 69, startDeg, endDeg)}
+                fill="none"
+                stroke="rgba(255, 42, 42, 0.16)"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
 
-          {/* Glowing neon-green progress contour arc */}
-          {norm > 0.005 && (
-            <path
-              d={arcPath(78, 78, 60, startDeg, valDeg)}
-              fill="none"
-              stroke={mx('#39ff14', '#00ff41')}
-              strokeWidth="6.5"
-              strokeLinecap="round"
-              filter="url(#zonyx-de-green-bloom)"
-            />
+              {/* 21 radial Foundry graduation ticks with 5-tick moving orange furnace glow */}
+              {Array.from({ length: foundryTickCount }, (_, idx) => {
+                const tickDeg = startDeg + (idx / (foundryTickCount - 1)) * (endDeg - startDeg);
+                const rad = ((tickDeg - 90) * Math.PI) / 180;
+                const x1 = 78 + 55.5 * Math.cos(rad);
+                const y1 = 78 + 55.5 * Math.sin(rad);
+                const x2 = 78 + 62.5 * Math.cos(rad);
+                const y2 = 78 + 62.5 * Math.sin(rad);
+                const dist = Math.abs(idx - activeTickIdx);
+                const stroke =
+                  dist === 0 ? '#f8cf9b' : dist === 1 ? '#f4941b' : dist === 2 ? '#d86410' : '#505764';
+                const strokeWidth = dist === 0 ? 2.8 : dist === 1 ? 2.3 : dist === 2 ? 2.0 : 1.6;
+                const opacity = dist === 0 ? 1 : dist === 1 ? 0.94 : dist === 2 ? 0.8 : 0.82;
+                const filter =
+                  dist === 0
+                    ? 'url(#zonyx-de-foundry-tick-hot)'
+                    : dist === 1
+                      ? 'url(#zonyx-de-foundry-tick-mid)'
+                      : dist === 2
+                        ? 'url(#zonyx-de-foundry-tick-soft)'
+                        : undefined;
+                return (
+                  <line
+                    key={idx}
+                    x1={x1.toFixed(2)}
+                    y1={y1.toFixed(2)}
+                    x2={x2.toFixed(2)}
+                    y2={y2.toFixed(2)}
+                    stroke={stroke}
+                    strokeWidth={strokeWidth}
+                    strokeLinecap="round"
+                    opacity={opacity}
+                    filter={filter}
+                  />
+                );
+              })}
+
+              {/* Functional real-time red gain-reduction outer contour arc */}
+              {grDb > 0.15 && (
+                <path
+                  d={arcPath(78, 78, 69, grStartDeg, valDeg)}
+                  fill="none"
+                  stroke={PUNCHY_RED}
+                  strokeWidth="4.4"
+                  strokeLinecap="round"
+                  filter="url(#zonyx-de-red-bloom)"
+                />
+              )}
+
+              {/* Real top-down knurled blackened steel P5 machine knob */}
+              <image
+                href={foundryKnobUrl}
+                x="30"
+                y="30"
+                width="96"
+                height="96"
+                transform={`rotate(${valDeg} 78 78)`}
+                style={{ pointerEvents: 'none' }}
+              />
+
+              {/* Crisp rotating pointer notch on the knob rim */}
+              <line
+                x1="78"
+                y1="44"
+                x2="78"
+                y2="35"
+                stroke="#f2e6d4"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                transform={`rotate(${valDeg} 78 78)`}
+              />
+
+              {/* Dark matte steel center bezel holding the digital percentage */}
+              <circle cx="78" cy="78" r="23" fill="#0c0e11" stroke="#454c59" strokeWidth="1.4" />
+              <text
+                x="78"
+                y="78.5"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill="#ffad48"
+                fontSize="16"
+                fontWeight="700"
+                fontFamily="'FoundryDseg7', 'JetBrains Mono', monospace"
+              >
+                {Math.round(value)}%
+              </text>
+            </>
+          ) : (
+            <>
+              {/* Subtle dark tracks for primary & red outer rings */}
+              <path
+                d={arcPath(78, 78, 60, startDeg, endDeg)}
+                fill="none"
+                stroke={isDefault ? '#2f2144' : isMatrix ? '#0b3d17' : pal.border}
+                strokeWidth="6.5"
+                strokeLinecap="round"
+              />
+              <path
+                d={arcPath(78, 78, 69, startDeg, endDeg)}
+                fill="none"
+                stroke="rgba(255, 26, 46, 0.28)"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+
+              {/* Glowing progress contour arc */}
+              {norm > 0.005 && (
+                <path
+                  d={arcPath(78, 78, 60, startDeg, valDeg)}
+                  fill="none"
+                  stroke={pal.primary}
+                  strokeWidth="6.5"
+                  strokeLinecap="round"
+                  filter="url(#zonyx-de-green-bloom)"
+                />
+              )}
+
+              {/* Glowing punchy red gain-reduction outer contour arc (exact same red as GR meter) */}
+              {grDb > 0.15 && (
+                <path
+                  d={arcPath(78, 78, 69, grStartDeg, valDeg)}
+                  fill="none"
+                  stroke={PUNCHY_RED}
+                  strokeWidth="4.4"
+                  strokeLinecap="round"
+                  filter="url(#zonyx-de-red-bloom)"
+                />
+              )}
+
+              {/* Unlit calm central dial cap (never lights up when moved) */}
+              <circle
+                cx="78"
+                cy="78"
+                r="46"
+                fill="url(#zonyx-de-body)"
+                stroke={isDefault ? '#7c56a8' : isMatrix ? '#00c83a' : pal.border}
+                strokeWidth="1.8"
+              />
+              <circle cx="78" cy="78" r="40" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+
+              {/* Crisp pointer needle */}
+              <line
+                x1="78"
+                y1="43"
+                x2="78"
+                y2="34"
+                stroke={isDefault || isMatrix ? '#ffffff' : pal.textPrimary}
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                transform={`rotate(${valDeg} 78 78)`}
+              />
+
+              {/* Large high-contrast readout centered inside dial (no space before %) */}
+              <text
+                x="78"
+                y="78"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill={isDefault || isMatrix ? '#ffffff' : pal.textPrimary}
+                fontSize="26"
+                fontWeight="700"
+                fontFamily="'JetBrains Mono', ui-monospace, monospace"
+              >
+                {Math.round(value)}%
+              </text>
+            </>
           )}
-
-          {/* Glowing punchy red gain-reduction outer contour arc (exact same red as GR meter) */}
-          {grDb > 0.15 && (
-            <path
-              d={arcPath(78, 78, 69, grStartDeg, valDeg)}
-              fill="none"
-              stroke={PUNCHY_RED}
-              strokeWidth="4.4"
-              strokeLinecap="round"
-              filter="url(#zonyx-de-red-bloom)"
-            />
-          )}
-
-          {/* Unlit calm central dial cap (never lights up when moved) */}
-          <circle cx="78" cy="78" r="46" fill="url(#zonyx-de-body)" stroke={mx('#7c56a8', '#00c83a')} strokeWidth="1.8" />
-          <circle cx="78" cy="78" r="40" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-
-          {/* Crisp pointer needle */}
-          <line
-            x1="78"
-            y1="43"
-            x2="78"
-            y2="34"
-            stroke="#ffffff"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            transform={`rotate(${valDeg} 78 78)`}
-          />
-
-          {/* Large high-contrast readout centered inside dial (no space before %) */}
-          <text
-            x="78"
-            y="78"
-            textAnchor="middle"
-            dominantBaseline="central"
-            fill="#ffffff"
-            fontSize="26"
-            fontWeight="700"
-            fontFamily="'JetBrains Mono', ui-monospace, monospace"
-          >
-            {Math.round(value)}%
-          </text>
         </svg>
       </button>
 
@@ -579,7 +726,8 @@ export function DeesserModal(p: Props) {
             const plotH = Math.max(1, h - padT - padB);
             const baseY = padT + plotH;
 
-            ctx.fillStyle = mx('#0d0815', '#000000');
+            const dePal = getThemePalette();
+            ctx.fillStyle = dePal.id === 'default' ? '#0d0815' : dePal.scopeBgDark;
             ctx.fillRect(0, 0, w, h);
 
             // Sharp rectangular highlight of active target frequency band window
@@ -588,9 +736,9 @@ export function DeesserModal(p: Props) {
             const xHigh = padL + hzToNormX(bandSpec.highHz) * plotW;
             const bandRight = bandSpec.openTop ? padL + plotW : xHigh;
             const bandGrad = ctx.createLinearGradient(0, padT, 0, baseY);
-            bandGrad.addColorStop(0, mx('rgba(179, 77, 255, 0.15)', 'rgba(0, 255, 65, 0.15)'));
-            bandGrad.addColorStop(0.65, mx('rgba(179, 77, 255, 0.07)', 'rgba(0, 255, 65, 0.07)'));
-            bandGrad.addColorStop(1, mx('rgba(179, 77, 255, 0.02)', 'rgba(0, 255, 65, 0.02)'));
+            bandGrad.addColorStop(0, dePal.id === 'default' ? 'rgba(179, 77, 255, 0.15)' : `rgba(${dePal.secondaryRgb}, 0.18)`);
+            bandGrad.addColorStop(0.65, dePal.id === 'default' ? 'rgba(179, 77, 255, 0.07)' : `rgba(${dePal.secondaryRgb}, 0.09)`);
+            bandGrad.addColorStop(1, dePal.id === 'default' ? 'rgba(179, 77, 255, 0.02)' : `rgba(${dePal.secondaryRgb}, 0.02)`);
             ctx.fillStyle = bandGrad;
             ctx.fillRect(xLow, padT, Math.max(2, bandRight - xLow), plotH);
 
@@ -611,13 +759,13 @@ export function DeesserModal(p: Props) {
             ctx.textBaseline = 'top';
             for (const hz of SPEC_TICKS) {
               const x = Math.round(padL + hzToNormX(hz) * plotW) + 0.5;
-              ctx.strokeStyle = mx('rgba(130, 108, 166, 0.15)', 'rgba(0, 200, 58, 0.18)');
+              ctx.strokeStyle = dePal.scopeGridMinor;
               ctx.lineWidth = 1;
               ctx.beginPath();
               ctx.moveTo(x, padT);
               ctx.lineTo(x, baseY);
               ctx.stroke();
-              ctx.fillStyle = mx('rgba(240, 232, 255, 0.9)', 'rgba(184, 255, 160, 0.9)');
+              ctx.fillStyle = dePal.scopeAxisText;
               ctx.fillText(hz >= 1000 ? `${hz / 1000}k` : String(hz), x, baseY + 6);
             }
 
@@ -626,12 +774,12 @@ export function DeesserModal(p: Props) {
             ctx.textBaseline = 'middle';
             for (const grTick of [0, 6, 12, 18, 24]) {
               const y = Math.round(padT + (grTick / 24) * plotH) + 0.5;
-              ctx.strokeStyle = grTick === 0 ? mx('rgba(179, 77, 255, 0.32)', 'rgba(0, 255, 65, 0.32)') : mx('rgba(130, 108, 166, 0.14)', 'rgba(0, 200, 58, 0.16)');
+              ctx.strokeStyle = grTick === 0 ? dePal.scopeGridMajor : dePal.scopeGridMinor;
               ctx.beginPath();
               ctx.moveTo(padL, y);
               ctx.lineTo(w - padR, y);
               ctx.stroke();
-              ctx.fillStyle = mx('rgba(240, 232, 255, 0.9)', 'rgba(184, 255, 160, 0.9)');
+              ctx.fillStyle = dePal.scopeAxisText;
               ctx.fillText(grTick === 0 ? '0 dB' : `-${grTick}`, padL - 6, y);
             }
 
@@ -693,11 +841,11 @@ export function DeesserModal(p: Props) {
                 ctx.closePath();
                 const waveFill = ctx.createLinearGradient(0, padT, 0, baseY);
                 if (isDiff) {
-                  waveFill.addColorStop(0, mx('rgba(196, 102, 255, 0.38)', 'rgba(184, 255, 87, 0.38)'));
-                  waveFill.addColorStop(1, mx('rgba(140, 42, 240, 0.04)', 'rgba(184, 255, 87, 0.04)'));
+                  waveFill.addColorStop(0, dePal.id === 'default' ? 'rgba(196, 102, 255, 0.38)' : `rgba(${dePal.secondaryRgb}, 0.40)`);
+                  waveFill.addColorStop(1, dePal.id === 'default' ? 'rgba(140, 42, 240, 0.04)' : `rgba(${dePal.secondaryRgb}, 0.04)`);
                 } else {
-                  waveFill.addColorStop(0, mx('rgba(57, 255, 20, 0.25)', 'rgba(0, 255, 65, 0.25)'));
-                  waveFill.addColorStop(1, mx('rgba(57, 255, 20, 0.02)', 'rgba(0, 255, 65, 0.02)'));
+                  waveFill.addColorStop(0, dePal.id === 'default' ? 'rgba(57, 255, 20, 0.25)' : `rgba(${dePal.primaryRgb}, 0.32)`);
+                  waveFill.addColorStop(1, dePal.id === 'default' ? 'rgba(57, 255, 20, 0.02)' : `rgba(${dePal.primaryRgb}, 0.03)`);
                 }
                 ctx.fillStyle = waveFill;
                 ctx.fill();
@@ -737,13 +885,14 @@ export function DeesserModal(p: Props) {
                     }
                     ctx.closePath();
                     const vioFill = ctx.createLinearGradient(0, padT, 0, baseY);
-                    vioFill.addColorStop(0, mx('rgba(216, 128, 255, 0.84)', 'rgba(184, 255, 87, 0.84)'));
-                    vioFill.addColorStop(0.55, mx('rgba(176, 66, 255, 0.58)', 'rgba(150, 230, 60, 0.58)'));
-                    vioFill.addColorStop(1, mx('rgba(136, 36, 232, 0.32)', 'rgba(100, 190, 40, 0.32)'));
+                    vioFill.addColorStop(0, dePal.id === 'default' ? 'rgba(216, 128, 255, 0.84)' : `rgba(${dePal.secondaryRgb}, 0.82)`);
+                    vioFill.addColorStop(0.55, dePal.id === 'default' ? 'rgba(176, 66, 255, 0.58)' : `rgba(${dePal.secondaryRgb}, 0.54)`);
+                    vioFill.addColorStop(1, dePal.id === 'default' ? 'rgba(136, 36, 232, 0.32)' : `rgba(${dePal.secondaryRgb}, 0.28)`);
                     ctx.fillStyle = vioFill;
                     ctx.fill();
 
-                    // Crisp angular upper violet peak outline
+                    // Crisp angular upper peak outline
+                    const deSec = dePal.id === 'default' ? dePal.secondary : dePal.scopeSecondary;
                     ctx.save();
                     ctx.beginPath();
                     for (let i = 0; i < carved.length; i++) {
@@ -753,17 +902,20 @@ export function DeesserModal(p: Props) {
                     ctx.lineJoin = 'miter';
                     ctx.miterLimit = 4;
                     if (gpuOn) {
-                      ctx.shadowColor = mx('#c86bff', '#b8ff57');
+                      ctx.shadowColor = deSec;
                       ctx.shadowBlur = 7;
                     }
-                    ctx.strokeStyle = mx('#dc91ff', '#b8ff57');
+                    ctx.strokeStyle = deSec;
                     ctx.lineWidth = 1.75;
                     ctx.stroke();
                     ctx.restore();
                   }
                 }
 
-                // 3. Crisp live playback wave stroke (neon green + luminous green halo when GPU is active)
+                // 3. Crisp live playback wave stroke
+                const deWaveStroke = isDiff
+                  ? (dePal.id === 'default' ? dePal.secondary : dePal.scopeSecondary)
+                  : (dePal.id === 'default' ? dePal.primary : dePal.scopePrimary);
                 ctx.save();
                 ctx.beginPath();
                 for (let i = 0; i < pts.length; i++) {
@@ -774,14 +926,14 @@ export function DeesserModal(p: Props) {
                 ctx.lineJoin = 'miter';
                 ctx.miterLimit = 4;
                 if (gpuOn) {
-                  ctx.strokeStyle = isDiff ? mx('rgba(204, 112, 255, 0.56)', 'rgba(184, 255, 87, 0.56)') : mx('rgba(57, 255, 20, 0.54)', 'rgba(0, 255, 65, 0.54)');
+                  ctx.strokeStyle = isDiff ? `rgba(${dePal.secondaryRgb}, 0.54)` : `rgba(${dePal.primaryRgb}, 0.54)`;
                   ctx.lineWidth = 3.2;
-                  ctx.shadowColor = isDiff ? mx('#c86bff', '#b8ff57') : mx('#39ff14', '#00ff41');
+                  ctx.shadowColor = deWaveStroke;
                   ctx.shadowBlur = 12;
                   ctx.stroke();
                   ctx.shadowBlur = 5;
                 }
-                ctx.strokeStyle = isDiff ? mx('#d484ff', '#b8ff57') : mx('#39ff14', '#00ff41');
+                ctx.strokeStyle = deWaveStroke;
                 ctx.lineWidth = 1.85;
                 ctx.stroke();
                 ctx.restore();
@@ -791,7 +943,7 @@ export function DeesserModal(p: Props) {
             // Target band label cleanly seated above the 0 dB line
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            ctx.fillStyle = mx('#39ff14', '#00ff41');
+            ctx.fillStyle = getThemePalette().primary;
             ctx.font = 'bold 12px "JetBrains Mono", monospace';
             const bandCenter = Math.max(padL + 66, Math.min(w - padR - 66, (xLow + bandRight) * 0.5));
             ctx.fillText(`${tx(bandSpec.labelFr, bandSpec.labelEn, latestLang.current)} (${bandSpec.rangeText})`, bandCenter, 6);

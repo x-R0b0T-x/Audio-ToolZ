@@ -109,7 +109,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
       aria-modal="true"
     >
       <div
-        className="w-full max-w-xl rounded-lg border shadow-2xl overflow-hidden"
+        className="zonyx-batch-modal w-full max-w-xl rounded-lg border shadow-2xl overflow-hidden"
         style={{
           backgroundColor: 'var(--bg-panel)',
           borderColor: 'var(--border-subtle)',

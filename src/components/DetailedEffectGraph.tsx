@@ -10,6 +10,7 @@ import {widthFromWheel,canDragBand} from '../utils/eqGestures.mjs';
 import { BloomSceneRenderer, cssColorToRgb01, type Rgb01 } from '../utils/webglBloom';
 import { isWebGL2Available, useGpuMode } from '../utils/gpuMode';
 import { useTheme } from '../utils/theme';
+import { getThemePalette, useThemePalette } from '../utils/themePalette';
 import { useI18n } from '../i18n';
 type Props = { scroll?:number; eq: boolean; bands: Band[]; source: Float32Array[]; fullSource?: Float32Array[]; selectionStart?: number; output: Float32Array[] | null; rate: number; params: Dynamics; trace: Trace | null; highlightedBand?: number | null; onBandHover?: (i: number | null) => void; onBandChange: (i: number, patch: Partial<Band>) => void };
 /* Le graphique de l'égaliseur est dessiné en pixels réels (aucune déformation) :
@@ -82,7 +83,8 @@ type DragState = { pointer: number; band: number; x: number; y: number; sx: numb
 export function DetailedEffectGraph(props: Props) {
   const { theme } = useTheme();
   const { lang } = useI18n(), langRef = useRef(lang); langRef.current = lang;
-  const activeColors = theme === 'matrix' ? MATRIX_BAND_COLORS : colors;
+  const themePalette = useThemePalette();
+  const activeColors = themePalette.eqBands;
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), bloomCanvas = useRef<HTMLCanvasElement>(null), bloomRenderer = useRef<BloomSceneRenderer | null>(null), latest = useRef(props); latest.current = props;
   const selectedBand=useRef<number|null>(null),dragging=useRef<DragState|null>(null),[activeBand,setActiveBand]=useState<number|null>(null);
   const [gpuEnabled] = useGpuMode();
@@ -172,14 +174,15 @@ export function DetailedEffectGraph(props: Props) {
             const top = Math.min(20000, p.rate * .45), g = geometry(sizeRef.current, top);
             const isMatrix = document.documentElement.getAttribute('data-theme') === 'matrix';
             const bandSig = p.bands.map(b => `${b.frequency.toFixed(1)},${b.gainDb.toFixed(2)},${b.q.toFixed(2)},${b.type ?? 'peaking'},${b.order ?? 2}`).join(';');
-            const key = `${specPos}|${w}|${h}|${g.w}|${g.h}|${bandSig}|${useBloom ? 1 : 0}|${isMatrix ? 'm' : 'd'}`;
+            const key = `${specPos}|${w}|${h}|${g.w}|${g.h}|${bandSig}|${useBloom ? 1 : 0}|${getThemePalette().id}`;
             if (playing || key !== lastKey) {
               lastKey = key;
               ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
               const bins = fft.read(specSource, specPos), columns = Math.max(1, Math.floor(g.w * dpr)), colWidth = g.w / columns, base = g.t + g.h;
               if (smooth.length !== columns) smooth = new Float32Array(columns);
               const level = new Float32Array(columns);
-              const rgbs = isMatrix ? MATRIX_BAND_RGBS : BAND_RGBS;
+              const palEq = getThemePalette();
+              const rgbs = palEq.eqBands.map(c => cssColorToRgb01(c));
               const colColors: Rgb01[] = new Array(columns);
               const sortedEntries = sortBandColorEntries(p.bands, rgbs);
               const fallDecay = Math.exp(-dt / 0.12);
@@ -258,10 +261,16 @@ export function DetailedEffectGraph(props: Props) {
                   bloomRedPts.push({ x: x * gDpr, y: clamp(y(-reduction), t, t + ph) * gDpr });
                 }
               }
-              if(points.length){ctx.beginPath();ctx.moveTo(points[0][0],y(0));points.forEach(([x,py])=>ctx.lineTo(x,py));ctx.lineTo(points[points.length-1][0],y(0));ctx.closePath();ctx.fillStyle=isMatrix?'#7dffa028':'#8ceeff28';ctx.fill();ctx.beginPath();points.forEach(([x,py],i)=>i?ctx.lineTo(x,py):ctx.moveTo(x,py));ctx.strokeStyle=isMatrix?'#7dffa0':'#b9f7ff';ctx.lineWidth=1.7;ctx.stroke();}ctx.restore();
+              const palL = getThemePalette();
+              if(points.length){ctx.beginPath();ctx.moveTo(points[0][0],y(0));points.forEach(([x,py])=>ctx.lineTo(x,py));ctx.lineTo(points[points.length-1][0],y(0));ctx.closePath();ctx.fillStyle=palL.id==='default'?'#8ceeff28':`rgba(${palL.tertiaryRgb},0.16)`;ctx.fill();ctx.beginPath();points.forEach(([x,py],i)=>i?ctx.lineTo(x,py):ctx.moveTo(x,py));ctx.strokeStyle=palL.id==='default'?'#b9f7ff':palL.tertiary;ctx.lineWidth=1.7;ctx.stroke();}ctx.restore();
             }
-            const line=(db:number,color:string)=>{ctx.fillStyle=color;ctx.fillRect(l,y(db),pw,1.5);};line(p.params.input,isMatrix?'#b8ff57':'#ffb45e');line(clamp(p.params.ceiling,CEILING_RANGE.min,CEILING_RANGE.max),isMatrix?'#00ff41':'#39ff14');
-            ctx.fillStyle=isMatrix?'#b8ff57':'#ffb45e';ctx.fillText(`Gain ${signedDb(p.params.input,1)} dB`,l+3,15);ctx.fillStyle=isMatrix?'#00ff41':'#39ff14';ctx.textAlign='right';ctx.fillText(`${langRef.current==='fr'?'Plafond':'Ceiling'} ${signedDb(p.params.ceiling,1)} dB`,l+pw,15);ctx.textAlign='left';ctx.fillStyle=isMatrix?'#7dffa0':'#b9f7ff';ctx.fillText(langRef.current==='fr'?'Réduction de gain':'Gain reduction',l+3,31);ctx.fillStyle='#fff';ctx.fillText(`−${span.toFixed(2)} s`,l,r.height-5);ctx.fillText('0 s',l+pw-20,r.height-5);
+            const palLine = getThemePalette();
+            const gainLineCol = palLine.id==='default'?'#ffb45e':palLine.secondary;
+            const ceilLineCol = palLine.id==='default'?'#39ff14':palLine.primary;
+            const redTextCol = palLine.id==='default'?'#b9f7ff':palLine.tertiary;
+            const axisTextCol = palLine.id==='default'?'#fff':palLine.textPrimary;
+            const line=(db:number,color:string)=>{ctx.fillStyle=color;ctx.fillRect(l,y(db),pw,1.5);};line(p.params.input,gainLineCol);line(clamp(p.params.ceiling,CEILING_RANGE.min,CEILING_RANGE.max),ceilLineCol);
+            ctx.fillStyle=gainLineCol;ctx.fillText(`Gain ${signedDb(p.params.input,1)} dB`,l+3,15);ctx.fillStyle=ceilLineCol;ctx.textAlign='right';ctx.fillText(`${langRef.current==='fr'?'Plafond':'Ceiling'} ${signedDb(p.params.ceiling,1)} dB`,l+pw,15);ctx.textAlign='left';ctx.fillStyle=redTextCol;ctx.fillText(langRef.current==='fr'?'Réduction de gain':'Gain reduction',l+3,31);ctx.fillStyle=axisTextCol;ctx.fillText(`−${span.toFixed(2)} s`,l,r.height-5);ctx.fillText('0 s',l+pw-20,r.height-5);
 
             if (useBloom && glr) {
               glr.beginFrame(gw, gh);
@@ -285,7 +294,7 @@ export function DetailedEffectGraph(props: Props) {
   }, []);
   return <div className="zonyx-graph-block"><div ref={host} className="zonyx-graph detailed"><canvas ref={canvas} aria-hidden="true"/>{gpuActive && <canvas ref={bloomCanvas} aria-hidden="true" style={{ pointerEvents: 'none' }}/>}
     {props.eq ? <svg width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`} aria-label={tx("Spectre et réponse de l’égaliseur", "Equalizer spectrum and response", lang)}>{[-18,-12,-6,0,6,12,18].map(db => <g key={db}><line x1={geo.l} x2={geo.l+geo.w} y1={geo.gy(db)} y2={geo.gy(db)} stroke={db===0?'#ffffff40':'#ffffff22'}/><text x={geo.l-9} y={geo.gy(db)+4.5} textAnchor="end">{signedDb(db,0)}</text></g>)}{GRID_FREQUENCIES.filter(f=>f<=max).map(f=><g key={f}><line x1={geo.fx(f)} x2={geo.fx(f)} y1={geo.t} y2={geo.t+geo.h} stroke="#ffffff15"/><text x={geo.fx(f)} y={geo.t+geo.h+21} textAnchor="middle">{f>=1000?`${f/1000}k`:f}</text></g>)}<path d={curve} fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round"/></svg> : <span className="zonyx-graph-caption">{props.params.mode === 'limiter' ? (tx("Plafond", "Ceiling", lang)) : (tx("Seuil", "Threshold", lang))} {signedDb(props.params.mode === 'limiter' ? props.params.ceiling : props.params.threshold,1)} dBFS</span>}
-    {props.eq && props.bands.map((b,i)=><button type="button" key={i} data-eq-band={i} data-band-lit={props.highlightedBand===i?'true':undefined} data-dragging={activeBand===i?'true':undefined} onFocus={()=>{selectedBand.current=i;}} onPointerEnter={()=>props.onBandHover?.(i)} onPointerLeave={()=>props.onBandHover?.(null)} className="zonyx-eq-point" style={{left:geo.fx(b.frequency),top:geo.gy(hasGain(b)?b.gainDb:0),borderColor:activeColors[i]}} aria-label={lang==='fr'?`Bande ${i+1}, ${Math.round(b.frequency)} Hz, ${signedDb(b.gainDb,1)} dB, largeur Q ${b.q}`:`Band ${i+1}, ${Math.round(b.frequency)} Hz, ${signedDb(b.gainDb,1)} dB, Q width ${b.q}`}
+    {props.eq && props.bands.map((b,i)=><button type="button" key={i} data-eq-band={i} data-band-lit={props.highlightedBand===i?'true':undefined} data-dragging={activeBand===i?'true':undefined} onFocus={()=>{selectedBand.current=i;}} onPointerEnter={()=>props.onBandHover?.(i)} onPointerLeave={()=>props.onBandHover?.(null)} className="zonyx-eq-point" style={{left:geo.fx(b.frequency),top:geo.gy(hasGain(b)?b.gainDb:0),borderColor:activeColors[i],...(themePalette.id!=='default'?({'--zonyx-point-color':activeColors[i]} as React.CSSProperties):{})}} aria-label={lang==='fr'?`Bande ${i+1}, ${Math.round(b.frequency)} Hz, ${signedDb(b.gainDb,1)} dB, largeur Q ${b.q}`:`Band ${i+1}, ${Math.round(b.frequency)} Hz, ${signedDb(b.gainDb,1)} dB, Q width ${b.q}`}
       onPointerDown={e=>{if(e.button===0){e.preventDefault();selectedBand.current=i;setActiveBand(i);const g=geometry(sizeRef.current,max);dragging.current={pointer:e.pointerId,band:i,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,px:g.fx(b.frequency),py:g.gy(hasGain(b)?b.gainDb:0),axis:null};e.currentTarget.focus();e.currentTarget.setPointerCapture(e.pointerId);}}}
       onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
       onPointerMove={e=>{const d=dragging.current;if(!d||d.band!==i||!canDragBand(e.pointerId,d.pointer,e.buttons,e.currentTarget.hasPointerCapture(e.pointerId)))return;const g=geometry(sizeRef.current,max);let dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;if(e.altKey){if(d.axis===null){const ax=Math.abs(e.clientX-d.sx),ay=Math.abs(e.clientY-d.sy);if(ax+ay>=4)d.axis=ax>=ay?'x':'y';}if(d.axis==='x')dy=0;else if(d.axis==='y')dx=0;else{dx=0;dy=0;}}else d.axis=null;const k=e.shiftKey?.1:1;d.px=clamp(d.px+dx*k,g.l,g.l+g.w);d.py=clamp(d.py+dy*k,g.t,g.t+g.h);let f=g.freqAt(d.px),db=g.dbAt(d.py);if(e.ctrlKey){const grid=GRID_FREQUENCIES.filter(v=>v<=max);f=grid.reduce((a,v)=>Math.abs(Math.log(v/f))<Math.abs(Math.log(a/f))?v:a,grid[0]);db=Math.round(db/3)*3;}props.onBandChange(i,{frequency:clamp(Number(f.toFixed(e.shiftKey?1:0)),20,max),gainDb:hasGain(b)?Number(clamp(db,-18,18).toFixed(e.shiftKey?2:1)):b.gainDb});}}

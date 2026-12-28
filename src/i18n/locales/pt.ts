@@ -73,6 +73,7 @@ export const corePt: Record<string, string> = {
   "theme.foundry": "Foundry (Forja)",
   "theme.candy": "Candy (Bolhas)",
   "theme.metallic": "Metálico (Hi-Fi)",
+  "theme.dream": "Dream (Nuvens)",
   "settings.inputTitle": "Dispositivo de entrada de áudio / Microfone",
   "settings.detect": "Detetar placas de som",
   "settings.refreshAria": "Atualizar lista de dispositivos",

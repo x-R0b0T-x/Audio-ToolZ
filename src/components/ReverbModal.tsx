@@ -29,6 +29,7 @@ import { EffectParameter } from './EffectParameter';
 import { EffectPanel } from './EffectPanel';
 import { PositionLabel } from './PositionLabel';
 import { createTx, tx } from '../i18n/uiStrings';
+import { getThemePalette } from '../utils/themePalette';
 import { useI18n } from '../i18n';
 import './effectStudioStandard.css';
 import './reverbPanel.css';
@@ -626,7 +627,7 @@ export function ReverbModal(p: Props) {
             <div className="zonyx-rv-room" ref={room}>
               {gpuActive && <canvas ref={bloomCanvas} className="zonyx-rv-bloom" aria-hidden="true" />}
               <svg viewBox="0 0 200 200" role="img" aria-label={`${T('Taille de la pièce', 'Room size')} : ${Math.round(settings.size)} %`}>
-                <circle ref={view} cx="100" cy="100" r={16+settings.size*.7} stroke="#39ff14" strokeWidth="3" fill="none" />
+                <circle ref={view} cx="100" cy="100" r={16+settings.size*.7} stroke={getThemePalette().primary} strokeWidth="3" fill="none" />
               </svg>
             </div>
 

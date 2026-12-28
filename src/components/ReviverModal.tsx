@@ -20,6 +20,7 @@ import {
 import { EffectPanel } from './EffectPanel';
 import { EffectParameter } from './EffectParameter';
 import { useI18n } from '../i18n';
+import { getThemePalette } from '../utils/themePalette';
 import { useGpuBloom } from '../utils/gpuBloom';
 import { useEffectPower } from '../utils/effectPower';
 import { createVisualLoop, readVisualQualityMode, resolveVisualQualityBudget } from '../utils/visualQuality';
@@ -377,11 +378,13 @@ export function ReviverModal(p: Props) {
 
             const isMatrix = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'matrix';
 
-            // Dark background & fine white reference grid
+            const palBg = getThemePalette();
+
+            // Background & fine reference grid
             const bg = ctx.createLinearGradient(0, 0, 0, h);
-            bg.addColorStop(0, isMatrix ? '#000000' : '#090711');
-            bg.addColorStop(0.5, isMatrix ? '#020804' : '#0e0918');
-            bg.addColorStop(1, isMatrix ? '#000000' : '#090711');
+            bg.addColorStop(0, palBg.scopeBg);
+            bg.addColorStop(0.5, palBg.scopeBgAlt);
+            bg.addColorStop(1, palBg.scopeBg);
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, w, h);
 
@@ -486,10 +489,11 @@ export function ReviverModal(p: Props) {
               const effectiveMix = callbacks.current.rackManaged ? 100 : s.mix;
               const mixFactor = bypassed ? 0 : effectiveMix / 100;
               const liftNorm = Math.min(1, mixFactor * ((s.shape * 0.45 + s.life * 0.55 + s.input * 0.2) / 100));
-              const waveGreen = '#39ff14';
-              const flareColor = isMatrix ? '#00ff41' : '#b34dff';
-              const flareRgb = isMatrix ? '0, 255, 65' : '179, 77, 255';
-              const flareSparkRgb = isMatrix ? '125, 255, 160' : '200, 77, 255';
+              const pal = getThemePalette();
+              const waveGreen = pal.primary;
+              const flareColor = pal.secondary;
+              const flareRgb = pal.secondaryRgb;
+              const flareSparkRgb = pal.tertiaryRgb;
 
               const strokeWaveEdges = () => {
                 ctx.beginPath();
@@ -522,11 +526,11 @@ export function ReviverModal(p: Props) {
               strokeWaveEdges();
               ctx.restore();
 
-              // Layer 3: Pixel-crisp neon green (#39ff14) bipolar columns matching loaded track detail
+              // Layer 3: Pixel-crisp theme primary bipolar columns
               const waveGrad = ctx.createLinearGradient(0, midY - ampPx, 0, midY + ampPx);
-              waveGrad.addColorStop(0, '#39ff14');
-              waveGrad.addColorStop(0.5, '#1ed410');
-              waveGrad.addColorStop(1, '#39ff14');
+              waveGrad.addColorStop(0, waveGreen);
+              waveGrad.addColorStop(0.5, pal.tertiary);
+              waveGrad.addColorStop(1, waveGreen);
 
               ctx.save();
               ctx.strokeStyle = waveGrad;
@@ -684,21 +688,21 @@ export function ReviverModal(p: Props) {
               <div className="zonyx-rev-hud">
                 <span className="zonyx-rev-badge">
                   <span className="zonyx-rev-badge-key">
-                    <span className="zonyx-rev-dot" style={{ background: mx('#c86bff', '#7dffa0') }} />
+                    <span className="zonyx-rev-dot" style={{ background: getThemePalette().secondary }} />
                     {tx("COFFRE", "BODY", lang)}
                   </span>
                   <span ref={hudBodyRef} className="zonyx-rev-badge-val">+0.0 dB</span>
                 </span>
                 <span className="zonyx-rev-badge">
                   <span className="zonyx-rev-badge-key">
-                    <span className="zonyx-rev-dot" style={{ background: '#39ff14' }} />
+                    <span className="zonyx-rev-dot" style={{ background: getThemePalette().primary }} />
                     {tx("CLARTÉ", "CLARITY", lang)}
                   </span>
                   <span ref={hudClarityRef} className="zonyx-rev-badge-val">+0.0 dB</span>
                 </span>
                 <span className="zonyx-rev-badge">
                   <span className="zonyx-rev-badge-key">
-                    <span className="zonyx-rev-dot" style={{ background: '#e8fff2' }} />
+                    <span className="zonyx-rev-dot" style={{ background: getThemePalette().tertiary }} />
                     {tx("ÉCLAT", "AIR", lang)}
                   </span>
                   <span ref={hudAirRef} className="zonyx-rev-badge-val">+0.0 dB</span>

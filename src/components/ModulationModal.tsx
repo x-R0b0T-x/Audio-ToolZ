@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { tx } from '../i18n/uiStrings';
+import { getThemePalette } from '../utils/themePalette';
 import { audioEngine, type PreviewBand } from '../audio/engine';
 import { hydrateRackParams, syncRackManagedSlot, type RackManagedBinding } from '../audio/rackManagedBinding';
 import type { AudioDocument } from '../audio/types';
@@ -67,8 +68,11 @@ const VOICE_COLORS_DEFAULT = ['#39ff14', '#c86bff', '#4dbeff', '#ff5cc8'] as con
 const VOICE_COLORS_MATRIX = ['#00ff41', '#8cff9e', '#00c864', '#d4ff00'] as const;
 const GHOST_COLORS_DEFAULT = ['#c86bff', '#4dbeff'] as const;
 const GHOST_COLORS_MATRIX = ['#8cff9e', '#00c864'] as const;
-const voiceColors = () => (isMatrixTheme() ? VOICE_COLORS_MATRIX : VOICE_COLORS_DEFAULT);
-const ghostColors = () => (isMatrixTheme() ? GHOST_COLORS_MATRIX : GHOST_COLORS_DEFAULT);
+const voiceColors = () => getThemePalette().modVoices;
+const ghostColors = () => {
+  const pal = getThemePalette();
+  return [pal.secondary, pal.tertiary] as const;
+};
 
 /**
  * Compact stepped knob matching EffectParameter compact's exact 50x50 geometry & label alignment
@@ -220,6 +224,7 @@ function ModulationScope({ kind, settings, lang }: { kind: Kind; settings: Modul
           }
           const ctx = canvas.getContext('2d');
           if (ctx) {
+            const pal = getThemePalette();
             const s = liveRef.current;
             const gpuOn = gpuRef.current;
             const isFr = langRef.current === 'fr';
@@ -243,7 +248,7 @@ function ModulationScope({ kind, settings, lang }: { kind: Kind; settings: Modul
             const midY = padT + plotH * 0.5;
             const reach = plotH * 0.39;
 
-            ctx.fillStyle = mx('#0d0815', '#000000');
+            ctx.fillStyle = pal.id === 'default' ? '#0d0815' : pal.scopeBgDark;
             ctx.fillRect(0, 0, w, h);
 
             // Fine crisp white oscilloscope grid (vertical + horizontal lines)
@@ -286,7 +291,7 @@ function ModulationScope({ kind, settings, lang }: { kind: Kind; settings: Modul
               ctx.moveTo(padL, y);
               ctx.lineTo(padL + plotW, y);
               ctx.stroke();
-              ctx.fillStyle = tk.frac === 0 ? '#ffffff' : mx('rgba(240, 234, 255, 0.9)', 'rgba(184, 255, 160, 0.9)');
+              ctx.fillStyle = tk.frac === 0 ? '#ffffff' : (pal.id === 'default' ? 'rgba(240, 234, 255, 0.9)' : pal.scopeAxisText);
               ctx.fillText(tk.text, padL - 8, y);
             }
 
@@ -321,9 +326,9 @@ function ModulationScope({ kind, settings, lang }: { kind: Kind; settings: Modul
                 ctx.lineTo(waveRight, midY);
                 ctx.closePath();
                 const fillGrad = ctx.createLinearGradient(0, midY - reach, 0, midY + reach);
-                fillGrad.addColorStop(0, `rgba(${isMatrixTheme() ? '0, 255, 65' : '57, 255, 20'}, ${(0.18 * alpha).toFixed(3)})`);
-                fillGrad.addColorStop(0.5, mx('rgba(57, 255, 20, 0.01)', 'rgba(0, 255, 65, 0.01)'));
-                fillGrad.addColorStop(1, `rgba(${isMatrixTheme() ? '0, 255, 65' : '57, 255, 20'}, ${(0.18 * alpha).toFixed(3)})`);
+                fillGrad.addColorStop(0, `rgba(${pal.primaryRgb}, ${(0.18 * alpha).toFixed(3)})`);
+                fillGrad.addColorStop(0.5, `rgba(${pal.primaryRgb}, 0.01)`);
+                fillGrad.addColorStop(1, `rgba(${pal.primaryRgb}, ${(0.18 * alpha).toFixed(3)})`);
                 ctx.fillStyle = fillGrad;
                 ctx.fill();
               }
@@ -443,7 +448,7 @@ function ModulationScope({ kind, settings, lang }: { kind: Kind; settings: Modul
             let lx = padL + plotW - totalLegendW;
             for (let i = 0; i < legendItems.length; i++) {
               if (i > 0) {
-                ctx.fillStyle = mx('rgba(220, 210, 240, 0.55)', 'rgba(125, 255, 160, 0.55)');
+                ctx.fillStyle = pal.id === 'default' ? 'rgba(220, 210, 240, 0.55)' : pal.scopeAxisText;
                 ctx.fillText(sep, lx, 6);
                 lx += ctx.measureText(sep).width;
               }
@@ -454,7 +459,7 @@ function ModulationScope({ kind, settings, lang }: { kind: Kind; settings: Modul
 
             // Bottom time axis hints
             ctx.font = '600 10.5px "JetBrains Mono", monospace';
-            ctx.fillStyle = mx('rgba(220, 210, 242, 0.72)', 'rgba(125, 255, 160, 0.72)');
+            ctx.fillStyle = pal.id === 'default' ? 'rgba(220, 210, 242, 0.72)' : pal.scopeAxisText;
             ctx.textBaseline = 'top';
             ctx.textAlign = 'left';
             ctx.fillText(`-${SCOPE_WINDOW_SEC.toFixed(0)} s`, padL, padT + plotH + 6);
@@ -749,7 +754,7 @@ export function ModulationModal(p: Props) {
               <div className="zonyx-mod-hud" aria-live="off">
                 <span className="zonyx-mod-badge is-delay">
                   <span className="zonyx-mod-badge-key">
-                    <span className="zonyx-mod-dot" style={{ background: mx('#c86bff', '#8cff9e') }} />
+                    <span className="zonyx-mod-dot" style={{ background: getThemePalette().secondary }} />
                     {tx("RET", "DLY", lang)}
                   </span>
                   <span className="zonyx-mod-badge-val">
@@ -757,7 +762,7 @@ export function ModulationModal(p: Props) {
                   </span>
                 </span>
                 <span className="zonyx-mod-badge is-osc">
-                  <span className="zonyx-mod-dot" style={{ background: '#39ff14' }} />
+                  <span className="zonyx-mod-dot" style={{ background: getThemePalette().primary }} />
                   <span className="zonyx-mod-badge-key">LFO</span>
                   <span className="zonyx-mod-badge-val">{`${rateHz.toFixed(2)} Hz`}</span>
                 </span>

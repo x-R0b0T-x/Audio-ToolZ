@@ -95,7 +95,7 @@ export const menuFr: Record<string, string> = {
   "bar.zoomOut": "Zoom arrière",
   "bar.zoomSel": "Zoom sur la sélection",
   "bar.zoomFit": "Vue totale",
-  "bar.popClick": "Pop/Clic (sélectionnez une portion)",
+  "bar.popClick": "Z-Pop/Clic (sélectionnez une portion)",
   "bar.bpm": "Détecteur de BPM (Ctrl+B)",
   "bar.mastering": "Z-Mastering (Ctrl+Shift+M)"
 };
@@ -197,7 +197,7 @@ export const menuEn: Record<string, string> = {
   "bar.zoomOut": "Zoom out",
   "bar.zoomSel": "Zoom to selection",
   "bar.zoomFit": "Full view",
-  "bar.popClick": "Pop/Click (select a portion)",
+  "bar.popClick": "Z-Pop/Click (select a portion)",
   "bar.bpm": "BPM detector (Ctrl+B)",
   "bar.mastering": "Z-Mastering (Ctrl+Shift+M)"
 };

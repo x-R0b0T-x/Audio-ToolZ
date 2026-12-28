@@ -24,6 +24,7 @@ import {
   type DelayWorkletPacket,
 } from '../audio/delayWorklet';
 import { BloomSceneRenderer, cssColorToRgb01 } from '../utils/webglBloom';
+import { getThemePalette } from '../utils/themePalette';
 import { isWebGL2Available, useGpuMode } from '../utils/gpuMode';
 import { createVisualLoop, readVisualQualityMode, resolveVisualQualityBudget } from '../utils/visualQuality';
 import { DelayModeSwitch, Knob } from './EffectControls';
@@ -144,11 +145,18 @@ function DelayScope({ settings }: { settings: DelaySettings }) {
         c2.height = ph;
       }
       const ctx = c2.getContext('2d');
-      const isMatrix = document.documentElement.getAttribute('data-theme') === 'matrix';
-      const evenHex = isMatrix ? '#7dffa0' : '#c84dff';
-      const oddHex = '#39ff14';
-      const evenRgb = isMatrix ? DELAY_MATRIX_MINT : DELAY_VIOLET;
-      const oddRgb = DELAY_GREEN;
+      const pal = getThemePalette();
+      const darkCustomScope = pal.id !== 'default';
+      const evenHex = darkCustomScope ? pal.scopeSecondary : pal.delayEven;
+      const oddHex = darkCustomScope ? pal.scopePrimary : pal.delayOdd;
+      const evenRgb = cssColorToRgb01(evenHex);
+      const oddRgb = cssColorToRgb01(oddHex);
+      const scopeBg = darkCustomScope ? pal.scopeBgDark : pal.scopeBg;
+      const scopeGridMajor = darkCustomScope ? pal.scopeGridMajor : pal.gridMajor;
+      const scopeGridMinor = darkCustomScope ? pal.scopeGridMinor : pal.gridMinor;
+      const scopeAxisText = darkCustomScope ? pal.scopeAxisText : pal.axisText;
+      const scopeWireHex = darkCustomScope ? pal.scopeTertiary : pal.textPrimary;
+      const wireRgb = cssColorToRgb01(scopeWireHex);
 
       const { settings: st, lang: curLang, gpuActive: curGpu } = live.current;
       const t = now * 0.001;
@@ -200,12 +208,12 @@ function DelayScope({ settings }: { settings: DelaySettings }) {
       if (ctx) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = isMatrix ? '#000000' : '#090711';
+        ctx.fillStyle = scopeBg;
         ctx.fillRect(0, 0, w, h);
         ctx.lineWidth = 1;
         for (let s = 0; s < slots; s++) {
           const sx = padX + ((s + 0.5) / slots) * spanW;
-          ctx.strokeStyle = 'rgba(255,255,255,0.055)';
+          ctx.strokeStyle = scopeGridMinor;
           ctx.beginPath();
           ctx.moveTo(sx, 0);
           ctx.lineTo(sx, h);
@@ -213,27 +221,27 @@ function DelayScope({ settings }: { settings: DelaySettings }) {
         }
         for (let s = 1; s < slots; s++) {
           const gx = padX + (s / slots) * spanW;
-          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+          ctx.strokeStyle = scopeGridMajor;
           ctx.beginPath();
           ctx.moveTo(gx, 0);
           ctx.lineTo(gx, h);
           ctx.stroke();
         }
-        for (const [ry, alpha] of [[0.25, 0.14], [0.5, 0.22], [0.75, 0.14]] as const) {
-          ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+        for (const [ry] of [[0.25, 0.14], [0.5, 0.22], [0.75, 0.14]] as const) {
+          ctx.strokeStyle = ry === 0.5 ? scopeGridMajor : scopeGridMinor;
           ctx.beginPath();
           ctx.moveTo(padX, h * ry);
           ctx.lineTo(w, h * ry);
           ctx.stroke();
         }
-        ctx.fillStyle = '#ffffffcc';
+        ctx.fillStyle = scopeAxisText;
         ctx.font = '600 10px system-ui,sans-serif';
         ctx.textBaseline = 'middle';
         ctx.fillText(tx("G", "L", curLang), 8, h * 0.25);
         ctx.fillText(tx("D", "R", curLang), 8, h * 0.75);
 
         const dryH = h * 0.36;
-        ctx.strokeStyle = '#ffffff';
+        ctx.strokeStyle = scopeWireHex;
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(padX, midY - dryH);
@@ -241,11 +249,11 @@ function DelayScope({ settings }: { settings: DelaySettings }) {
         ctx.stroke();
 
         ctx.save();
-        ctx.strokeStyle = '#ffffff';
+        ctx.strokeStyle = scopeWireHex;
         ctx.lineWidth = 2;
         ctx.globalAlpha = 0.9;
-        if (budget.allowShadowBlur) {
-          ctx.shadowColor = '#ffffff';
+        if (budget.allowShadowBlur && (!pal.isLight || darkCustomScope)) {
+          ctx.shadowColor = scopeWireHex;
           ctx.shadowBlur = 6;
         }
         ctx.lineJoin = 'round';
@@ -261,7 +269,7 @@ function DelayScope({ settings }: { settings: DelaySettings }) {
           ctx.fillStyle = p.dotHex;
           if (budget.allowShadowBlur) {
             ctx.shadowColor = p.dotHex;
-            ctx.shadowBlur = 12;
+            ctx.shadowBlur = pal.isLight ? 6 : 12;
           }
           ctx.beginPath();
           ctx.arc(p.x, p.cy, 4.8, 0, Math.PI * 2);
@@ -275,7 +283,7 @@ function DelayScope({ settings }: { settings: DelaySettings }) {
         }
       }
 
-      const glr = curGpu && budget.allowBloom ? bloomRenderer.current : null;
+      const glr = curGpu && budget.allowBloom && (!pal.isLight || darkCustomScope) ? bloomRenderer.current : null;
       const glNode = bloomCanvas.current;
       if (glr && glNode) {
         if (glNode.width !== pw || glNode.height !== ph) {
@@ -284,13 +292,13 @@ function DelayScope({ settings }: { settings: DelaySettings }) {
         }
         glr.beginFrame(pw, ph);
         const dryH = h * 0.36;
-        glr.addLine(padX * dpr, (midY - dryH) * dpr, padX * dpr, (midY + dryH) * dpr, 2.4 * dpr, DELAY_WHITE, 0.78);
+        glr.addLine(padX * dpr, (midY - dryH) * dpr, padX * dpr, (midY + dryH) * dpr, 2.4 * dpr, wireRgb, 0.78);
         const trail = [
-          { x: padX * dpr, y: midY * dpr, color: DELAY_WHITE },
-          ...pts.map((p) => ({ x: p.x * dpr, y: p.cy * dpr, color: DELAY_WHITE })),
-          { x: w * dpr, y: midY * dpr, color: DELAY_WHITE },
+          { x: padX * dpr, y: midY * dpr, color: wireRgb },
+          ...pts.map((p) => ({ x: p.x * dpr, y: p.cy * dpr, color: wireRgb })),
+          { x: w * dpr, y: midY * dpr, color: wireRgb },
         ];
-        if (trail.length >= 2) glr.addPolyline(trail, 2.0 * dpr, DELAY_WHITE, 0.9);
+        if (trail.length >= 2) glr.addPolyline(trail, 2.0 * dpr, wireRgb, 0.9);
         for (let i = 0; i < pts.length; i++) {
           const p = pts[i];
           glr.addFlare(p.x * dpr, p.cy * dpr, (14 + 8 * p.ampNorm) * dpr, p.dotRgb, 1.2, 0.95, t + (i + 1) * 0.4);

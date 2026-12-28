@@ -14,6 +14,7 @@ import {FilterShape} from './FilterShape';
 import { useEffectPower } from '../utils/effectPower';
 import { useControlActivity } from '../utils/useControlActivity';
 import { useTheme } from '../utils/theme';
+import { useThemePalette } from '../utils/themePalette';
 import { useI18n } from '../i18n';
 import { createTx } from '../i18n/uiStrings';
 import './advancedEffects.css';
@@ -40,6 +41,7 @@ function EqBandFreqKnob({
 }) {
   const drag = useRef<{ x: number; y: number; frac: number } | null>(null);
   const activity = useControlActivity();
+  const pal = useThemePalette();
   const safeMin = Math.max(20, min);
   const safeMax = Math.max(safeMin + 1, max);
   const clamped = Math.max(safeMin, Math.min(safeMax, value));
@@ -132,7 +134,7 @@ function EqBandFreqKnob({
       }}
     >
       <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
-        <path d={trackD} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="3.2" strokeLinecap="round" />
+        <path d={trackD} fill="none" stroke={pal.isLight ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.16)'} strokeWidth="3.2" strokeLinecap="round" />
         {activeD && (
           <path
             d={activeD}
@@ -142,13 +144,13 @@ function EqBandFreqKnob({
             strokeLinecap="round"
           />
         )}
-        <circle cx={cx} cy={cy} r="13.5" fill="#231736" stroke="rgba(255,255,255,0.22)" strokeWidth="1.2" />
+        <circle cx={cx} cy={cy} r="13.5" fill={pal.id === 'default' ? '#231736' : pal.knobRim} stroke={pal.id === 'default' ? 'rgba(255,255,255,0.22)' : pal.border} strokeWidth="1.2" />
         <line
           x1={cx}
           y1={cy - 4}
           x2={cx}
           y2={cy - 11.5}
-          stroke="#ffffff"
+          stroke={pal.id === 'default' ? '#ffffff' : pal.textPrimary}
           strokeWidth="2.8"
           strokeLinecap="round"
           transform={`rotate(${angle} ${cx} ${cy})`}
@@ -166,7 +168,7 @@ type Props = {
 export function AdvancedEffects(props: Props) {
   const { theme } = useTheme();
   const { lang } = useI18n(), T = createTx(lang);
-  const activeColors = theme === 'matrix' ? MATRIX_BAND_COLORS : colors;
+  const activeColors = useThemePalette().eqBands;
   const power = useEffectPower();
   const doc = props.document, eq = props.effect === 'eq';
   const range=useMemo(()=>{const r=targetRange(doc.selection,doc.channels[0]?.length??0);return {startSample:r.start,endSample:r.end};},[doc]);

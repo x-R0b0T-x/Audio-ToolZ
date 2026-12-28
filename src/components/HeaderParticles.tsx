@@ -153,6 +153,7 @@ export function HeaderParticles({
         const bound = firstBtn ? firstBtn.getBoundingClientRect().left : innerWidth - 110;
         lastRightBound = bound;
         const span = Math.max(0, Math.round(bound - r.right));
+        node.style.setProperty('--duel-span', `${span}px`);
         const allDuel = clashCanvas ? [...canvases, clashCanvas] : canvases;
         allDuel.forEach((c) => {
           c.style.width = `${span + 2 * PAD}px`;
@@ -254,6 +255,7 @@ export function HeaderParticles({
       const isFoundry = themeAttr === 'foundry';
       const isCandy = themeAttr === 'candy';
       const isMetallic = themeAttr === 'metallic';
+      const isDream = themeAttr === 'dream';
 
       canvases.forEach((c, i) => {
         const arc = arcs[i];
@@ -428,11 +430,12 @@ export function HeaderParticles({
           const hiVal = sampleTrail(arc.hiTrail, trailU);
           const lowVal = sampleTrail(arc.lowTrail, trailU);
 
+          const effAmp = isFoundry && isDuel ? 9.5 : MAX_AMP;
           pts.push([
             x,
-            MID + envelope * MAX_AMP * ampBoost * hiVal,
+            MID + envelope * effAmp * ampBoost * hiVal,
           ]);
-          vio.push([x, MID + envelope * MAX_AMP * 1.18 * ampBoost * lowVal]);
+          vio.push([x, MID + envelope * effAmp * 1.12 * ampBoost * lowVal]);
         }
 
         const flip = isDuel ? i === 1 : i === 0;
@@ -454,32 +457,40 @@ export function HeaderParticles({
               ? [1.0, 0.43, 0.78]
               : isMetallic
                 ? [1.0, 0.62, 0.14]
-                : isMatrix
-                  ? [0.55, 1.0, 0.68]
-                  : [0.92, 0.38, 1.0];
+                : isDream
+                  ? [0.24, 0.66, 1.0]
+                  : isMatrix
+                    ? [0.55, 1.0, 0.68]
+                    : [0.92, 0.38, 1.0];
           const lowEnd: [number, number, number] = isFoundry
             ? [0.85, 0.16, 0.02]
             : isCandy
               ? [0.76, 0.56, 1.0]
               : isMetallic
                 ? [0.85, 0.38, 0.02]
-                : isMatrix
-                  ? [0.05, 0.88, 0.28]
-                  : [0.68, 0.14, 1.0];
+                : isDream
+                  ? [0.10, 0.48, 0.90]
+                  : isMatrix
+                    ? [0.05, 0.88, 0.28]
+                    : [0.68, 0.14, 1.0];
           const hiStart: [number, number, number] = isFoundry
             ? [1.0, 0.88, 0.42]
             : isCandy
               ? [0.22, 0.84, 1.0]
               : isMetallic
                 ? [0.15, 0.78, 1.0]
-                : [0.30, 1.0, 0.16];
+                : isDream
+                  ? [0.96, 0.99, 1.0]
+                  : [0.30, 1.0, 0.16];
           const hiEnd: [number, number, number] = isFoundry
             ? [1.0, 0.52, 0.08]
             : isCandy
               ? [0.36, 0.95, 0.78]
               : isMetallic
                 ? [0.06, 0.54, 0.92]
-                : [0.12, 0.96, 0.08];
+                : isDream
+                  ? [0.49, 0.89, 0.95]
+                  : [0.12, 0.96, 0.08];
 
           glr.beginFrame(c.width, c.height);
           glr.drawRibbon(glVio, ((isDuel ? 3.6 : 2.8) + arc.lowPulse * 1.8) * sx, lowStart, lowEnd, vioAlpha, tSec, sparkle);
@@ -499,7 +510,7 @@ export function HeaderParticles({
             for (let s = 1; s <= br.len; s++) {
               px += step * 0.9;
               py += br.dir * step * (0.32 + 0.52 * br.seed[s % 12]) * (s % 2 ? 1 : -0.4);
-              py = Math.max(8, Math.min(HEIGHT - 8, py));
+              py = isFoundry && isDuel ? Math.max(MID - 11, Math.min(MID + 11, py)) : Math.max(8, Math.min(HEIGHT - 8, py));
               bp.push(mapPt([px, py]));
             }
             const cStart = br.violet ? lowStart : hiStart;
@@ -542,6 +553,11 @@ export function HeaderParticles({
           g.addColorStop(0.55, '#26c8ff');
           g.addColorStop(0.88, isDuel ? '#0e8be6b8' : '#0e8be677');
           g.addColorStop(1, '#0e8be600');
+        } else if (isDream) {
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.45, '#7ee2f2');
+          g.addColorStop(0.88, isDuel ? '#3ea8ffb8' : '#3ea8ff77');
+          g.addColorStop(1, '#3ea8ff00');
         } else {
           g.addColorStop(0, '#4dff29');
           g.addColorStop(0.55, '#39ff14');
@@ -565,6 +581,11 @@ export function HeaderParticles({
           violet.addColorStop(0.55, '#ff9824');
           violet.addColorStop(0.88, isDuel ? '#d96200b8' : '#d9620077');
           violet.addColorStop(1, '#ff982400');
+        } else if (isDream) {
+          violet.addColorStop(0, '#e8f6ff');
+          violet.addColorStop(0.50, '#3ea8ff');
+          violet.addColorStop(0.88, isDuel ? '#1876d2b8' : '#1876d277');
+          violet.addColorStop(1, '#3ea8ff00');
         } else if (isMatrix) {
           violet.addColorStop(0, '#8dffae');
           violet.addColorStop(0.55, '#00e043');
@@ -577,10 +598,10 @@ export function HeaderParticles({
           violet.addColorStop(1, '#b34dff00');
         }
 
-        const lowGlowColor = isFoundry ? '#ff5800' : isCandy ? '#ff6ec7' : isMetallic ? '#ff9824' : isMatrix ? '#00ff41' : '#b34dff';
-        const hiGlowColor = isFoundry ? '#ffad1f' : isCandy ? '#38d6ff' : isMetallic ? '#26c8ff' : '#39ff14';
-        const hiCoreColor = isFoundry ? '#fff0ad' : isCandy ? '#ffffff' : isMetallic ? '#e0f8ff' : '#dcffd6';
-        const lowCoreColor = isFoundry ? '#ffd08a' : isCandy ? '#fff0fa' : isMetallic ? '#ffefc4' : '#f2d9ff';
+        const lowGlowColor = isFoundry ? '#ff5800' : isCandy ? '#ff6ec7' : isMetallic ? '#ff9824' : isDream ? '#3ea8ff' : isMatrix ? '#00ff41' : '#b34dff';
+        const hiGlowColor = isFoundry ? '#ffad1f' : isCandy ? '#38d6ff' : isMetallic ? '#26c8ff' : isDream ? '#7ee2f2' : '#39ff14';
+        const hiCoreColor = isFoundry ? '#fff0ad' : isCandy ? '#ffffff' : isMetallic ? '#e0f8ff' : isDream ? '#ffffff' : '#dcffd6';
+        const lowCoreColor = isFoundry ? '#ffd08a' : isCandy ? '#fff0fa' : isMetallic ? '#ffefc4' : isDream ? '#eaf6ff' : '#f2d9ff';
         const vioAlpha2d = arc.lowPulse < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.lowPulse * 0.92);
         const grnAlpha2d = arc.highEnv < 0.02 ? 0 : Math.min(1.0, 0.18 + arc.highEnv * 0.92);
 
@@ -604,7 +625,7 @@ export function HeaderParticles({
           for (let s = 1; s <= br.len; s++) {
             px += step * 0.9;
             py += br.dir * step * (0.32 + 0.52 * br.seed[s % 12]) * (s % 2 ? 1 : -0.4);
-            py = Math.max(8, Math.min(HEIGHT - 8, py));
+            py = isFoundry && isDuel ? Math.max(MID - 11, Math.min(MID + 11, py)) : Math.max(8, Math.min(HEIGHT - 8, py));
             bp.push([px, py]);
           }
           const colour = br.violet ? lowGlowColor : hiGlowColor;
@@ -663,8 +684,8 @@ export function HeaderParticles({
                 s === 0 && targetClash > 0.65
                   ? '#ffffff'
                   : bassDom
-                  ? (isMetallic ? '#ff9824' : isMatrix ? '#7dffa0' : '#c276ff')
-                  : (isMetallic ? '#26c8ff' : '#39ff14');
+                  ? (isMetallic ? '#ff9824' : isDream ? '#3ea8ff' : isMatrix ? '#7dffa0' : '#c276ff')
+                  : (isMetallic ? '#26c8ff' : isDream ? '#7ee2f2' : '#39ff14');
               clashSparks.push({
                 x: cx + (Math.random() - 0.5) * 4,
                 y: cy + (Math.random() - 0.5) * 6,
@@ -681,7 +702,7 @@ export function HeaderParticles({
                 r: 3,
                 maxR: 16 + targetClash * 14,
                 life: 1,
-                color: bassDom ? (isMetallic ? '#ff9824' : isMatrix ? '#00ff41' : '#b34dff') : (isMetallic ? '#26c8ff' : '#39ff14'),
+                color: bassDom ? (isMetallic ? '#ff9824' : isDream ? '#3ea8ff' : isMatrix ? '#00ff41' : '#b34dff') : (isMetallic ? '#26c8ff' : isDream ? '#7ee2f2' : '#39ff14'),
               });
             }
           }
@@ -692,8 +713,8 @@ export function HeaderParticles({
 
           if (clashEnergy > 0.04) {
             const rad = 10 + clashEnergy * 18;
-            const bassColor = isMetallic ? 'rgba(255, 152, 36,' : isMatrix ? 'rgba(0, 255, 65,' : 'rgba(196, 82, 255,';
-            const trebleColor = isMetallic ? 'rgba(38, 200, 255,' : 'rgba(57, 255, 20,';
+            const bassColor = isMetallic ? 'rgba(255, 152, 36,' : isDream ? 'rgba(62, 168, 255,' : isMatrix ? 'rgba(0, 255, 65,' : 'rgba(196, 82, 255,';
+            const trebleColor = isMetallic ? 'rgba(38, 200, 255,' : isDream ? 'rgba(126, 226, 242,' : 'rgba(57, 255, 20,';
             const grad = cCtx.createRadialGradient(cx, cy, 0.5, cx, cy, rad);
             grad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, clashEnergy * 0.85)})`);
             grad.addColorStop(0.32, meetLow >= meetHi ? `${bassColor} ${Math.min(0.85, clashEnergy * 0.72)})` : `${trebleColor} ${Math.min(0.85, clashEnergy * 0.72)})`);
@@ -767,9 +788,11 @@ export function HeaderParticles({
       data-mode={mode}
       aria-hidden="true"
     >
-      <canvas data-side="left" />
-      <canvas data-side="right" />
-      {mode === 'right-duel' && <canvas data-side="clash" />}
+      <span className="zonyx-header-bulb">
+        <canvas data-side="left" />
+        <canvas data-side="right" />
+        {mode === 'right-duel' && <canvas data-side="clash" />}
+      </span>
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { getThemePalette } from '../utils/themePalette';
 import { tx } from '../i18n/uiStrings';
 import { audioEngine } from '../audio/engine';
 import { compressorTransferDb, type Dynamics } from '../audio/advancedDsp';
@@ -133,10 +134,11 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
 
       const p = paramsRef.current;
       const isEn = enRef.current;
-      const isMatrix = document.documentElement.getAttribute('data-theme') === 'matrix';
-      const green = isMatrix ? '#00ff41' : '#39ff14';
-      const violet = isMatrix ? '#7dffa0' : '#b34dff';
-      const grColor = isMatrix ? '#b8ff57' : '#85eaff';
+      const pal = getThemePalette();
+      const isMatrix = pal.id === 'matrix';
+      const green = pal.primary;
+      const violet = pal.secondary;
+      const grColor = pal.tertiary;
 
       const dtSec = Math.min(0.1, Math.max(0.001, dtMs / 1000));
       const playing = audioEngine.isPlaying;
@@ -171,8 +173,8 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
       const h = r.height;
       const g = getPlotRect(w, h);
 
-      // 1. Fond studio sombre
-      ctx.fillStyle = isMatrix ? '#020804' : '#080513';
+      // 1. Fond studio sombre aligne au theme
+      ctx.fillStyle = pal.id === 'default' ? '#080513' : pal.scopeBgDark;
       ctx.fillRect(0, 0, w, h);
 
       // 2. Grille dB (-60 .. 0 dB, pas de 6 dB, graduations tous les 12 dB)
@@ -182,7 +184,7 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
         const x = Math.round(dbToX(dbVal, g)) + 0.5;
         const y = Math.round(dbToY(dbVal, g)) + 0.5;
         const major = dbVal % 12 === 0;
-        ctx.strokeStyle = major ? 'rgba(179, 77, 255, 0.22)' : 'rgba(255, 255, 255, 0.06)';
+        ctx.strokeStyle = major ? pal.scopeGridMajor : pal.scopeGridMinor;
         ctx.beginPath();
         ctx.moveTo(x, g.top);
         ctx.lineTo(x, g.top + g.height);
@@ -191,7 +193,7 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
         ctx.stroke();
 
         if (major) {
-          ctx.fillStyle = 'rgba(220, 210, 255, 0.72)';
+          ctx.fillStyle = pal.id === 'default' ? 'rgba(220, 210, 255, 0.72)' : pal.scopeAxisText;
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
           ctx.fillText(`${dbVal}`, g.left - 6, y);
@@ -202,7 +204,7 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
       }
 
       // Étiquettes d'axes
-      ctx.fillStyle = 'rgba(220, 210, 255, 0.85)';
+      ctx.fillStyle = pal.id === 'default' ? 'rgba(220, 210, 255, 0.85)' : pal.scopeAxisText;
       ctx.font = '700 9.5px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
@@ -227,9 +229,9 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
       if (halfK > 0.05) {
         const kx0 = dbToX(threshInDb - halfK, g);
         const kx1 = dbToX(threshInDb + halfK, g);
-        ctx.fillStyle = isMatrix ? 'rgba(0, 255, 65, 0.10)' : 'rgba(179, 77, 255, 0.16)';
+        ctx.fillStyle = pal.id === 'default' ? 'rgba(179, 77, 255, 0.16)' : `rgba(${pal.secondaryRgb}, 0.14)`;
         ctx.fillRect(kx0, g.top, Math.max(1, kx1 - kx0), g.height);
-        ctx.strokeStyle = isMatrix ? 'rgba(125, 255, 160, 0.35)' : 'rgba(179, 77, 255, 0.42)';
+        ctx.strokeStyle = pal.id === 'default' ? 'rgba(179, 77, 255, 0.42)' : pal.scopeSecondary;
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
         ctx.moveTo(kx0, g.top);
@@ -269,10 +271,10 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
         curveY[i] = dbToY(outDb, g);
       }
 
-      // Remplissage subtil sous la courbe
+      // Remplissage subtil sous la courbe aligne au theme
       const fillGrad = ctx.createLinearGradient(0, g.top, 0, g.top + g.height);
-      fillGrad.addColorStop(0, isMatrix ? 'rgba(0, 255, 65, 0.24)' : 'rgba(57, 255, 20, 0.22)');
-      fillGrad.addColorStop(0.6, isMatrix ? 'rgba(0, 255, 65, 0.08)' : 'rgba(179, 77, 255, 0.12)');
+      fillGrad.addColorStop(0, `rgba(${pal.primaryRgb}, 0.24)`);
+      fillGrad.addColorStop(0.6, `rgba(${pal.secondaryRgb}, 0.12)`);
       fillGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = fillGrad;
       ctx.beginPath();
@@ -287,7 +289,7 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
       // Halo doux sans shadowBlur coûteux + courbe néon nette
       ctx.lineJoin = p.knee <= 0.05 ? 'miter' : 'round';
       ctx.lineCap = 'round';
-      ctx.strokeStyle = isMatrix ? 'rgba(0, 255, 65, 0.26)' : 'rgba(57, 255, 20, 0.26)';
+      ctx.strokeStyle = `rgba(${pal.primaryRgb}, 0.28)`;
       ctx.lineWidth = 5.5;
       ctx.beginPath();
       for (let i = 0; i < CURVE_SAMPLES; i++) {
@@ -300,7 +302,7 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
       ctx.lineWidth = 2.2;
       ctx.stroke();
 
-      // 7. Point temps réel (véritables Input & Output du Worklet — non forcé sur la courbe statique !)
+      // 7. Point temps réel (véritables Input & Output du Worklet - non forcé sur la courbe statique !)
       if (playing && smoothInDb > MIN_DB - 2) {
         const liveX = dbToX(smoothInDb, g);
         const liveY = dbToY(smoothOutDb, g);
@@ -329,7 +331,7 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
         ctx.setLineDash([]);
 
         // Bille temps réel
-        ctx.fillStyle = isMatrix ? 'rgba(0, 255, 65, 0.32)' : 'rgba(133, 234, 255, 0.34)';
+        ctx.fillStyle = pal.id === 'default' ? 'rgba(133, 234, 255, 0.34)' : isMatrix ? 'rgba(0, 255, 65, 0.32)' : `rgba(${pal.primaryRgb}, 0.34)`;
         ctx.beginPath();
         ctx.arc(liveX, liveY, 9, 0, Math.PI * 2);
         ctx.fill();
@@ -346,7 +348,7 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
       const activeTarget = dragRef.current?.target ?? hoverRef.current;
 
       // Poignée Threshold
-      ctx.fillStyle = activeTarget === 'threshold' ? green : '#1b112e';
+      ctx.fillStyle = activeTarget === 'threshold' ? green : pal.scopeBgDark;
       ctx.strokeStyle = activeTarget === 'threshold' ? '#ffffff' : violet;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -355,7 +357,7 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
       ctx.stroke();
 
       // Poignée Ratio sur la pente
-      ctx.fillStyle = activeTarget === 'ratio' ? green : '#1b112e';
+      ctx.fillStyle = activeTarget === 'ratio' ? green : pal.scopeBgDark;
       ctx.strokeStyle = activeTarget === 'ratio' ? '#ffffff' : green;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -385,10 +387,10 @@ export function CompressorTransferGraph({ params, latestPacketRef, onParamsChang
         5
       );
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#e4d8ff';
+      ctx.fillStyle = pal.id === 'default' ? '#e4d8ff' : pal.scopeAxisText;
       ctx.fillText(
         `THR ${signedDb(p.threshold, 1)} dB · RATIO ${p.ratio.toFixed(1)}:1`,
-        g.left + g.width - 2,
+        pal.id === 'default' ? g.left + g.width - 2 : g.left + g.width - 10,
         5
       );
 

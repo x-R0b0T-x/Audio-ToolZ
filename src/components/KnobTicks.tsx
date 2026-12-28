@@ -111,10 +111,10 @@ export function KnobTicks({ fraction, count, center, inner, outer }: Props) {
           if (core > 0.05) {
             layers.push(`drop-shadow(0 0 ${(1.2 + core * 1.8).toFixed(2)}px rgba(255, 255, 255, ${(core * 0.95).toFixed(2)}))`);
           }
-          layers.push(`drop-shadow(0 0 ${r1}px rgba(57, 255, 20, ${a1}))`);
-          layers.push(`drop-shadow(0 0 ${r2}px rgba(57, 255, 20, ${a2}))`);
+          layers.push(`drop-shadow(0 0 ${r1}px rgba(var(--th-halo-rgb, 57, 255, 20), ${a1}))`);
+          layers.push(`drop-shadow(0 0 ${r2}px rgba(var(--th-halo-rgb, 57, 255, 20), ${a2}))`);
           if (glow > 0.35) {
-            layers.push(`drop-shadow(0 0 ${r3}px rgba(57, 255, 20, ${a3}))`);
+            layers.push(`drop-shadow(0 0 ${r3}px rgba(var(--th-halo-rgb, 57, 255, 20), ${a3}))`);
           }
           filter = layers.join(' ');
         }

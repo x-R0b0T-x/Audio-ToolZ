@@ -227,7 +227,7 @@ export const JoinFilesModal: React.FC<JoinFilesModalProps> = ({
       }}
     >
       <div
-        className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl border shadow-2xl overflow-hidden"
+        className="zonyx-join-modal w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl border shadow-2xl overflow-hidden"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-strong)',

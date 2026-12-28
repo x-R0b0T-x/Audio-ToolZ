@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getThemePalette } from '../utils/themePalette';
 import { useI18n } from '../i18n';
 import { tu } from '../i18n/uiStrings';
 import {
@@ -692,12 +693,12 @@ const desktopAvailable = isZSplitterDesktopAvailable();
                 </span>
                 <span className="ztag-pill ztag-pill-green">{Math.round(progress.percent)} %</span>
               </div>
-              <div style={{ height: 7, borderRadius: 999, background: 'rgba(179,77,255,0.2)', overflow: 'hidden' }}>
+              <div style={{ height: 7, borderRadius: 999, background: `rgba(${getThemePalette().secondaryRgb},0.22)`, overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${Math.min(100, Math.max(0, progress.percent))}%`,
                     height: '100%',
-                    background: 'linear-gradient(90deg, #b34dff, #39ff14)',
+                    background: `linear-gradient(90deg, ${getThemePalette().secondary}, ${getThemePalette().primary})`,
                     transition: 'width 0.15s',
                   }}
                 />
@@ -715,7 +716,7 @@ const desktopAvailable = isZSplitterDesktopAvailable();
               {result.results.map((r) => (
                 <div key={`${r.trackNumber}-${r.outputPath}`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
                   {r.status === 'ok' ? (
-                    <CheckCircle2 size={13} color="#39ff14" />
+                    <CheckCircle2 size={13} color={getThemePalette().primary} />
                   ) : (
                     <AlertTriangle size={13} color={r.status === 'cancelled' ? '#fbbf24' : '#f87171'} />
                   )}
@@ -730,7 +731,7 @@ const desktopAvailable = isZSplitterDesktopAvailable();
         </div>
 
         <footer className="ztag-footer">
-          <div style={{ fontSize: 11, color: '#39ff14', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: 11, color: getThemePalette().primary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {statusMessage ?? tu("Le fichier audio source n’est jamais modifié ni supprimé.", lang)}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

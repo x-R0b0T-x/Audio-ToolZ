@@ -8,6 +8,7 @@ import {PositionLabel} from './PositionLabel';
 import {useFineSlider,roundTo} from './useFineSlider';
 import { audioEngine } from '../audio/engine';
 import { useI18n } from '../i18n';
+import { useThemePalette } from '../utils/themePalette';
 import type { DelayMode } from '../audio/musicalDelay';
 
 export const EffectMeter: React.FC = () => {
@@ -88,6 +89,7 @@ interface FaderProps {
   min: number; max: number; step: number; display: string; onChange: (value: number) => void;
 }
 export const Fader: React.FC<FaderProps> = (p) => {
+  const pal = useThemePalette();
   const fine = p.step / 10, clampValue = (v: number) => Math.max(p.min, Math.min(p.max, v));
   const activity = useControlActivity();
   const slider = useFineSlider({ min: p.min, max: p.max, value: p.value, step: p.step, fineStep: fine, onChange: p.onChange, onStart: activity.begin, onEnd: activity.end });
@@ -108,7 +110,7 @@ export const Fader: React.FC<FaderProps> = (p) => {
             p.onChange(clampValue(roundTo(p.value + (e.key === 'ArrowUp' || e.key === 'ArrowRight' ? s : -s), fine)));
           }}
           className="studio-fader-vertical cursor-pointer"
-          style={{ writingMode: 'vertical-lr', direction: 'rtl', height: 144, width: 28, accentColor: '#45f882', pointerEvents: 'none', '--mh-fill': `${Math.max(0, Math.min(100, ((p.value - p.min) / Math.max(1e-6, p.max - p.min)) * 100))}%` } as React.CSSProperties} />
+          style={{ writingMode: 'vertical-lr', direction: 'rtl', height: 144, width: 28, accentColor: pal.id === 'default' ? '#45f882' : pal.primary, pointerEvents: 'none', '--mh-fill': `${Math.max(0, Math.min(100, ((p.value - p.min) / Math.max(1e-6, p.max - p.min)) * 100))}%` } as React.CSSProperties} />
       </div>
       <EffectMeter />
     </div><output className="text-xs font-mono-tabular text-[var(--accent-secondary)]">{signedDbLabel(p.display)}</output>
@@ -117,6 +119,7 @@ export const Fader: React.FC<FaderProps> = (p) => {
 interface KnobProps { label: string; value: number; min?: number; max: number; step?: number; ticks?: number; defaultValue: number; display: string; onChange: (value: number) => void; small?: boolean; disabled?: boolean; }
 export const Knob: React.FC<KnobProps> = (p) => {
   const { lang } = useI18n();
+  const pal = useThemePalette();
   const drag = useRef<{ x: number; y: number; acc: number } | null>(null);
   const activity=useControlActivity();
   const min = p.min ?? 0;
@@ -144,9 +147,9 @@ export const Knob: React.FC<KnobProps> = (p) => {
       }}>
       <svg width={p.small ? 72 : 100} height={p.small ? 72 : 100} viewBox="0 0 100 100" aria-hidden="true">
         <KnobTicks fraction={fraction} count={tickCount} center={50} inner={38} outer={45}/>
-        <circle cx="50" cy="50" r="31" fill="#3d2466" stroke="#bd93f9" strokeWidth="2" />
-        <circle cx="50" cy="50" r="27" fill="#922bec" stroke="#c276ff" />
-        <line x1="50" y1="29" x2="50" y2="22" stroke="#45f882" strokeWidth="3.5" strokeLinecap="round" transform={`rotate(${angle} 50 50)`} />
+        <circle cx="50" cy="50" r="31" fill={pal.id === 'default' ? '#3d2466' : pal.knobRim} stroke={pal.id === 'default' ? '#bd93f9' : pal.knobStroke} strokeWidth="2" />
+        <circle cx="50" cy="50" r="27" fill={pal.id === 'default' ? '#922bec' : pal.knobBody} stroke={pal.id === 'default' ? '#c276ff' : pal.knobStroke} />
+        <line x1="50" y1="29" x2="50" y2="22" stroke={pal.id === 'default' ? '#45f882' : pal.primary} strokeWidth="3.5" strokeLinecap="round" transform={`rotate(${angle} 50 50)`} />
       </svg>{isPanKnobLabel(p.label)&&<div className="zonyx-pan-labels" style={{width:p.small?72:100}} aria-hidden="true"><PositionLabel fraction={fraction} position={0}>{tx('Gauche','Left',lang)}</PositionLabel><PositionLabel fraction={fraction} position={1}>{tx('Droite','Right',lang)}</PositionLabel></div>}
     </div><output className="text-[11px] text-center text-[var(--accent-secondary)]">{signedDbLabel(p.display)}</output>
   </div>;

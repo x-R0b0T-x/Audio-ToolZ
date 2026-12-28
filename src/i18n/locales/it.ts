@@ -73,6 +73,7 @@ export const coreIt: Record<string, string> = {
   "theme.foundry": "Foundry (Fucina)",
   "theme.candy": "Candy (Bolle)",
   "theme.metallic": "Metallico (Hi-Fi)",
+  "theme.dream": "Dream (Nuvole)",
   "settings.inputTitle": "Dispositivo di ingresso audio / Microfono",
   "settings.detect": "Rileva schede audio",
   "settings.refreshAria": "Aggiorna elenco dispositivi",

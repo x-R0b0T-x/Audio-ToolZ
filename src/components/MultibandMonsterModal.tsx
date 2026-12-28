@@ -47,6 +47,7 @@ import {
   resolveVisualQualityBudget,
 } from '../utils/visualQuality';
 import { useEffectPower } from '../utils/effectPower';
+import { getThemePalette, useThemePalette, type ThemePalette } from '../utils/themePalette';
 import { useControlActivity } from '../utils/useControlActivity';
 import { KnobTicks } from './KnobTicks';
 import { EffectStatus } from './EffectStatus';
@@ -76,13 +77,11 @@ const MAX_FREQ_HZ = 20000;
 const LOG_MIN_FREQ = Math.log10(MIN_FREQ_HZ);
 const LOG_MAX_FREQ = Math.log10(MAX_FREQ_HZ);
 
-const BAND_COLORS_BY_COUNT: Record<MultibandBandCount, readonly string[]> = {
-  3: ['#ff5555', '#ff9f43', '#8be9fd'],
-  4: ['#ff4757', '#ff9f43', '#39ff14', '#8be9fd'],
-  5: ['#ff3838', '#ff6b4a', '#ff9f43', '#39ff14', '#8be9fd'],
-};
-
-const MASTER_COLOR = '#39ff14';
+function getBandColorsForCount(pal: ThemePalette, count: MultibandBandCount): readonly string[] {
+  if (count === 3) return pal.multiband3;
+  if (count === 4) return pal.multiband4;
+  return pal.multiband5;
+}
 
 const BAND_LABELS_EN: Record<MultibandBandCount, readonly string[]> = {
   3: ['LOW', 'MID', 'HIGH'],
@@ -286,14 +285,14 @@ const StudioKnob: React.FC<StudioKnobProps> = ({
       >
         <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
           <KnobTicks fraction={frac} count={21} center={50} inner={38} outer={46} />
-          <circle cx="50" cy="50" r="31" fill="#40136a" stroke="#c276ff" strokeWidth="2" />
-          <circle cx="50" cy="50" r="26" fill="#922bec" stroke="#c276ff" strokeWidth="1.2" />
+          <circle cx="50" cy="50" r="31" fill={getThemePalette().knobRim} stroke={getThemePalette().knobStroke} strokeWidth="2" />
+          <circle cx="50" cy="50" r="26" fill={getThemePalette().knobBody} stroke={getThemePalette().knobStroke} strokeWidth="1.2" />
           <line
             x1="50"
             y1="29"
             x2="50"
             y2="21"
-            stroke="#45f882"
+            stroke={getThemePalette().primary}
             strokeWidth="3.8"
             strokeLinecap="round"
             transform={`rotate(${angle} 50 50)`}
@@ -313,6 +312,7 @@ const StudioKnob: React.FC<StudioKnobProps> = ({
 export function MultibandMonsterModal(p: Props) {
   const { lang } = useI18n();
   const T = createTx(lang);
+  const themePalette = useThemePalette();
   const power = useEffectPower();
   const doc = p.document;
   const embedded = Boolean(p.rackManaged);
@@ -421,14 +421,14 @@ export function MultibandMonsterModal(p: Props) {
       ? settings.master
       : settings.bands[safeSelectedStage] ?? settings.bands[0];
 
-  const bandColors = BAND_COLORS_BY_COUNT[settings.bandCount];
+  const bandColors = getBandColorsForCount(themePalette, settings.bandCount);
   const bandLabels = BAND_LABELS_FR[settings.bandCount].map((fr, idx) =>
     tx(fr, BAND_LABELS_EN[settings.bandCount][idx] ?? fr, lang)
   );
   const activeColor =
     safeSelectedStage === 'master'
-      ? MASTER_COLOR
-      : bandColors[safeSelectedStage] ?? '#39ff14';
+      ? themePalette.multibandMaster
+      : bandColors[safeSelectedStage] ?? themePalette.primary;
   const activeStageLabel =
     safeSelectedStage === 'master'
       ? `MASTER · ${T('Post-somme TP 4x', 'Post-sum TP 4x')}`
@@ -572,9 +572,10 @@ export function MultibandMonsterModal(p: Props) {
         ? 'master'
         : Math.min(selectedStageRef.current, s.bandCount - 1);
       const stage = sel === 'master' ? s.master : s.bands[sel] ?? s.bands[0];
-      const colors = BAND_COLORS_BY_COUNT[s.bandCount];
+      const pal = getThemePalette();
+      const colors = getBandColorsForCount(pal, s.bandCount);
       const labels = BAND_LABELS_FR[s.bandCount].map((fr, idx) => tx(fr, BAND_LABELS_EN[s.bandCount][idx] ?? fr, langRef.current));
-      const activeCol = sel === 'master' ? MASTER_COLOR : colors[sel] ?? '#39ff14';
+      const activeCol = sel === 'master' ? pal.multibandMaster : colors[sel] ?? pal.primary;
       const tel = telemetryRef.current;
 
       // Mise à jour DOM directe des valeurs numériques (zéro re-render React)
@@ -655,7 +656,7 @@ export function MultibandMonsterModal(p: Props) {
           gridMarks.forEach((db) => {
             const gx = dbToX(db);
             const gy = dbToY(db);
-            ctx.strokeStyle = db === 0 ? 'rgba(196, 201, 220, 0.28)' : 'rgba(146, 153, 173, 0.14)';
+            ctx.strokeStyle = db === 0 ? pal.gridMajor : pal.gridMinor;
             ctx.lineWidth = db === 0 ? 1.2 : 1;
             ctx.beginPath();
             ctx.moveTo(gx, padT);
@@ -666,7 +667,7 @@ export function MultibandMonsterModal(p: Props) {
             ctx.lineTo(padL + plotW, gy);
             ctx.stroke();
 
-            ctx.fillStyle = '#9299ad';
+            ctx.fillStyle = pal.axisText;
             ctx.textAlign = 'right';
             ctx.fillText(String(db), padL - 4, gy + 3);
             ctx.textAlign = 'center';
@@ -674,7 +675,7 @@ export function MultibandMonsterModal(p: Props) {
           });
 
           // Diagonale d'unité 1:1
-          ctx.strokeStyle = 'rgba(196, 201, 220, 0.25)';
+          ctx.strokeStyle = pal.gridMajor;
           ctx.setLineDash([4, 4]);
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -727,15 +728,15 @@ export function MultibandMonsterModal(p: Props) {
             const liveOut = evalCompiledCurve(liveIn, compiled);
             const lx = dbToX(liveIn);
             const ly = dbToY(liveOut);
-            ctx.strokeStyle = 'rgba(248, 248, 242, 0.28)';
+            ctx.strokeStyle = pal.gridMajor;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(lx, padT + plotH);
             ctx.lineTo(lx, ly);
             ctx.stroke();
-            ctx.fillStyle = '#f8f8f2';
+            ctx.fillStyle = pal.textPrimary;
             ctx.shadowColor = activeCol;
-            ctx.shadowBlur = 9;
+            ctx.shadowBlur = pal.isLight ? 4 : 9;
             ctx.beginPath();
             ctx.arc(lx, ly, 4.2, 0, Math.PI * 2);
             ctx.fill();
@@ -757,14 +758,14 @@ export function MultibandMonsterModal(p: Props) {
                 const mx = dbToX(midDb);
                 const my = dbToY(midOut);
                 const isHovT = hoverCurveRef.current?.kind === 'tension' && hoverCurveRef.current.index === i;
-                ctx.fillStyle = isHovT ? '#39ff14' : 'rgba(248, 248, 242, 0.65)';
+                ctx.fillStyle = isHovT ? pal.primary : pal.textSecondary;
                 ctx.beginPath();
                 ctx.arc(mx, my, isHovT ? 3.8 : 2.6, 0, Math.PI * 2);
                 ctx.fill();
               }
 
-              ctx.fillStyle = '#13151c';
-              ctx.strokeStyle = isHov ? '#f8f8f2' : activeCol;
+              ctx.fillStyle = pal.scopeBgAlt;
+              ctx.strokeStyle = isHov ? pal.textPrimary : activeCol;
               ctx.lineWidth = isHov ? 2.5 : 2;
               ctx.beginPath();
               ctx.arc(px, py, isHov ? 5.5 : 4.5, 0, Math.PI * 2);
@@ -804,13 +805,13 @@ export function MultibandMonsterModal(p: Props) {
           ctx.font = '600 9.5px "Cascadia Mono", Consolas, monospace';
           marks.forEach((db) => {
             const y = dbToY(db);
-            ctx.strokeStyle = db === 0 ? 'rgba(196, 201, 220, 0.35)' : 'rgba(146, 153, 173, 0.13)';
+            ctx.strokeStyle = db === 0 ? pal.gridMajor : pal.gridMinor;
             ctx.lineWidth = db === 0 ? 1.2 : 1;
             ctx.beginPath();
             ctx.moveTo(0, y);
             ctx.lineTo(plotW, y);
             ctx.stroke();
-            ctx.fillStyle = db === 0 ? '#f8f8f2' : '#9299ad';
+            ctx.fillStyle = db === 0 ? pal.textPrimary : pal.axisText;
             ctx.textAlign = 'right';
             ctx.fillText(db > 0 ? `+${db}` : String(db), W - 6, y + 3);
           });
@@ -822,7 +823,7 @@ export function MultibandMonsterModal(p: Props) {
               const x0 = edges[i] * plotW;
               const x1 = edges[i + 1] * plotW;
               const colW = Math.max(4, x1 - x0);
-              const col = colors[i] ?? '#39ff14';
+              const col = colors[i] ?? pal.primary;
               const isSel = sel === i;
               const bandStage = s.bands[i];
               const isMutedOrOff = bandStage.mute || bandStage.bypass || bandStage.mode === 'mute';
@@ -848,25 +849,25 @@ export function MultibandMonsterModal(p: Props) {
 
               // Nom de bande et GR au centre de la zone
               if (colW > 42) {
-                ctx.fillStyle = isMutedOrOff ? '#9299ad' : isSel ? '#f8f8f2' : col;
+                ctx.fillStyle = isMutedOrOff ? pal.axisText : isSel ? pal.textPrimary : col;
                 ctx.font = '800 11px "Segoe UI", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(labels[i], x0 + colW * 0.5, padT + 18);
-                ctx.fillStyle = '#c4c9dc';
+                ctx.fillStyle = pal.textSecondary;
                 ctx.font = '600 9.5px "Cascadia Mono", Consolas, monospace';
                 ctx.fillText(`${grDb.toFixed(1)} dB`, x0 + colW * 0.5, padT + 33);
               }
             }
 
-            // Barres verticales de coupure glissables (blanches, pastille Hz en bas à droite de la barre)
+            // Barres verticales de coupure glissables (pastille Hz en bas à droite de la barre)
             s.crossoversHz.forEach((hz, idx) => {
               const x = freqToNorm(hz) * plotW;
               const isActive = xoverDragRef.current?.index === idx || hoverXoverRef.current === idx;
 
-              ctx.strokeStyle = isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.85)';
+              ctx.strokeStyle = isActive ? pal.textPrimary : pal.textSecondary;
               ctx.lineWidth = isActive ? 2.4 : 1.6;
-              if (isActive) {
-                ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+              if (isActive && !pal.isLight) {
+                ctx.shadowColor = pal.textPrimary;
                 ctx.shadowBlur = 7;
               }
               ctx.beginPath();
@@ -875,10 +876,10 @@ export function MultibandMonsterModal(p: Props) {
               ctx.stroke();
               ctx.shadowBlur = 0;
 
-              // Poignée centrale de glissement (blanche sobre)
+              // Poignée centrale de glissement
               const handleY = padT + plotH * 0.5;
-              ctx.fillStyle = isActive ? '#ffffff' : 'rgba(248, 248, 242, 0.88)';
-              ctx.strokeStyle = '#13151c';
+              ctx.fillStyle = isActive ? pal.primary : pal.textPrimary;
+              ctx.strokeStyle = pal.scopeBgAlt;
               ctx.lineWidth = 1.5;
               ctx.beginPath();
               ctx.roundRect(x - 5, handleY - 13, 10, 26, 4);
@@ -891,21 +892,21 @@ export function MultibandMonsterModal(p: Props) {
               const tw = ctx.measureText(lbl).width + 10;
               const bx = x + 6 + tw <= plotW - 4 ? x + 6 : Math.max(4, x - tw - 6);
               const by = padT + plotH - 22;
-              ctx.fillStyle = 'rgba(19, 21, 28, 0.94)';
-              ctx.strokeStyle = isActive ? 'rgba(255, 255, 255, 0.85)' : '#645277';
+              ctx.fillStyle = pal.tooltipBg;
+              ctx.strokeStyle = isActive ? pal.primary : pal.border;
               ctx.lineWidth = 1;
               ctx.beginPath();
               ctx.roundRect(bx, by, tw, 17, 4);
               ctx.fill();
               ctx.stroke();
-              ctx.fillStyle = '#f8f8f2';
+              ctx.fillStyle = pal.tooltipText;
               ctx.textAlign = 'center';
               ctx.fillText(lbl, bx + tw * 0.5, by + 12);
             });
 
             // Axe fréquentiel logarithmique (20 Hz -> 20 kHz)
             const freqTicks = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
-            ctx.fillStyle = '#9299ad';
+            ctx.fillStyle = pal.axisText;
             ctx.font = '600 9px "Cascadia Mono", Consolas, monospace';
             ctx.textAlign = 'center';
             freqTicks.forEach((f) => {
@@ -945,7 +946,7 @@ export function MultibandMonsterModal(p: Props) {
 
             indicesToDraw.forEach((idxStage) => {
               const buf = historyGrRef.current[idxStage];
-              const col = idxStage === 5 ? MASTER_COLOR : colors[idxStage] ?? '#39ff14';
+              const col = idxStage === 5 ? pal.multibandMaster : colors[idxStage] ?? pal.primary;
               const isPrimary = idxStage === stageIdx;
               ctx.strokeStyle = col;
               ctx.lineWidth = isPrimary ? 2.2 : 1.35;
@@ -1707,7 +1708,7 @@ export function MultibandMonsterModal(p: Props) {
               <button
                 type="button"
                 className={`zmb-band-tab${safeSelectedStage === 'master' ? ' is-active' : ''}${settings.master.bypass ? ' is-muted' : ''}`}
-                style={{ ['--zmb-band-color' as string]: MASTER_COLOR }}
+                style={{ ['--zmb-band-color' as string]: themePalette.multibandMaster }}
                 onClick={() => setSelectedStage('master')}
               >
                 <span className="zmb-band-tab-left">

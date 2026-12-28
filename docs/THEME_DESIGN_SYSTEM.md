@@ -136,8 +136,18 @@ Also note French-coupled selectors in legacy CSS (such as `aside[aria-label="Fen
 - `src/components/HeaderParticles.tsx`: WebGL2 and 2D fallback ribbon colors (must branch on active theme).
 - `src/components/EffectControls.tsx`, `src/components/EffectParameter.tsx`, `src/components/MultibandMonsterModal.tsx`, `src/components/ZMasteringModal.tsx`, `src/components/ZRipperModal.tsx`, `src/components/ZTagModal.tsx`: inline SVG strokes/fills, Tailwind arbitrary colors (`border-[#b34dff]`, `accent-[#39ff14]`), and Canvas meter/scope colors.
 
-### Vector 5: Static `ZØNYX` artwork assets
-The 29 files in `src/medias/` (and mascot assets stored in `src/vault/`) currently depict `ZØNYX` exclusively with violet armor and green eyes/rings.
+### Vector 5: Static `ZØNYX` artwork assets (Resolved for non-vaulted sprites)
+The 22 active `ZØNYX` sprites have dedicated armor-only WebP variants in `src/assets/themes/<theme>/zonyx/*.webp`, loaded via `src/utils/themedZonyx.ts` (`useThemedZonyxSrc` / `resolveThemedZonyxSrc`).
+- **Permanent rule: armor-only recoloring.** Only the robot's external armor/casing may adapt to the active theme material. Glowing neon-green eyes, eyebrows, smile, black face screen, headphones, and body proportions must remain 100% original pixel-for-pixel.
+- **Strict CSS filter ban:** Never apply CSS `hue-rotate`, `sepia`, or `grayscale` filters on armor-recolored `ZØNYX` `<img>` elements (only clean `drop-shadow(...)` is permitted). Only the vaulted `InfoModal` `AboutRobot` image retains its fallback CSS material treatment because it lives inside `src/vault/`.
+
+### Single Source of Truth for Canvas, SVG, and Band Palettes
+- `src/utils/themePalette.ts` (`THEME_PALETTES`, `getThemePalette`, `useThemePalette`) is the single source of truth for Canvas/SVG graph colors, scopes, tooltips, and multi-band palettes across all 5 non-default themes plus `default`.
+- **`Z-EQ` (7 bands):** Every theme owns a coherent 7-band palette (`eqBands`) mirrored in `src/components/themesEffectsComplete.css` (`.zonyx-band:nth-child(1..7)`), `AdvancedEffects.tsx`, `DetailedEffectGraph.tsx`, and `FilterShape.tsx`.
+- **`Z-Multiband Monster` (3/4/5 bands + Master):** All band colors (`multiband3`/`4`/`5`), Master color (`multibandMaster`), custom SVG knob, transfer curve, and monitor views pull dynamically from `themePalette.ts`. The inherited spinning green/violet conic-gradient `.zmb-title-halo::before` is strictly disabled on non-default themes.
+- **`Z-Delay`:** Zero inherited green translucent panels (`rgba(57,255,20,.16)`), green readouts/diodes, or violet borders on `foundry`, `candy`, `dream`, and `metallic`. Delay scopes, mode switch diodes, toggles, and focus outlines pull strictly from the active theme.
+- **Material parity across main UI and effects:** All effect windows inherit their theme's exact physical frame (`frame-bezel-9slice.png`), title plaque, control geometry, and glass treatment (including Foundry's `plexiglass-cracked-overlay.png` over effect scopes/graphs).
+- **Zero duplicated/overlapping controls & raster asset authorization:** Real PNG/WebP/SVG/Canvas assets are explicitly authorized for photorealistic hardware parity. Never duplicate or overlap controls, and always verify side-by-side against the user's reference mock-ups before concluding.
 
 ---
 
@@ -192,9 +202,9 @@ These directions are strictly independent. Never borrow visual motifs or residua
 
 For a theme to be considered fully complete, `ZØNYX` must adapt across:
 
-- Robot body materials and colors
-- Eye and face illumination
-- Ring, halo, and accent lighting
+- **Robot body materials and colors** (armor-only recoloring via `src/assets/themes/<theme>/zonyx/*.webp` and `src/utils/themedZonyx.ts`; keep glowing neon-green eyes, eyebrows, smile, face screen, headphones, and proportions 100% original)
+- **Eye and face illumination** (preserved 100% original pixel-for-pixel; never distort with CSS `hue-rotate`/`sepia`/`grayscale`)
+- **Ring, halo, and accent lighting** (clean `drop-shadow(...)` aligned to the active theme)
 - Welcome screen artwork and mood speech bubble (`.zonyx-mood-thought`)
 - Contextual help professor presentation (`EffectHelp`: `pro.webp`, `help.webp`, bubble frame)
 - Tutorial mascot illustrations and frames (`#zonyx-tutorial-root`)

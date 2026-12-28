@@ -5,6 +5,7 @@ import type {FadeDirection} from '../audio/types';
 import {BloomSceneRenderer,cssColorToRgb01} from '../utils/webglBloom';
 import {isWebGL2Available,useGpuMode} from '../utils/gpuMode';
 import {useTheme} from '../utils/theme';
+import { getThemePalette } from '../utils/themePalette';
 import {useI18n} from '../i18n';
 import {createTx} from '../i18n/uiStrings';
 import './fadeEditor.css';
@@ -107,7 +108,15 @@ export function FadeEditor(p:Props){
     const dpr=Math.min(1.5,window.devicePixelRatio||1);
     const gw=Math.max(1,Math.round(rect.width*dpr)),gh=Math.max(1,Math.round(rect.height*dpr));
     if(glNode.width!==gw||glNode.height!==gh){glNode.width=gw;glNode.height=gh;}
-    const endColor=document.documentElement.getAttribute('data-theme')==='matrix'?RGB_LIME:RGB_CYAN,sx=gw/W,sy=gh/H,isOut=direction==='out',isAct=direction!==null;
+    const fPal=getThemePalette();
+    const isFd=fPal.id==='foundry';
+    const isMx=fPal.id==='matrix';
+    const isDef=fPal.id==='default';
+    const startCol=isFd?cssColorToRgb01('#ffd04a'):isDef||isMx?RGB_GREEN:cssColorToRgb01(fPal.primary);
+    const endColor=isFd?cssColorToRgb01('#ff7b00'):isMx?RGB_LIME:isDef?RGB_CYAN:cssColorToRgb01(fPal.secondary);
+    const basePolyCol=isFd?cssColorToRgb01('#ff8c24'):isDef||isMx?RGB_GREEN:cssColorToRgb01(fPal.primary);
+    const flareCol=isFd?cssColorToRgb01('#ffd04a'):isDef||isMx?RGB_MINT:cssColorToRgb01(fPal.tertiary);
+    const sx=gw/W,sy=gh/H,isOut=direction==='out',isAct=direction!==null;
     glr.beginFrame(gw,gh);
     if(isAct){
      const pts:Array<{x:number;y:number;color:[number,number,number]}>=[];
@@ -115,16 +124,16 @@ export function FadeEditor(p:Props){
       const u=i/120,g=fadeGainIn(shape,isOut?1-u:u);
       const t=u;
       const col:[number,number,number]=[
-       RGB_GREEN[0]+(endColor[0]-RGB_GREEN[0])*t,
-       RGB_GREEN[1]+(endColor[1]-RGB_GREEN[1])*t,
-       RGB_GREEN[2]+(endColor[2]-RGB_GREEN[2])*t,
+       startCol[0]+(endColor[0]-startCol[0])*t,
+       startCol[1]+(endColor[1]-startCol[1])*t,
+       startCol[2]+(endColor[2]-startCol[2])*t,
       ];
       pts.push({x:(L+PW*u)*sx,y:(T+PH*(1-g))*sy,color:col});
      }
-     glr.addPolyline(pts,3.2*sx,RGB_GREEN,0.95);
+     glr.addPolyline(pts,3.2*sx,basePolyCol,0.95);
      for(const pt of shape.points){
       const gx=(L+PW*(isOut?1-pt.x:pt.x))*sx,gy=(T+PH*(1-pt.y))*sy;
-      glr.addFlare(gx,gy,15*sx,RGB_MINT,0.92,0.8,now*0.0008);
+      glr.addFlare(gx,gy,15*sx,flareCol,0.92,0.8,now*0.0008);
      }
     }
     if(playingHead){
@@ -163,14 +172,23 @@ export function FadeEditor(p:Props){
  return <div className="zonyx-fade-wrap">
   <div className="zonyx-fade-stage">
    <svg ref={svg} className="zonyx-fade-editor" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={tr('Courbe de fondu : clic gauche pour créer ou déplacer une boule, clic droit pour l’effacer, molette pour arrondir','Fade curve: left click to create or move a point, right click to delete it, mouse wheel to round the curve')} style={{opacity:active?1:.45,cursor:active?'crosshair':'not-allowed'}} onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onContextMenu={e=>e.preventDefault()}>
-    <rect x={L} y={T} width={PW} height={PH} fill="var(--wave-bg)" stroke={isMatrix?'#00a82d':'#bd93f9'}/>
-    {wavePath&&<path d={wavePath} fill="none" stroke={isMatrix?'#00ff41':'#39ff14'} strokeOpacity=".34" strokeWidth="1"/>}
-    <path d={grid} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1"/>
-    {[0,1,2,3,4].map(j=><text key={j} x={L-7} y={T+PH*j/ROWS+4} textAnchor="end">{100-j*25} %</text>)}
-    <text x={L} y={T+PH+20}>{tr('Début','Start')}</text><text x={L+PW} y={T+PH+20} textAnchor="end">{tr('Fin','End')}</text>
-    <path d={`${path} L${L+PW} ${T+PH} L${L} ${T+PH} Z`} fill="#39ff1422"/>
-    <path d={path} fill="none" stroke="#39ff14" strokeWidth="2.8" strokeLinejoin="round"/>
-    <line ref={head} x1={L} x2={L} y1={T} y2={T+PH} stroke="#ffffff" strokeWidth="2.4" style={{visibility:'hidden',filter:'drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 10px rgba(255,255,255,0.85))'}}/>
+    {(() => {
+     const fdPal=getThemePalette();
+     const isFd=fdPal.id==='foundry';
+     return (
+      <>
+       {isFd && <defs><linearGradient id="zonyx-fade-foundry-grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#ffd04a"/><stop offset="100%" stopColor="#ff7b00"/></linearGradient></defs>}
+       <rect x={L} y={T} width={PW} height={PH} fill="var(--wave-bg)" stroke={isFd?'#525a69':fdPal.secondary}/>
+       {wavePath&&<path d={wavePath} fill="none" stroke={isFd?'#ffb84d':fdPal.primary} strokeOpacity=".34" strokeWidth="1"/>}
+       <path d={grid} fill="none" stroke={fdPal.gridMajor} strokeWidth="1"/>
+       {[0,1,2,3,4].map(j=><text key={j} x={L-7} y={T+PH*j/ROWS+4} textAnchor="end">{100-j*25} %</text>)}
+       <text x={L} y={T+PH+20}>{tr('Début','Start')}</text><text x={L+PW} y={T+PH+20} textAnchor="end">{tr('Fin','End')}</text>
+       <path d={`${path} L${L+PW} ${T+PH} L${L} ${T+PH} Z`} fill={isFd?'rgba(255, 160, 48, 0.16)':`rgba(${fdPal.primaryRgb},0.14)`}/>
+       <path d={path} fill="none" stroke={isFd?'url(#zonyx-fade-foundry-grad)':fdPal.primary} strokeWidth="2.8" strokeLinejoin="round"/>
+       <line ref={head} x1={L} x2={L} y1={T} y2={T+PH} stroke={fdPal.textPrimary} strokeWidth="2.4" style={{visibility:'hidden',filter:`drop-shadow(0 0 4px ${fdPal.textPrimary})`}}/>
+      </>
+     );
+    })()}
     {p.shape.points.map((pt,i)=><g key={`p${i}`} className="zonyx-fade-point-hit" data-fade-point={i} onPointerDown={e=>grab(e,i,pt.x,pt.y)}><circle cx={px(pt.x)} cy={py(pt.y)} r="17" fill="transparent"/><circle className="zonyx-fade-glow" cx={px(pt.x)} cy={py(pt.y)} r="12"/><circle className="zonyx-fade-point" cx={px(pt.x)} cy={py(pt.y)} r="6.5"/></g>)}
    </svg>
    {gpuActive&&<canvas ref={bloomCanvas} className="zonyx-scope-bloom" aria-hidden="true"/>}

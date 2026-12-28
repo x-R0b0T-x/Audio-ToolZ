@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-export type Theme = 'default' | 'matrix' | 'foundry' | 'candy' | 'metallic';
-export const THEMES: Theme[] = ['default', 'matrix', 'foundry', 'candy', 'metallic'];
+export type Theme = 'default' | 'matrix' | 'foundry' | 'candy' | 'metallic' | 'dream';
+export const THEMES: Theme[] = ['default', 'matrix', 'foundry', 'candy', 'metallic', 'dream'];
 
 const STORAGE_KEY = 'audiotoolz.theme';
 const listeners = new Set<() => void>();
@@ -21,11 +21,22 @@ function readStored(): Theme {
 
 let current: Theme = readStored();
 
+function syncNativeWindowIcon(theme: Theme): void {
+  if (typeof window === 'undefined') return;
+  const bridge = (window as unknown as {
+    __TAURI_INTERNALS__?: { invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown> };
+  }).__TAURI_INTERNALS__;
+  if (bridge?.invoke) {
+    void bridge.invoke('set_window_theme_icon', { theme }).catch(() => {});
+  }
+}
+
 function apply(theme: Theme): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (theme === 'default') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
+  syncNativeWindowIcon(theme);
 }
 
 export const getTheme = (): Theme => current;

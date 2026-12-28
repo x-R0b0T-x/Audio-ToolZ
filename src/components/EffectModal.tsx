@@ -29,6 +29,7 @@ import {FADE_PRESETS,defaultFade,applyFadeShape} from '../audio/fadeCurve.mjs';
 import {targetRange} from '../audio/effectsModel.mjs';
 import {useEffectPower,isEffectPowerOn,registerEffectSource,clearEffectSource} from '../utils/effectPower';
 import {BloomSceneRenderer,cssColorToRgb01} from '../utils/webglBloom';
+import {getThemePalette} from '../utils/themePalette';
 import {isWebGL2Available,useGpuMode} from '../utils/gpuMode';
 import {useI18n} from '../i18n';
 import {createTx,tx} from '../i18n/uiStrings';
@@ -62,9 +63,16 @@ function DelayScope({mode,repetitions,wet,pan,bpm,division}:{mode:DelayMode;repe
     const rect=c2.getBoundingClientRect(),dpr=Math.min(1.5,window.devicePixelRatio||1),w=Math.max(1,rect.width),h=Math.max(1,rect.height),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
     if(c2.width!==pw||c2.height!==ph){c2.width=pw;c2.height=ph;}
     const ctx=c2.getContext('2d');
-    const isMatrix=document.documentElement.getAttribute('data-theme')==='matrix';
-    const evenHex=isMatrix?'#7dffa0':'#c84dff',oddHex='#39ff14';
-    const evenRgb=isMatrix?DELAY_MATRIX_MINT:DELAY_VIOLET,oddRgb=DELAY_GREEN;
+    const pal=getThemePalette();
+    const darkCustomScope=pal.id!=='default';
+    const evenHex=darkCustomScope?pal.scopeSecondary:pal.delayEven,oddHex=darkCustomScope?pal.scopePrimary:pal.delayOdd;
+    const evenRgb=cssColorToRgb01(evenHex),oddRgb=cssColorToRgb01(oddHex);
+    const scopeBg=darkCustomScope?pal.scopeBgDark:pal.scopeBg;
+    const scopeGridMajor=darkCustomScope?pal.scopeGridMajor:pal.gridMajor;
+    const scopeGridMinor=darkCustomScope?pal.scopeGridMinor:pal.gridMinor;
+    const scopeAxisText=darkCustomScope?pal.scopeAxisText:pal.axisText;
+    const scopeWireHex=darkCustomScope?pal.scopeTertiary:pal.textPrimary;
+    const wireRgb=cssColorToRgb01(scopeWireHex);
     const st=live.current,t=now*0.001,active=st.mode!=='off'&&st.repetitions>0&&st.wet>0;
     const count=active?Math.max(1,Math.min(16,Math.round(st.repetitions))):0;
     const padX=24,spanW=Math.max(20,w-padX),midY=h*0.5,slots=count>0?count+1:8;
@@ -96,31 +104,31 @@ function DelayScope({mode,repetitions,wet,pan,bpm,division}:{mode:DelayMode;repe
     if(ctx){
      ctx.setTransform(dpr,0,0,dpr,0,0);
      ctx.clearRect(0,0,w,h);
-     ctx.fillStyle=isMatrix?'#000000':'#090711';
+     ctx.fillStyle=scopeBg;
      ctx.fillRect(0,0,w,h);
      ctx.lineWidth=1;
      for(let s=0;s<slots;s++){
       const sx=padX+((s+0.5)/slots)*spanW;
-      ctx.strokeStyle='rgba(255,255,255,0.055)';
+      ctx.strokeStyle=scopeGridMinor;
       ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,h);ctx.stroke();
      }
      for(let s=1;s<slots;s++){
       const gx=padX+(s/slots)*spanW;
-      ctx.strokeStyle='rgba(255,255,255,0.14)';
+      ctx.strokeStyle=scopeGridMajor;
       ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,h);ctx.stroke();
      }
-     for(const [ry,alpha] of [[0.25,0.14],[0.5,0.22],[0.75,0.14]] as const){
-      ctx.strokeStyle=`rgba(255,255,255,${alpha})`;
+     for(const [ry] of [[0.25,0.14],[0.5,0.22],[0.75,0.14]] as const){
+      ctx.strokeStyle=ry===0.5?scopeGridMajor:scopeGridMinor;
       ctx.beginPath();ctx.moveTo(padX,h*ry);ctx.lineTo(w,h*ry);ctx.stroke();
      }
-     ctx.fillStyle='#ffffffcc';ctx.font='600 10px system-ui,sans-serif';ctx.textBaseline='middle';
+     ctx.fillStyle=scopeAxisText;ctx.font='600 10px system-ui,sans-serif';ctx.textBaseline='middle';
      ctx.fillText(tx('G','L',st.lang),8,h*0.25);ctx.fillText(tx('D','R',st.lang),8,h*0.75);
      const dryH=h*0.36;
-     ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;
+     ctx.strokeStyle=scopeWireHex;ctx.lineWidth=2.5;
      ctx.beginPath();ctx.moveTo(padX,midY-dryH);ctx.lineTo(padX,midY+dryH);ctx.stroke();
      ctx.save();
-     ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.globalAlpha=0.92;
-     ctx.shadowColor='#ffffff';ctx.shadowBlur=7;ctx.lineJoin='round';ctx.lineCap='round';
+     ctx.strokeStyle=scopeWireHex;ctx.lineWidth=2;ctx.globalAlpha=0.92;
+     ctx.shadowColor=pal.isLight&&!darkCustomScope?'transparent':scopeWireHex;ctx.shadowBlur=pal.isLight&&!darkCustomScope?0:7;ctx.lineJoin='round';ctx.lineCap='round';
      ctx.beginPath();ctx.moveTo(wire2d[0][0],wire2d[0][1]);
      for(let i=1;i<wire2d.length;i++)ctx.lineTo(wire2d[i][0],wire2d[i][1]);
      ctx.stroke();
@@ -133,7 +141,7 @@ function DelayScope({mode,repetitions,wet,pan,bpm,division}:{mode:DelayMode;repe
       radGlow.addColorStop(1,`${p.dotHex}00`);
       ctx.fillStyle=radGlow;
       ctx.beginPath();ctx.arc(p.x,p.cy,12,0,Math.PI*2);ctx.fill();
-      ctx.shadowColor=p.dotHex;ctx.shadowBlur=16;
+      ctx.shadowColor=p.dotHex;ctx.shadowBlur=pal.isLight?6:16;
       ctx.fillStyle=p.dotHex;ctx.globalAlpha=1;
       ctx.beginPath();ctx.arc(p.x,p.cy,5.0,0,Math.PI*2);ctx.fill();
       ctx.shadowBlur=0;ctx.fillStyle='#ffffff';ctx.globalAlpha=0.9;
@@ -141,23 +149,23 @@ function DelayScope({mode,repetitions,wet,pan,bpm,division}:{mode:DelayMode;repe
       ctx.restore();
      }
     }
-    const glr=st.gpuActive?bloomRenderer.current:null,glNode=bloomCanvas.current;
+    const glr=st.gpuActive&&(!pal.isLight||darkCustomScope)?bloomRenderer.current:null,glNode=bloomCanvas.current;
     if(glr&&glNode){
      if(glNode.width!==pw||glNode.height!==ph){glNode.width=pw;glNode.height=ph;}
      glr.beginFrame(pw,ph);
      const dryH=h*0.36;
-     glr.addLine(padX*dpr,(midY-dryH)*dpr,padX*dpr,(midY+dryH)*dpr,2.5*dpr,DELAY_WHITE,0.78);
-     glr.addFlare(padX*dpr,midY*dpr,10*dpr,DELAY_WHITE,0.6,0.65,t);
+     glr.addLine(padX*dpr,(midY-dryH)*dpr,padX*dpr,(midY+dryH)*dpr,2.5*dpr,wireRgb,0.78);
+     glr.addFlare(padX*dpr,midY*dpr,10*dpr,wireRgb,0.6,0.65,t);
      const trail:Array<{x:number;y:number;color:[number,number,number]}>=[
-      {x:padX*dpr,y:midY*dpr,color:DELAY_WHITE},
-      ...pts.map(p=>({x:p.x*dpr,y:p.cy*dpr,color:DELAY_WHITE})),
-      {x:w*dpr,y:midY*dpr,color:DELAY_WHITE},
+      {x:padX*dpr,y:midY*dpr,color:wireRgb},
+      ...pts.map(p=>({x:p.x*dpr,y:p.cy*dpr,color:wireRgb})),
+      {x:w*dpr,y:midY*dpr,color:wireRgb},
      ];
-     if(trail.length>=2)glr.addPolyline(trail,2.0*dpr,DELAY_WHITE,0.92);
+     if(trail.length>=2)glr.addPolyline(trail,2.0*dpr,wireRgb,0.92);
      for(let i=0;i<pts.length;i++){
       const p=pts[i];
       glr.addFlare(p.x*dpr,p.cy*dpr,(16+9*p.ampNorm)*dpr,p.dotRgb,1.3,1.0,t+(i+1)*0.4);
-      glr.addFlare(p.x*dpr,p.cy*dpr,4.8*dpr,DELAY_WHITE,0.7,0.5,t+(i+1)*0.4);
+      glr.addFlare(p.x*dpr,p.cy*dpr,4.8*dpr,wireRgb,0.7,0.5,t+(i+1)*0.4);
      }
      glr.endFrame(count>0?2.1:1.2,2);
     }

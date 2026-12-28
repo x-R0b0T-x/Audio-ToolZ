@@ -759,7 +759,7 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
             </button>
 
             <div className="flex items-center gap-1.5 text-[11px] leading-tight opacity-85 flex-1 min-w-[220px] pl-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#39ff14] shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--t-accent, #39ff14)' }} />
               <span>
                 {tx("Internet sert uniquement aux tags et jaquettes. Aucune donnée collectée ni envoyée.", "Internet is used solely for tags & covers. No data is ever collected or sent.", lang)}
               </span>
@@ -809,7 +809,7 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
                 onClick={handleOpenCoverModal}
                 title={tx("Chercher des jaquettes HD directement dans Z-Ripper (sans pisteurs)", "Search HD album covers directly inside Z-Ripper (no trackers)", lang)}
               >
-                <Search className="w-3 h-3 text-[#39ff14]" />
+                <Search className="w-3 h-3" style={{ color: 'var(--t-accent, #39ff14)' }} />
                 {tx("Jaquettes HD", "HD Covers", lang)}
               </button>
               <button
@@ -898,7 +898,7 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
                   disabled={!album.discId || Boolean(busyMsg)}
                   onClick={() => void handleMusicBrainzAuto()}
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#39ff14]" />
+                  <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--t-accent, #39ff14)' }} />
                   {tx("Auto DiscID (MusicBrainz)", "Auto DiscID (MusicBrainz)", lang)}
                 </button>
                 <button
@@ -908,7 +908,7 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
                   onClick={() => void handleItunesSearch()}
                   title={tx("Recherche gratuite avec jaquettes HD & pistes (sans jeton)", "Free search with HD covers & tracklists (no token needed)", lang)}
                 >
-                  <Search className="w-3.5 h-3.5 text-[#39ff14]" />
+                  <Search className="w-3.5 h-3.5" style={{ color: 'var(--t-accent, #39ff14)' }} />
                   Apple Music
                 </button>
                 <button
@@ -936,7 +936,7 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
 
           {candidates.length > 0 && (
             <div className="zr-candidates">
-              <div className="text-[11px] font-bold text-[#39ff14]">
+              <div className="text-[11px] font-bold" style={{ color: 'var(--t-accent, #39ff14)' }}>
                 {tx("Choisissez l’édition correspondante :", "Select the matching release:", lang)}
               </div>
               {candidates.map((cand) => (
@@ -1013,7 +1013,8 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
                           type="checkbox"
                           checked={tr.selected}
                           disabled={!tr.isAudio || ripping}
-                          className="accent-[#39ff14] cursor-pointer"
+                          className="cursor-pointer"
+                        style={{ accentColor: 'var(--t-accent, #39ff14)' }}
                           onChange={(e) =>
                             setTracks((prev) =>
                               prev.map((item, i) => (i === idx ? { ...item, selected: e.target.checked } : item))
@@ -1062,7 +1063,7 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span>{ripStatus}</span>
-                <span className="font-mono-tabular text-[#39ff14]">{Math.round(ripPercent)}%</span>
+                <span className="font-mono-tabular" style={{ color: 'var(--t-accent, #39ff14)' }}>{Math.round(ripPercent)}%</span>
               </div>
               <div className="zr-progress-bar">
                 <div className="zr-progress-fill" style={{ width: `${ripPercent}%` }} />
@@ -1152,7 +1153,7 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
                 type="checkbox"
                 checked={createCue}
                 disabled={ripping}
-                className="accent-[#39ff14]"
+                style={{ accentColor: 'var(--t-accent, #39ff14)' }}
                 onChange={(e) => setCreateCue(e.target.checked)}
               />
               {tx("Générer le fichier .cue", "Generate .cue sheet", lang)}
@@ -1163,7 +1164,7 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
                 type="checkbox"
                 checked={openAfterRip}
                 disabled={ripping}
-                className="accent-[#b34dff]"
+                style={{ accentColor: 'var(--t-accent-2, #b34dff)' }}
                 onChange={(e) => setOpenAfterRip(e.target.checked)}
               />
               {tx("Ouvrir dans Audio ToolZ", "Open in Audio ToolZ", lang)}
@@ -1295,7 +1296,7 @@ export const ZRipperModal: React.FC<ZRipperModalProps> = ({ open, onClose, onOpe
                           />
                           <div className="zr-cover-tile-meta">
                             <span className="truncate">{c.title || c.artist}</span>
-                            <span className="text-[9.5px] text-[#39ff14]">{c.source} HD</span>
+                            <span className="text-[9.5px]" style={{ color: 'var(--t-accent, #39ff14)' }}>{c.source} HD</span>
                           </div>
                         </button>
                       );

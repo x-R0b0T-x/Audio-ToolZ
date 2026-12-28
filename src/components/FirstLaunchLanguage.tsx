@@ -8,7 +8,8 @@ import {
   type Lang,
 } from '../i18n';
 import { LanguageFlag } from '../i18n/flags';
-import welcomeZonyxImage from '../medias/lang-zonyx-welcome.png?url';
+import { useThemedZonyxSrc } from '../utils/themedZonyx';
+import welcomeZonyxImage from '../medias/lang-zonyx-welcome.webp?url';
 import './firstLaunchLanguage.css';
 
 export const LANG_CHOSEN_EVENT = 'audiotoolz:lang-chosen';
@@ -16,6 +17,7 @@ export const LANG_CHOSEN_EVENT = 'audiotoolz:lang-chosen';
 export function FirstLaunchLanguage() {
   const [done, setDone] = useState<boolean>(() => hasChosenLang());
   const [previewLang, setPreviewLang] = useState<Lang>(() => detectBrowserLang());
+  const themedWelcome = useThemedZonyxSrc('lang-zonyx-welcome', welcomeZonyxImage);
 
   if (done) return null;
 
@@ -64,7 +66,7 @@ export function FirstLaunchLanguage() {
           <div className="lang-gate-mascot">
             <img
               className="lang-gate-img"
-              src={welcomeZonyxImage}
+              src={themedWelcome}
               alt="ZØNYX"
               draggable={false}
             />

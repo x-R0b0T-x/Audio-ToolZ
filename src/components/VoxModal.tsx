@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getThemePalette } from '../utils/themePalette';
 import { audioEngine, type PreviewBand } from '../audio/engine';
 import {
   hydrateRackParams,
@@ -1981,7 +1982,7 @@ export function VoxModal(p: Props) {
                     <input
                       type="range"
                       className="studio-slider"
-                      style={{ '--zonyx-fader-glow': '#39ff14' } as React.CSSProperties}
+                      style={{ '--zonyx-fader-glow': getThemePalette().voxBlocks.space } as React.CSSProperties}
                       min={0}
                       max={100}
                       step={1}
@@ -1998,7 +1999,7 @@ export function VoxModal(p: Props) {
                     <input
                       type="range"
                       className="studio-slider"
-                      style={{ '--zonyx-fader-glow': '#39ff14' } as React.CSSProperties}
+                      style={{ '--zonyx-fader-glow': getThemePalette().voxBlocks.space } as React.CSSProperties}
                       min={0}
                       max={85}
                       step={1}

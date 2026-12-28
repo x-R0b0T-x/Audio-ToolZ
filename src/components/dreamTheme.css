@@ -1,0 +1,1218 @@
+/*
+ * Theme DREAM (Verre depoli celeste, brume nuageuse lumineuse) pour Audio ToolZ v2.1.
+ *
+ * Direction artistique :
+ * - Ciel bleu serein et nappes de brume vaporeuse translucide (15 PNG locaux).
+ * - Panneaux en verre depoli aere, capsules arrondies (zero angle droit 90 degres),
+ *   potards satines perle/ceruleen/glacier, faders a trainee lumineuse facon nuage.
+ * - Aucun nuage cartoon litteral sur les faders ni autour du titre Audio ToolZ.
+ * - Zero violet Studio Dark, zero vert neon decoratif, encre bleu nuit ultra lisible.
+ * - Zero "version 2.1" dans le titre, zero tiret cadratin (U+2014).
+ */
+
+html:root[data-theme="dream"] {
+  color-scheme: light;
+
+  --dr-ink: #0c1d35;
+  --dr-ink-soft: #1f3b5c;
+  --dr-ink-muted: #39597e;
+  --dr-sky: #2b90e8;
+  --dr-sky-deep: #1264b8;
+  --dr-sky-bright: #6cc4ff;
+  --dr-glacier: #2db4cc;
+  --dr-mist: #eef7ff;
+  --dr-border: rgba(114, 174, 232, 0.56);
+  --dr-border-strong: rgba(43, 144, 232, 0.72);
+  --dr-glass:
+    url("../assets/themes/dream/dream-glass-sheen.webp") 0 0 / 512px 512px repeat,
+    linear-gradient(155deg, rgb(246 251 255 / 72%) 0%, rgb(214 235 253 / 62%) 100%);
+  --dr-glass-strong:
+    url("../assets/themes/dream/dream-glass-sheen.webp") 0 0 / 512px 512px repeat,
+    linear-gradient(160deg, rgb(250 253 255 / 86%) 0%, rgb(222 239 254 / 78%) 100%);
+  --dr-sky-bg:
+    url("../assets/themes/dream/dream-clouds-overlay.webp") center / 640px 640px repeat,
+    url("../assets/themes/dream/dream-sky-bg.webp") center / 768px 768px repeat;
+  --dr-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 92%),
+    inset 0 -1px 0 rgb(110 176 238 / 26%),
+    0 12px 32px rgb(34 86 146 / 16%),
+    0 0 22px rgb(138 208 255 / 28%);
+  --dr-cloud-glow: 0 0 14px rgb(126 208 255 / 68%), 0 0 26px rgb(255 255 255 / 82%);
+
+  /* Variables systeme Audio ToolZ rebindees vers Dream */
+  --canvas: #cfe6fa;
+  --canvas-wave: rgb(238 247 255 / 56%);
+  --ink: var(--dr-ink);
+  --white: var(--dr-ink);
+  --border-line: var(--dr-border);
+  --bg-canvas: rgb(226 241 254 / 52%);
+  --bg-surface: rgb(240 248 255 / 74%);
+  --bg-elevated: rgb(248 252 255 / 84%);
+  --bg-hover: rgb(206 232 255 / 80%);
+  --bg-input: rgb(248 252 255 / 88%);
+  --bg-panel: rgb(238 247 255 / 76%);
+  --border-subtle: rgba(114, 174, 232, 0.44);
+  --border-strong: var(--dr-border-strong);
+  --text-primary: var(--dr-ink);
+  --text-secondary: var(--dr-ink-soft);
+  --text-muted: var(--dr-ink-muted);
+  --accent-primary: #2b90e8;
+  --accent-primary-hover: #1264b8;
+  --accent-secondary: #2db4cc;
+  --accent-soft: rgb(62 168 255 / 18%);
+  --violet: #2b90e8;
+  --violet-strong: #1264b8;
+  --violet-hover: #4ea8f5;
+  --violet-icon: #1b78d6;
+  --violet-knob: #cfe6fc;
+  --violet-knob-dark: #9cc6f0;
+  --violet-rgb: 43, 144, 232;
+  --green: #2db4cc;
+  --green-rgb: 45, 180, 204;
+  --halo-green-line: rgb(43 144 232 / 86%);
+  --halo-green-inner: rgb(164 224 255 / 42%);
+  --halo-green-outer: rgb(110 198 255 / 44%);
+  --halo-green-icon: rgb(24 120 214 / 72%);
+  --halo-green-window: #6cc4ff;
+  --halo-green-window-inner: rgb(255 255 255 / 45%);
+  --halo-green-window-outer: rgb(110 198 255 / 34%);
+  --halo-green-window-far: rgb(168 228 255 / 26%);
+  --halo-green-knob: rgb(62 168 255 / 58%);
+  --halo-green-thumb: rgb(88 188 255 / 72%);
+  --wave-bg: rgb(232 245 255 / 52%);
+  --wave-grid: rgb(58 128 198 / 16%);
+  --wave-left: #1d82e3;
+  --wave-right: #1ea8c4;
+  --wave-selection: rgb(92 178 248 / 20%);
+  --wave-selection-border: #1b78d6;
+  --playhead: #0c2f5c;
+  --icon-stroke: #1b5ea8;
+  --icon-fill: rgb(114 196 255 / 22%);
+  --icon-accent: #1d82e3;
+  --icon-highlight: #ffffff;
+  --zonyx-purple: #2b90e8;
+  --zonyx-button-bg: rgb(244 250 255 / 88%);
+}
+
+/* ===========================
+ * 1. CIEL SEREIN & VERRE DEPOLI AERE
+ * =========================== */
+html[data-theme="dream"],
+html[data-theme="dream"] body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--dr-ink);
+  background: var(--dr-sky-bg);
+}
+
+html[data-theme="dream"] #root > div {
+  background: var(--dr-sky-bg) !important;
+  color: var(--dr-ink);
+}
+
+html[data-theme="dream"] main[data-testid="empty-workspace"] {
+  background: transparent !important;
+}
+
+html[data-theme="dream"] main[data-testid="empty-workspace"] .zonyx-mood-thought {
+  background: var(--dr-glass-strong) !important;
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  border-radius: 18px !important;
+  color: var(--dr-ink) !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root main[data-testid="empty-workspace"] .zonyx-mood-thought,
+html[data-theme="dream"] #root#root#root#root#root main[data-testid="empty-workspace"] .zonyx-mood-thought * {
+  color: #0c1d35 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="dream"] main[data-testid="empty-workspace"] .zonyx-mood-thought::before {
+  border-top-color: rgba(114, 174, 232, 0.65) !important;
+}
+
+html[data-theme="dream"] main[data-testid="empty-workspace"] .zonyx-mood-thought::after {
+  border-top-color: rgba(238, 247, 255, 0.96) !important;
+}
+
+/* Titre d'accueil epure (pas de nuage cartoon, zero "version 2.1") */
+html[data-theme="dream"] #root#root#root#root#root main[data-testid="empty-workspace"] [data-zonyx-brand="audio"],
+html[data-theme="dream"] #root#root#root#root#root main[data-testid="empty-workspace"] [data-zonyx-welcome-art] span.font-display > span:first-child {
+  color: #0c2240 !important;
+  text-shadow: 0 2px 12px rgb(255 255 255 / 92%), 0 0 20px rgb(160 218 255 / 55%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root main[data-testid="empty-workspace"] [data-zonyx-brand="tool"] {
+  color: #1264b8 !important;
+  text-shadow: 0 2px 12px rgb(255 255 255 / 92%), 0 0 18px rgb(92 182 255 / 52%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root main[data-testid="empty-workspace"] [data-zonyx-brand="z"] {
+  color: #1496b8 !important;
+  text-shadow: 0 2px 12px rgb(255 255 255 / 95%), 0 0 18px rgb(118 228 246 / 68%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root main[data-testid="empty-workspace"] p,
+html[data-theme="dream"] #root#root#root#root#root main[data-testid="empty-workspace"] span {
+  color: var(--dr-ink-soft);
+}
+
+/* ===========================
+ * 2. EN-TETE, BARRE D'OUTILS & CAPSULES GIVREES (9-SLICE PNG)
+ * =========================== */
+html[data-theme="dream"] header.zonyx-top-header {
+  position: relative;
+  z-index: 60 !important;
+  background: var(--dr-glass-strong) !important;
+  backdrop-filter: blur(16px);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 6px 24px rgb(42 98 162 / 12%), inset 0 -1px 0 rgb(114 174 232 / 35%) !important;
+}
+
+html[data-theme="dream"] .zonyx-main-effect-toolbar {
+  position: relative;
+  z-index: 40 !important;
+  background: var(--dr-glass) !important;
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(114, 174, 232, 0.42) !important;
+}
+
+html[data-theme="dream"] #root [role="menu"] {
+  z-index: 120 !important;
+}
+
+/* Capsules arrondies depolies (zero angle droit 90 degres) */
+html[data-theme="dream"] #root#root#root#root#root :is(
+  nav.zonyx-menu-nav > button,
+  button.zonyx-gpu-badge,
+  .zonyx-advanced footer button:not(.zonyx-power):not(.zonyx-resize-grip),
+  .zonyx-rv-tempo,
+  button.atz-studio-toggle,
+  .atz-studio-seg > button,
+  .zonyx-rv-topbar button:not(.zonyx-help-trigger),
+  section.zonyx-mastering-panel button:not(.zm-switch):not(.zonyx-help-trigger):not(.zm-slot-name):not(:has(> svg:only-child)):not([aria-label^="Fermer"]):not([aria-label^="Close"]):not([aria-label^="Réglages"]):not([aria-label^="Settings"])
+) {
+  color: #0c1d35 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-width: 6px 12px 5px 12px !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-radius: 999px !important;
+  border-image: url("../assets/themes/dream/pill-idle.webp") 24 38 24 38 fill / 6px 12px 5px 12px stretch !important;
+  padding: 2px 6px !important;
+  line-height: 1.25 !important;
+  box-shadow: none !important;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 80%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root :is(
+  nav.zonyx-menu-nav > button,
+  button.zonyx-gpu-badge,
+  .zonyx-advanced footer button:not(.zonyx-power):not(.zonyx-resize-grip),
+  .zonyx-rv-tempo,
+  button.atz-studio-toggle,
+  .atz-studio-seg > button,
+  .zonyx-rv-topbar button:not(.zonyx-help-trigger),
+  section.zonyx-mastering-panel button:not(.zm-switch):not(.zonyx-help-trigger):not(.zm-slot-name):not(:has(> svg:only-child)):not([aria-label^="Fermer"]):not([aria-label^="Close"]):not([aria-label^="Réglages"]):not([aria-label^="Settings"])
+):not(:disabled):is(:hover, :focus-visible) {
+  color: #082040 !important;
+  border-image: url("../assets/themes/dream/pill-hover.webp") 24 38 24 38 fill / 6px 12px 5px 12px stretch !important;
+  filter: drop-shadow(0 0 8px rgb(110 198 255 / 55%)) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root :is(
+  nav.zonyx-menu-nav > button[aria-expanded="true"],
+  button.zonyx-gpu-badge.is-active,
+  .zonyx-advanced footer button:not(.zonyx-power):not(.zonyx-resize-grip):active,
+  .zonyx-rv-tempo[aria-pressed="true"],
+  button.atz-studio-toggle.is-on,
+  .atz-studio-seg > button.is-on,
+  .zonyx-rv-topbar button[aria-pressed="true"]:not(.zonyx-help-trigger),
+  section.zonyx-mastering-panel button:is(.is-on, .is-active, [aria-pressed="true"]):not(.zm-switch):not(.zonyx-help-trigger):not(:has(> svg:only-child)):not([aria-label^="Fermer"]):not([aria-label^="Close"]):not([aria-label^="Réglages"]):not([aria-label^="Settings"])
+) {
+  color: #062144 !important;
+  border-image: url("../assets/themes/dream/pill-active.webp") 24 38 24 38 fill / 6px 12px 5px 12px stretch !important;
+  filter: drop-shadow(0 0 10px rgb(92 186 255 / 62%)) !important;
+  text-shadow: 0 1px 2px rgb(255 255 255 / 92%) !important;
+}
+
+/* Boutons generiques & icones arrondis (zero angle droit) */
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) button:not(:is(.zonyx-toolbar-action,.zonyx-menu-trigger,.zonyx-doc-tab-btn,.zonyx-resize-grip,.zonyx-power,.zonyx-eq-point,.zonyx-settings-close,.zonyx-help-trigger,.zonyx-help-link,.zonyx-help-offer,.zonyx-delay-mode-position,[data-testid="snap-kicks-toggle"],[role=slider],[role=menuitem])):not(.zonyx-help-bar>button) {
+  background-color: rgb(244 250 255 / 82%);
+  border-color: rgba(114, 174, 232, 0.58);
+  color: #0c1d35;
+  border-radius: 12px !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root .zonyx-settings-panel > footer button,
+html[data-theme="dream"] #root#root#root#root#root [role="dialog"] footer button,
+html[data-theme="dream"] #root#root#root#root#root .atz-studio-seg {
+  border-radius: 999px !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window button:not([data-zonyx-control-size]) {
+  border-radius: 12px !important;
+}
+
+/* Icones carrees Z-Mastering : plein format, verre depoli arrondi */
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel button:is(:has(> svg:only-child), [aria-label^="Fermer"], [aria-label^="Close"], [aria-label^="Réglages"], [aria-label^="Settings"]):not(.zonyx-help-trigger) {
+  padding: 0 !important;
+  border-image: none !important;
+  border: 1.5px solid rgba(114, 174, 232, 0.68) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, rgb(252 254 255 / 92%), rgb(216 236 254 / 86%)) !important;
+  color: #124c94 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 95%), 0 2px 8px rgb(42 98 162 / 14%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel button:is(:has(> svg:only-child), [aria-label^="Fermer"], [aria-label^="Close"], [aria-label^="Réglages"], [aria-label^="Settings"]):not(.zonyx-help-trigger) svg {
+  width: 15px !important;
+  height: 15px !important;
+  color: #124c94 !important;
+  stroke: #124c94 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root button.zonyx-gpu-badge span {
+  color: #0c1d35 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root button.zonyx-gpu-badge svg,
+html[data-theme="dream"] #root#root#root#root#root button.zonyx-gpu-badge svg * {
+  color: #1264b8 !important;
+  fill: #1264b8 !important;
+  stroke: #1264b8 !important;
+}
+
+/* Logo de marque teinte ciel / glace sans violet */
+html[data-theme="dream"] #root#root#root#root#root .zonyx-spinning-logo,
+html[data-theme="dream"] #root#root#root#root#root .zonyx-brand-logo {
+  filter: grayscale(1) sepia(1) hue-rotate(174deg) saturate(1.85) brightness(1.12) drop-shadow(0 0 8px rgb(86 184 255 / 55%)) !important;
+}
+
+/* Barre d'outils, menus et bouton A propos : verre depoli bleu ciel */
+@layer zonyx-header-motion {
+  html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) button:is(.zonyx-toolbar-action,.zonyx-menu-trigger) {
+    --icon-stroke: #1256a4;
+    --icon-highlight: #1264b8;
+    --icon-accent: #1ea8c4;
+    --icon-fill: rgba(114, 196, 255, 0.24);
+    color: #0c1d35 !important;
+  }
+  html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) button.zonyx-toolbar-action {
+    background: linear-gradient(180deg, rgb(252 254 255 / 88%), rgb(220 239 254 / 76%)) !important;
+    border: 1px solid rgba(114, 174, 232, 0.56) !important;
+    border-radius: 11px !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 92%), 0 2px 6px rgb(42 98 162 / 10%) !important;
+  }
+  html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) button.zonyx-toolbar-action svg {
+    color: #1256a4 !important;
+    stroke: #1256a4 !important;
+    --icon-stroke: #1256a4 !important;
+    --icon-highlight: #1ea8c4 !important;
+    --icon-accent: #1264b8 !important;
+  }
+  html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) button.zonyx-toolbar-action:not(:disabled):is(:hover,:focus-visible) {
+    background: linear-gradient(180deg, #ffffff, rgb(206 234 255 / 92%)) !important;
+    border-color: #2b90e8 !important;
+    box-shadow: 0 0 12px rgb(118 202 255 / 62%), inset 0 1px 0 #ffffff !important;
+  }
+  html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) button.zonyx-toolbar-action:not(:disabled):is(:hover,:focus-visible) svg {
+    color: #0b468f !important;
+    stroke: #0b468f !important;
+    filter: drop-shadow(0 0 4px rgb(92 182 255 / 65%)) !important;
+  }
+}
+
+/* Menus deroulants givres */
+html[data-theme="dream"] [role="menu"] {
+  background: var(--dr-glass-strong) !important;
+  backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root [role="menu"] button,
+html[data-theme="dream"] #root#root#root#root#root#root [role="menu"] button :is(span, small, .zonyx-effect-name, .zonyx-effect-name > span, .zonyx-name-effect) {
+  color: #0c1d35 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root [role="menu"] button:not(:disabled):is(:hover, :focus-visible) {
+  background: linear-gradient(90deg, rgb(172 222 255 / 55%), rgb(232 248 255 / 65%)) !important;
+  border-radius: 10px !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root [role="menu"] .zonyx-effect-name > .zonyx-name-z {
+  color: #1264b8 !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root [role="menu"] .zonyx-effect-name > .zonyx-name-dash {
+  color: #1fa6c4 !important;
+}
+
+/* Listes et champs */
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is(select,textarea,input:not([type=range]):not([type=checkbox]):not([type=radio])) {
+  background: rgb(250 253 255 / 90%) !important;
+  border-color: rgba(114, 174, 232, 0.62) !important;
+  border-radius: 11px !important;
+  color: #0c1d35 !important;
+}
+
+/* ===========================
+ * 3. GRILLE, ONGLETS, APERCU, STATUT & CONTROLE TRANSLUCIDE
+ * =========================== */
+html[data-theme="dream"] #root#root#root#root#root main > div.border-b.overflow-x-auto,
+html[data-theme="dream"] #root#root#root#root#root main > div.h-11.border-t,
+html[data-theme="dream"] #root#root#root#root#root main div[class*="border-t"][class*="shrink-0"] {
+  background: var(--dr-glass) !important;
+  backdrop-filter: blur(14px);
+  border-color: rgba(114, 174, 232, 0.44) !important;
+  color: #0c1d35 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root main div[class*="border-t"][class*="shrink-0"] :is(span, div, strong, small) {
+  color: #0e2542 !important;
+}
+
+html[data-theme="dream"] #root .zonyx-doc-tab {
+  background: linear-gradient(180deg, rgb(252 254 255 / 88%), rgb(214 236 254 / 80%)) !important;
+  border: 1px solid rgba(114, 174, 232, 0.56) !important;
+  border-top: 2px solid #2b90e8 !important;
+  border-radius: 12px 12px 6px 6px !important;
+  color: #0c1d35 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root main > div.h-11.border-t canvas[data-testid="overview-canvas"] {
+  border: 1.5px solid rgba(114, 174, 232, 0.62) !important;
+  border-radius: 8px !important;
+  background: rgb(236 247 255 / 66%) !important;
+}
+
+/* Fenetre flottante Controle translucide (embleme orbe perle-ciel, fleches haut-droite degagees) */
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window {
+  background: var(--dr-glass) !important;
+  backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.90) !important;
+  border-radius: 18px !important;
+  color: #0c1d35 !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window > div:first-child {
+  background: linear-gradient(180deg, rgb(252 254 255 / 76%), rgb(218 238 254 / 62%)) !important;
+  border-bottom: 1px solid rgba(114, 174, 232, 0.38) !important;
+  color: #0c1d35 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window > div:not(:first-child) {
+  background: transparent !important;
+  color: #0c1d35 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [data-testid="header-brand-title"] {
+  background: var(--dr-glass-strong) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 8px rgb(120 198 255 / 26%),
+    0 3px 14px rgb(42 98 162 / 16%),
+    0 0 14px rgb(148 214 255 / 42%) !important;
+  filter: none !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [data-testid="header-brand-title"]::before,
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced > header > h2::before,
+html[data-theme="dream"] #zonyx-tutorial-root #zonyx-tuto-title::before {
+  content: none !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [data-testid="header-brand-title"]::after {
+  background: var(--dr-glass-strong) !important;
+  border-radius: 999px !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window :is(span, label, p, h2, h3, strong, small, output, button, select, div, svg) {
+  color: #0c1d35 !important;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 78%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window svg :is(path, rect, circle, line, polyline, polygon) {
+  stroke: #0e3d7a !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window button[title*="Enregistrer" i] svg :is(path, circle),
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window button[title*="Record" i] svg :is(path, circle) {
+  stroke: #1264b8 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window button:disabled svg {
+  opacity: 0.45 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window [data-zonyx-control-emblem] {
+  width: 19px !important;
+  height: 19px !important;
+  flex-shrink: 0;
+  background: url("../assets/themes/dream/dream-emblem.webp") center / contain no-repeat !important;
+  filter: drop-shadow(0 0 6px rgb(92 186 255 / 65%));
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window [data-zonyx-control-emblem] > * {
+  visibility: hidden !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window canvas {
+  background: rgb(238 248 255 / 86%) !important;
+  border: 1px solid rgba(114, 174, 232, 0.56) !important;
+  border-radius: 10px !important;
+  filter: grayscale(1) sepia(1) hue-rotate(174deg) saturate(1.45) brightness(1.08) !important;
+}
+
+/* Trainee lumineuse nuageuse STRICTEMENT SOUS le fader horizontal (bouton sobre non illumine) */
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]::-webkit-slider-runnable-track,
+html[data-theme="dream"] #root#root#root#root#root input[type="range"].studio-slider::-webkit-slider-runnable-track {
+  height: 7px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(142, 212, 255, 0.92) 48%, rgba(43, 144, 232, 0.88) 100%) !important;
+  box-shadow: 0 0 12px rgb(120 202 255 / 72%), 0 0 22px rgb(255 255 255 / 78%), inset 0 1px 2px rgb(255 255 255 / 92%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]::-webkit-slider-thumb,
+html[data-theme="dream"] #root#root#root#root#root input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 38px !important;
+  height: 22px !important;
+  margin-top: -8px !important;
+  border: 0 !important;
+  background: url("../assets/themes/dream/fader-h-idle.webp") center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 2px 4px rgb(24 58 98 / 38%)) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root aside.zonyx-control-window input[type="range"]:is(:hover, :active, :focus-visible)::-webkit-slider-thumb,
+html[data-theme="dream"] #root#root#root#root#root input[type="range"].studio-slider:is(:hover, :active, [data-thumb-active="true"])::-webkit-slider-thumb {
+  background: url("../assets/themes/dream/fader-h-hot.webp") center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 2px 4px rgb(24 58 98 / 42%)) !important;
+}
+
+/* Horloge studio givree */
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-studio-clock {
+  background: linear-gradient(180deg, rgb(252 254 255 / 88%), rgb(216 237 254 / 78%)) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.90) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 10px rgb(42 98 162 / 14%), 0 0 12px rgb(160 218 255 / 45%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-studio-clock .zonyx-clock-hm,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-studio-clock .zonyx-clock-sec,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-studio-clock .zonyx-clock-sep,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-studio-clock .zonyx-clock-sep-sec,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-studio-clock .zonyx-clock-date {
+  color: #0c2240 !important;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 92%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-studio-clock .zonyx-clock-sec {
+  color: #1264b8 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-doc-tab svg,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-doc-tab svg * {
+  color: #1b78d6 !important;
+  stroke: #1b78d6 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root div[role="status"] {
+  background: var(--dr-glass-strong) !important;
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(43, 144, 232, 0.58) !important;
+  border-radius: 14px !important;
+  color: #0c1d35 !important;
+  text-shadow: none !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root div[role="status"] * {
+  color: #0c1d35 !important;
+  text-shadow: none !important;
+}
+
+/* ===========================
+ * 4. POTARDS SATINES (3 PNG) & FADERS A TRAINEE NUAGEUSE (2 PNG)
+ * =========================== */
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is(.zonyx-parameter,.zonyx-knob,.zm-studio-knob) {
+  --zonyx-knob-ink: #0c1d35;
+  --zonyx-control-color: #2b90e8;
+}
+
+html[data-theme="dream"] #root#root#root#root#root :is(.zonyx-advanced .zonyx-parameter, .zonyx-knob, .zm-studio-knob) [role="slider"] > svg {
+  background: url("../assets/themes/dream/knob-dream-1.webp") center / 82% 82% no-repeat !important;
+  filter: drop-shadow(0 4px 10px rgb(42 98 162 / 20%)) drop-shadow(0 0 8px rgb(164 224 255 / 55%));
+}
+
+html[data-theme="dream"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob):nth-of-type(3n+2) [role="slider"] > svg {
+  background-image: url("../assets/themes/dream/knob-dream-2.webp") !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root :is(.zonyx-parameter, .zonyx-knob, .zm-studio-knob):nth-of-type(3n+3) [role="slider"] > svg {
+  background-image: url("../assets/themes/dream/knob-dream-3.webp") !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root :is(.zonyx-advanced .zonyx-parameter, .zonyx-knob, .zm-studio-knob) [role="slider"] > svg circle {
+  fill: transparent !important;
+  stroke: transparent !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [role="slider"] svg line:last-child {
+  stroke: #0c2f5c !important;
+  filter: drop-shadow(0 0 2px rgb(255 255 255 / 95%)) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [role="slider"] svg path[data-zonyx-metal-track] {
+  display: block;
+  stroke: rgb(255 255 255 / 80%) !important;
+  stroke-width: 4px !important;
+  opacity: 0.9 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [role="slider"] svg path[data-zonyx-metal-fill] {
+  display: block;
+  stroke: #2b90e8 !important;
+  stroke-width: 4px !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 4px rgb(92 182 255 / 78%)) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick="idle"] {
+  stroke: rgb(24 72 128 / 42%) !important;
+  filter: none !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick="neighbor"],
+html[data-theme="dream"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick][data-zonyx-range-lit="true"] {
+  stroke: #2b90e8 !important;
+  filter: drop-shadow(0 0 3px rgb(110 198 255 / 80%)) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [role="slider"] svg line[data-zonyx-tick="selected"] {
+  stroke: #0e4a8f !important;
+  filter: drop-shadow(0 0 5px rgb(120 206 255 / 92%)) !important;
+}
+
+/* Faders verticaux : trainee lumineuse facon brume de nuage */
+html[data-theme="dream"] #root#root#root#root#root#root :is(.zonyx-rv-faders, .zonyx-gain) input::-webkit-slider-runnable-track,
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-webkit-slider-runnable-track,
+html[data-theme="dream"] #root#root#root#root#root#root input[type="range"].studio-fader-vertical::-webkit-slider-runnable-track {
+  width: 6px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(138, 212, 255, 0.92) calc(10px + (100% - 20px) * var(--zonyx-f, .5)),
+    rgba(176, 214, 246, 0.42) calc(10px + (100% - 20px) * var(--zonyx-f, .5))
+  ) !important;
+  box-shadow: 0 0 12px rgb(146 214 255 / 72%), 0 0 22px rgb(255 255 255 / 68%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-rv-faders input::-webkit-slider-thumb,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-gain input::-webkit-slider-thumb,
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-webkit-slider-thumb,
+html[data-theme="dream"] #root#root#root#root#root#root input[type="range"].studio-fader-vertical::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 24px !important;
+  height: 42px !important;
+  border: 0 !important;
+  background: url("../assets/themes/dream/fader-v-idle.webp") center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 4px rgb(24 58 98 / 38%)) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-rv-faders input::-webkit-slider-thumb,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-gain input::-webkit-slider-thumb {
+  margin-left: -9px !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input::-webkit-slider-thumb {
+  margin-left: 0 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root :is(.zonyx-rv-faders, .zonyx-gain) input:is(:hover, :active, :focus-visible)::-webkit-slider-thumb,
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-fader-input:is(:hover, :active, [data-thumb-active="true"])::-webkit-slider-thumb {
+  background: url("../assets/themes/dream/fader-v-hot.webp") center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 2px 4px rgb(24 58 98 / 42%)) !important;
+}
+
+/* ===========================
+ * 5. FENETRES D'EFFETS, Z-MASTERING & OUTILS
+ * =========================== */
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-advanced {
+  background: var(--dr-glass-strong) !important;
+  backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  border-radius: 18px !important;
+  color: #0c1d35 !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-advanced > header,
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-advanced > footer {
+  background: linear-gradient(180deg, rgb(250 253 255 / 80%), rgb(218 237 254 / 70%)) !important;
+  border-color: rgba(114, 174, 232, 0.44) !important;
+  color: #0c1d35 !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-advanced :is(label, span, small, p, strong, h3, h4, output) {
+  color: #0c1d35 !important;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 62%);
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-graph,
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-graph.detailed {
+  background: linear-gradient(180deg, rgb(228 243 255 / 78%), rgb(246 251 255 / 88%)) !important;
+  border-color: rgba(114, 174, 232, 0.52) !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-eq-rack,
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-control-group {
+  background: var(--dr-glass) !important;
+  border-color: rgba(114, 174, 232, 0.48) !important;
+  border-radius: 12px !important;
+}
+
+/* Bandes harmoniques ciel / azur / glacier (zero violet) */
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-band:nth-child(1) { --zonyx-control-color: #1674d6; --zonyx-fader-glow: #78c4ff; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-band:nth-child(2) { --zonyx-control-color: #2b90e8; --zonyx-fader-glow: #8cd0ff; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-band:nth-child(3) { --zonyx-control-color: #38a8e8; --zonyx-fader-glow: #9cdcff; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-band:nth-child(4) { --zonyx-control-color: #2db4cc; --zonyx-fader-glow: #8ee4f2; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-band:nth-child(5) { --zonyx-control-color: #2ca4b8; --zonyx-fader-glow: #8adce8; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-band:nth-child(6) { --zonyx-control-color: #468ce0; --zonyx-fader-glow: #9ac4f8; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-band:nth-child(7) { --zonyx-control-color: #5ca2d8; --zonyx-fader-glow: #b4dcf8; }
+
+/* Reverbe */
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-rv-rack {
+  border-color: rgba(114, 174, 232, 0.56) !important;
+  border-radius: 14px !important;
+  background: var(--dr-glass) !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-rv-room {
+  border-color: rgba(43, 144, 232, 0.62) !important;
+  border-radius: 12px !important;
+  background:
+    linear-gradient(rgb(43 144 232 / 12%) 1px, transparent 1px) 0 0 / 20px 20px repeat,
+    linear-gradient(90deg, rgb(43 144 232 / 12%) 1px, transparent 1px) 0 0 / 20px 20px repeat,
+    radial-gradient(ellipse at 50% 50%, rgb(252 254 255 / 92%), rgb(198 228 252 / 86%)) !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-rv-room::before { background: #2b90e8 !important; }
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-room circle {
+  fill: none !important;
+  stroke: #1b78d6 !important;
+  filter: drop-shadow(0 0 6px rgb(43 144 232 / 72%)) !important;
+}
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced .zonyx-rv-bloom {
+  filter: hue-rotate(92deg) saturate(1.05) brightness(1.06) !important;
+}
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced .zonyx-status-shape,
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced .zonyx-status-chevron {
+  fill: #2b90e8 !important;
+  stroke: #ffffff !important;
+  animation: none !important;
+}
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced .zonyx-status-chevron {
+  fill: none !important;
+  stroke: #ffffff !important;
+}
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced > footer > button.zonyx-power.is-on {
+  border-color: #2b90e8 !important;
+  background: linear-gradient(90deg, #8cd0ff, #2b90e8) !important;
+  box-shadow: 0 0 12px rgb(92 182 255 / 62%) !important;
+}
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced > footer > button.zonyx-power.is-on .zonyx-power-thumb {
+  background: #ffffff !important;
+}
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced button.zonyx-resize-grip,
+html[data-theme="dream"] #root#root#root#root#root .zonyx-advanced button.zonyx-resize-grip svg path {
+  color: #2b90e8 !important;
+  fill: #2b90e8 !important;
+  filter: drop-shadow(0 0 4px rgb(92 182 255 / 72%)) !important;
+}
+html[data-theme="dream"] #root#root#root#root#root button.zonyx-help-trigger,
+html[data-theme="dream"] .zonyx-help-trigger.zonyx-help-trigger {
+  color: #124c94 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dream"] #root#root#root#root#root button.zonyx-help-trigger:is(:hover, :focus-visible, :active, [aria-expanded="true"]),
+html[data-theme="dream"] .zonyx-help-trigger.zonyx-help-trigger:is(:hover, :focus-visible, :active, [aria-expanded="true"]) {
+  color: #0b468f !important;
+  text-shadow: 0 0 8px rgb(92 182 255 / 85%) !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is(.zonyx-rv-colour,.zonyx-rv-levels) { border-left-color: rgba(114, 174, 232, 0.44) !important; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-rv-exact {
+  background: rgb(238 247 255 / 88%) !important;
+  border-color: rgba(43, 144, 232, 0.58) !important;
+  color: #0c1d35 !important;
+  border-radius: 10px !important;
+}
+
+/* Titre des fenetres d'effets (zero halo violet/vert) */
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-advanced > header > h2 {
+  background: linear-gradient(180deg, rgb(255 255 255 / 92%), rgb(218 238 254 / 86%)) !important;
+  border: 1.5px solid rgba(43, 144, 232, 0.62) !important;
+  border-radius: 999px !important;
+  color: #0c2240 !important;
+  box-shadow: 0 0 12px rgb(138 208 255 / 55%) !important;
+  filter: drop-shadow(0 0 6px rgb(120 198 255 / 42%)) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-advanced > header > h2::after {
+  background: rgb(242 249 255 / 96%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .atz-studio-seg {
+  background: rgb(222 239 254 / 76%) !important;
+  border: 1px solid rgba(114, 174, 232, 0.52) !important;
+  box-shadow: inset 0 1px 3px rgb(42 98 162 / 14%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .atz-studio-badge {
+  background: rgb(244 250 255 / 88%) !important;
+  border: 1px solid rgba(114, 174, 232, 0.54) !important;
+  border-radius: 999px !important;
+  color: #0c1d35 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .atz-studio-badge :is(.k, .v) {
+  color: #1264b8 !important;
+}
+
+/* Autres effets */
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is(.zonyx-delay-scope-wrap,.zonyx-delay-mode,.zonyx-de-monitor-box,.zonyx-de-gr-track,.zonyx-tr-scope-box,.zonyx-rev-scope-box,.zonyx-mod-scope-box,.zonyx-st-spec-box,.zonyx-st-vector-card,.zonyx-st-history-card) {
+  border-color: rgba(114, 174, 232, 0.54) !important;
+  border-radius: 12px !important;
+  background: rgb(236 247 255 / 78%) !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is(.zonyx-denoiser .zonyx-dn-profile,.zonyx-de-card,.zonyx-de-thresh-tag,.zonyx-tr-card,.zonyx-tr-badge:not(.is-clip),.zonyx-rev-card,.zonyx-rev-badge,.zonyx-rev-os-btn:not([aria-pressed="true"]),.zonyx-mod-card,.zonyx-mod-badge,.zonyx-st-faders-card,.zonyx-st-bottom-bar) {
+  border-color: rgba(114, 174, 232, 0.54) !important;
+  border-radius: 12px !important;
+  background: var(--dr-glass) !important;
+  color: #0c1d35 !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-denoiser .zonyx-dn-profile[data-ready=true] { border-color: #2b90e8 !important; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-denoiser .zonyx-dn-legend .source i { background: #1d82e3 !important; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) input.zonyx-pitcher-horizontal::-webkit-slider-runnable-track,
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) input.zonyx-pitcher-horizontal::-moz-range-track {
+  background: linear-gradient(90deg, #ffffff, #88cfff) !important;
+  border-color: rgba(43, 144, 232, 0.62) !important;
+  border-radius: 999px !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is(.zonyx-de-knob-slot.is-violet,.zonyx-tr-knob-slot.is-violet,.zonyx-rev-knob-slot.is-violet,.zonyx-mod-knob-slot.is-violet) { --zonyx-control-color: #2db4cc !important; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is(.zonyx-tr-clip-led,.zonyx-rev-os-led,.zonyx-mod-led) { background: rgba(142, 190, 232, 0.6) !important; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-mod-toggle[aria-pressed="true"] .zonyx-mod-led { background: #2b90e8 !important; box-shadow: 0 0 8px #6cc4ff !important; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-st-xover-pill { background: rgb(244 250 255 / 92%) !important; border-color: rgba(43, 144, 232, 0.58) !important; color: #0c1d35 !important; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-st-fader-rail { background: rgba(168, 212, 248, 0.55) !important; }
+
+/* Z-Mastering Celeste */
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel {
+  z-index: 80 !important;
+  max-width: 100vw !important;
+  box-sizing: border-box !important;
+  --zm-bg: #d4e8fa;
+  --zm-panel: #eef7ff;
+  --zm-line: rgba(114, 174, 232, 0.56);
+  color: #0c1d35 !important;
+  background: var(--dr-sky-bg) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel .zm-command-bar button {
+  padding-inline: 8px !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel :is(.zm-command-bar, .zm-chain-strip, .zm-io-rack, .zm-master-deck, .zm-studio-knobs, .zm-track-lcd, .zm-studio-master, .zm-studio-viewport) {
+  background: var(--dr-glass-strong) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.90) !important;
+  border-radius: 16px !important;
+  color: #0c1d35 !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel :is(.zm-studio-main, .zm-studio-body) {
+  background: transparent !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel :is(h1, h2, h3, h4, p, span, label, small, strong, output, b) {
+  color: #0c1d35 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel .zm-lcd-cell b.is-gain,
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel .zm-io-col-tag.is-out {
+  color: #0c2240 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel .zm-cmd-views {
+  background: rgb(228 243 255 / 86%) !important;
+  border: 1px solid rgba(114, 174, 232, 0.56) !important;
+  border-radius: 999px !important;
+  padding: 2px !important;
+  box-shadow: inset 0 1px 2px rgb(42 98 162 / 12%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel .zm-view-tab {
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #1f3b5c !important;
+  padding: 0 11px !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel .zm-view-tab.is-active {
+  background: linear-gradient(180deg, #a6dcff, #4ca8f5) !important;
+  color: #062144 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(43, 144, 232, 0.32) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel input[type="range"].zm-seek-input::-webkit-slider-thumb {
+  background: #2b90e8 !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 0 10px rgb(92 182 255 / 82%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel .zm-chain-node,
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel .zm-chain-endpoint,
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel .zm-flow-node {
+  background: linear-gradient(180deg, rgb(252 254 255 / 92%), rgb(214 236 254 / 86%)) !important;
+  border: 1px solid rgba(43, 144, 232, 0.56) !important;
+  border-radius: 999px !important;
+  color: #0c2240 !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px rgb(42 98 162 / 12%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel :is(.zm-meter, .zm-bar, .zm-io-ruler) {
+  background: rgb(224 240 254 / 82%) !important;
+  border-color: rgba(114, 174, 232, 0.54) !important;
+  border-radius: 8px !important;
+  color: #1f3b5c !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel .zm-bar::after {
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 4px, rgb(224 240 254 / 82%) 4px, rgb(224 240 254 / 82%) 5px) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root section.zonyx-mastering-panel .zm-player-seek .zm-seek-rail {
+  background: rgb(216 236 254 / 84%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.90) !important;
+  border-radius: 999px !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel :is(.zm-seek-fill, .zm-fader-glow) {
+  background: linear-gradient(90deg, #ffffff 0%, #6cc4ff 52%, #1d82e3 100%) !important;
+  box-shadow: 0 0 12px rgb(120 206 255 / 72%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel .zm-hero-img {
+  border: 2px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root section.zonyx-mastering-panel :is(footer, .zm-player-bar, .zm-studio-footer) {
+  background: var(--dr-glass-strong) !important;
+  border-top: 1px solid rgba(114, 174, 232, 0.44) !important;
+}
+
+/* Parametres, Z-Tag, Z-Ripper, A propos, CloseGuard, Langues */
+html[data-theme="dream"] :is(.ztag-modal, .zrip-modal, .zonyx-settings-panel, .zonyx-about-dialog, .zonyx-close-guard-panel, [role="dialog"].fixed.inset-0 > div, [role="dialog"].fixed:not(.inset-0)) {
+  background: var(--dr-glass-strong) !important;
+  backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 18px !important;
+  color: #0c1d35 !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root :is(.ztag-modal, .zrip-modal, .zonyx-settings-panel, .zonyx-about-dialog, .zonyx-close-guard-panel) :is(h1, h2, h3, h4, p, span, label, small, strong, button, svg) {
+  color: #0c1d35 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-settings-panel svg :is(path, circle, rect, line, polyline, polygon) {
+  stroke: #1256a4 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-settings-panel .zonyx-settings-check:is(:hover, :focus-within),
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-settings-panel .zonyx-settings-devices button[aria-pressed="true"],
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-settings-panel .zonyx-settings-devices button:hover {
+  border-color: rgba(43, 144, 232, 0.78) !important;
+  background: linear-gradient(90deg, rgb(218 238 255 / 72%), rgb(246 251 255 / 86%)) !important;
+  box-shadow: 0 0 10px rgb(138 208 255 / 42%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-settings-panel .zonyx-settings-check-mark,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-settings-panel .zonyx-settings-check-mark * {
+  color: #1264b8 !important;
+  stroke: #1264b8 !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-settings-panel .zonyx-settings-actions button {
+  background: linear-gradient(180deg, rgb(252 254 255 / 94%), rgb(218 238 254 / 88%)) !important;
+  border: 1.5px solid rgba(114, 174, 232, 0.68) !important;
+  border-radius: 999px !important;
+  color: #0c1d35 !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgb(42 98 162 / 12%) !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-settings-panel > header,
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-settings-panel > footer {
+  background: linear-gradient(180deg, rgb(250 253 255 / 86%), rgb(216 236 254 / 78%)) !important;
+  border-color: rgba(114, 174, 232, 0.44) !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-settings-panel section {
+  background: rgb(242 249 255 / 72%) !important;
+  border-color: rgba(114, 174, 232, 0.44) !important;
+  border-radius: 14px !important;
+}
+
+html[data-theme="dream"] input[type="checkbox"] {
+  accent-color: #2b90e8 !important;
+}
+
+/* Scrollbars nuageuses (tracks explicites, zero bande noire) */
+html[data-theme="dream"] *::-webkit-scrollbar,
+html[data-theme="dream"] *::-webkit-scrollbar-track,
+html[data-theme="dream"] [data-zonyx-scroll]::-webkit-scrollbar-track,
+html[data-theme="dream"] *::-webkit-scrollbar-corner {
+  background: rgb(224 240 254 / 68%) !important;
+}
+
+html[data-theme="dream"] *::-webkit-scrollbar-thumb,
+html[data-theme="dream"] [data-zonyx-scroll]::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #9ed6ff, #4ca8f5, #9ed6ff) !important;
+  border: 2px solid rgb(224 240 254 / 68%) !important;
+  border-radius: 999px !important;
+}
+
+/* ===========================
+ * 6. PORTAILS HORS #root, EASTER EGGS & TITRES
+ * =========================== */
+html[data-theme="dream"] #zonyx-description {
+  background: var(--dr-glass-strong) !important;
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(43, 144, 232, 0.68) !important;
+  border-radius: 12px !important;
+  color: #0c1d35 !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-egg-badge {
+  border-color: rgba(43, 144, 232, 0.62) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgb(252 254 255 / 92%), rgb(214 236 254 / 86%)) !important;
+  color: #0c1d35 !important;
+  box-shadow: 0 0 10px rgb(138 208 255 / 55%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-egg-badge,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-egg-badge span,
+html[data-theme="dream"] #root#root#root#root#root#root .zonyx-egg-badge .zonyx-egg-total {
+  color: #0c2240 !important;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 90%) !important;
+}
+
+html[data-theme="dream"] #root .zonyx-egg-icon path:first-child {
+  fill: #e8f5ff !important;
+  stroke: #1d82e3 !important;
+}
+
+html[data-theme="dream"] #root .zonyx-egg-icon path:not(:first-child),
+html[data-theme="dream"] #root .zonyx-egg-icon circle {
+  fill: #2b90e8 !important;
+  stroke: #1264b8 !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-egg-popover {
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  border-radius: 16px !important;
+  background: var(--dr-glass-strong) !important;
+  color: #0c1d35 !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"] .zonyx-party {
+  background: var(--dr-sky-bg) !important;
+  color: #0c1d35 !important;
+}
+
+html[data-theme="dream"] .zonyx-party-bravo-text {
+  color: #1264b8 !important;
+  text-shadow: 0 0 16px #ffffff, 0 0 28px #6cc4ff !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-help-dialog {
+  background: var(--dr-glass-strong) !important;
+  backdrop-filter: blur(18px);
+  color: #0c1d35 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-help-bubble,
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-help-offer span {
+  background: var(--dr-glass-strong) !important;
+  border-color: rgba(43, 144, 232, 0.62) !important;
+  border-radius: 14px !important;
+  color: #0c1d35 !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-tuto-backdrop {
+  background: radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.55), transparent 55%), rgba(164, 210, 248, 0.62) !important;
+  backdrop-filter: blur(6px);
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-tuto {
+  background: var(--dr-glass-strong) !important;
+  border-color: rgba(255, 255, 255, 0.94) !important;
+  border-radius: 20px !important;
+  color: #0c1d35 !important;
+  box-shadow: var(--dr-shadow) !important;
+}
+
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is(.zonyx-tuto-copy h4,.zonyx-tuto-v) { color: #1264b8 !important; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-tuto-copy strong { color: #1496b8 !important; }
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-tuto-dots span[data-active] {
+  background: radial-gradient(circle, #ffffff 0%, #2b90e8 72%) !important;
+  box-shadow: 0 0 10px #6cc4ff !important;
+}
+
+/* Titres et halos bleu ciel / perle (zero violet/vert) */
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is([data-testid="header-brand-title"],#zonyx-tuto-title) {
+  filter: drop-shadow(0 0 8px rgba(136, 206, 255, 0.72)) drop-shadow(0 2px 6px rgba(255, 255, 255, 0.92)) !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is([data-testid="header-brand-title"],#zonyx-tuto-title)::before,
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) .zonyx-advanced > header > h2::before {
+  background: conic-gradient(from 0deg, rgba(168, 224, 255, 0.35) 0deg 25deg, #2b90e8 55deg 120deg, rgba(255, 255, 255, 0.85) 150deg 200deg, #2db4cc 235deg 300deg, rgba(168, 224, 255, 0.35) 330deg 360deg) !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) #zonyx-tuto-title::after {
+  background: #edf6ff !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is([data-testid="header-brand-title"]>span:first-child,.zonyx-about-title>span:first-child) {
+  color: #0c2240 !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is([data-testid="header-brand-title"]>span:nth-child(2),.zonyx-about-title>span:nth-child(2)) {
+  color: #1264b8 !important;
+}
+html[data-theme="dream"]:not(#d1):not(#d2):not(#d3):not(#d4) :is([data-testid="header-brand-title"]>span:nth-child(3),.zonyx-about-title>span:nth-child(3),#zonyx-tuto-title>.zonyx-tuto-v,span[data-zonyx-brand="z"],.zonyx-effect-name>.zonyx-name-z) {
+  color: #1496b8 !important;
+}
+
+/* ===========================
+ * 7. ZØNYX BLEU CIEL / PERLE ZEN (ZERO VIOLET / ZERO VERT NEON)
+ * =========================== */
+html[data-theme="dream"] [data-zonyx-welcome-art] [data-zonyx-fitted-welcome] > img,
+html[data-theme="dream"] .zonyx-help-offer img,
+html[data-theme="dream"] .zonyx-help-professor,
+html[data-theme="dream"] #zonyx-tutorial-root .zonyx-tuto-art img,
+html[data-theme="dream"] #root .zonyx-about-robot > img,
+html[data-theme="dream"] .lang-gate-img,
+html[data-theme="dream"] .zonyx-close-guard .zonyx-close-guard-art img,
+html[data-theme="dream"] #root .zm-hero-img {
+  filter:
+    hue-rotate(-72deg)
+    saturate(0.72)
+    brightness(1.18)
+    contrast(0.96)
+    drop-shadow(0 0 18px rgb(164 222 255 / 72%)) !important;
+}
+
+html[data-theme="dream"] #root .zm-hero-backdrop {
+  filter:
+    blur(28px)
+    hue-rotate(-72deg)
+    saturate(0.55)
+    brightness(1.45)
+    opacity(0.32) !important;
+}
+
+/* ===========================
+ * 8. SURCHARGE DU LAYER zonyx-window-controls (encre bleu nuit nette)
+ * =========================== */
+@layer zonyx-window-controls {
+  html[data-theme="dream"] #root aside:is([aria-label="Fenêtre de contrôle flottante"], [aria-label="Floating control window"]) button[data-zonyx-control-size],
+  html[data-theme="dream"] aside[aria-label="Fenêtre de contrôle flottante"] button:is([title="Déplier"], [title="Réduire"]),
+  html[data-theme="dream"] aside[aria-label="Floating control window"] button:is([title="Expand"], [title="Collapse"]),
+  html[data-theme="dream"] button:is([aria-label^="Fermer" i], [title^="Fermer" i], [aria-label^="Close" i], [title^="Close" i], .zonyx-party-close, :has(> svg.lucide-x)),
+  html[data-theme="dream"] button:is([aria-label^="Fermer" i], [title^="Fermer" i], [aria-label^="Close" i], [title^="Close" i], .zonyx-party-close, :has(> svg.lucide-x)) > svg {
+    color: #0c1d35 !important;
+    stroke: #0c1d35 !important;
+  }
+
+  html[data-theme="dream"] button:is([aria-label^="Fermer" i], [title^="Fermer" i], [aria-label^="Close" i], [title^="Close" i], .zonyx-party-close, :has(> svg.lucide-x)):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible, :active),
+  html[data-theme="dream"] button:is([aria-label^="Fermer" i], [title^="Fermer" i], [aria-label^="Close" i], [title^="Close" i], .zonyx-party-close, :has(> svg.lucide-x)):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible, :active) > svg {
+    color: #1264b8 !important;
+    stroke: #1264b8 !important;
+    filter: drop-shadow(0 0 6px rgb(110 198 255 / 72%)) !important;
+  }
+
+  html[data-theme="dream"] .zonyx-advanced footer button,
+  html[data-theme="dream"] .zonyx-advanced footer button:not(:disabled):is(:hover, :focus-visible),
+  html[data-theme="dream"] [role="dialog"] footer button,
+  html[data-theme="dream"] [role="dialog"] footer button:not(:disabled):is(:hover, :focus-visible, :active),
+  html[data-theme="dream"] .zonyx-settings-panel > footer button {
+    color: #0c1d35 !important;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 88%) !important;
+  }
+}
+
+/* ===========================
+ * V4 UPGRADE : VERRE DEPOLI SCULPTE & ARCS CERAMIQUE (INSPIRATION DREAM V4)
+ * =========================== */
+html[data-theme="dream"] #root#root#root#root#root :is(.zonyx-advanced, aside.zonyx-control-window) {
+  background: linear-gradient(160deg, rgb(252 254 255 / 88%) 0%, rgb(228 242 254 / 80%) 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow:
+    inset 0 1.5px 0 #ffffff,
+    inset 0 -1px 0 rgb(114 174 232 / 24%),
+    0 16px 38px rgb(28 76 134 / 16%),
+    0 2px 12px rgb(164 218 255 / 32%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root .zonyx-rv-faders input::-webkit-slider-runnable-track,
+html[data-theme="dream"] #root#root#root#root#root .zonyx-gain input::-webkit-slider-runnable-track {
+  box-shadow:
+    0 0 10px rgb(112 198 255 / 72%),
+    0 0 22px rgb(255 255 255 / 88%),
+    inset 0 1px 2px rgb(255 255 255 / 92%) !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [role="slider"] svg path[data-zonyx-metal-track] {
+  stroke: rgba(164, 206, 242, 0.56) !important;
+  stroke-width: 3.5px !important;
+}
+
+html[data-theme="dream"] #root#root#root#root#root [role="slider"] svg path[data-zonyx-metal-fill] {
+  stroke: #2b90e8 !important;
+  stroke-width: 3.5px !important;
+  filter: drop-shadow(0 0 5px rgb(92 182 255 / 78%)) !important;
+}

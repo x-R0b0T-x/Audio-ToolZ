@@ -1,4 +1,41 @@
-import { createMp3Encoder, createOggEncoder } from 'wasm-media-encoders';
+import { createEncoder } from 'wasm-media-encoders';
+
+const MP3_WASM_URL = new URL('../../../node_modules/wasm-media-encoders/wasm/mp3.wasm', import.meta.url);
+const OGG_WASM_URL = new URL('../../../node_modules/wasm-media-encoders/wasm/ogg.wasm', import.meta.url);
+
+const compiledModuleCache = new Map<'audio/mpeg' | 'audio/ogg', Promise<WebAssembly.Module>>();
+
+async function loadEncoderModule(
+  mimeType: 'audio/mpeg' | 'audio/ogg',
+  wasmUrl: URL
+): Promise<WebAssembly.Module> {
+  const cached = compiledModuleCache.get(mimeType);
+  if (cached) return cached;
+
+  const task = (async () => {
+    let bytes: ArrayBuffer | Uint8Array;
+    if (wasmUrl.protocol === 'file:') {
+      const fsSpecifier = 'node:fs/promises';
+      const fs = (await import(/* @vite-ignore */ fsSpecifier)) as {
+        readFile: (path: URL) => Promise<Uint8Array>;
+      };
+      bytes = await fs.readFile(wasmUrl);
+    } else {
+      const response = await fetch(wasmUrl.href);
+      if (!response.ok) {
+        throw new Error(`Failed to load ${mimeType} WASM (${response.status})`);
+      }
+      bytes = await response.arrayBuffer();
+    }
+    return WebAssembly.compile(bytes as BufferSource);
+  })();
+
+  compiledModuleCache.set(mimeType, task);
+  task.catch(() => {
+    compiledModuleCache.delete(mimeType);
+  });
+  return task;
+}
 
 function normalizeToStereoOrMono(channels: Float32Array[]): Float32Array[] {
   if (channels.length === 1) return [channels[0]];
@@ -11,7 +48,8 @@ export async function encodeMp3(
   bitrate: 128 | 192 | 256 | 320 = 192
 ): Promise<Uint8Array> {
   const chs = normalizeToStereoOrMono(channels);
-  const encoder = await createMp3Encoder();
+  const module = await loadEncoderModule('audio/mpeg', MP3_WASM_URL);
+  const encoder = await createEncoder('audio/mpeg', module);
   encoder.configure({
     sampleRate,
     channels: chs.length as 1 | 2,
@@ -52,7 +90,8 @@ export async function encodeOgg(
   vbrQuality = 5
 ): Promise<Uint8Array> {
   const chs = normalizeToStereoOrMono(channels);
-  const encoder = await createOggEncoder();
+  const module = await loadEncoderModule('audio/ogg', OGG_WASM_URL);
+  const encoder = await createEncoder('audio/ogg', module);
   encoder.configure({
     sampleRate,
     channels: chs.length as 1 | 2,
